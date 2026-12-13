@@ -1,0 +1,1 @@
+import{n as e}from"./8BhlS34s.js";import{$i as t,Qi as n}from"./DCtfL72v.js";var r;function i(){return(i=e((()=>{n(),r=t(`/icon.svg`)})))()}export{i as n,r as t};

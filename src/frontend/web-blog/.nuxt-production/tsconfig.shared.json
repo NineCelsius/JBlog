@@ -1,0 +1,213 @@
+{
+  "compilerOptions": {
+    "paths": {
+      "@nuxt/devtools": [
+        "../../../../node_modules/.pnpm/@nuxt+devtools@3.4.4_@nuxt+schema@4.6.4_confbox@0.2.4_db0@0.3.4_dotenv@17.4.2_giget@3.3.1_ior_pnpbpu6uscwh7is3xxbjmuubfy/node_modules/@nuxt/devtools"
+      ],
+      "@nuxt/schema": [
+        "../../../../node_modules/.pnpm/@nuxt+schema@4.6.4/node_modules/@nuxt/schema"
+      ],
+      "nuxt": [
+        "../../../../node_modules/.pnpm/nuxt@4.6.4_patch_hash=w2mirssipiidicgjacahwnbyg4_@babel+plugin-syntax-jsx@7.29.7_@babel+core@_pnzdobyqp532grmexjqvx27nde/node_modules/nuxt"
+      ],
+      "@unhead/vue": [
+        "../../../../node_modules/.pnpm/@unhead+vue@3.4.3_@oxc-project+types@0.148.0_esbuild@0.28.2_lightningcss@1.33.0_oxc-parser@0._3rroxq2pujoga7to7amvsln4ge/node_modules/@unhead/vue"
+      ],
+      "@vue/runtime-core": [
+        "../../../../node_modules/.pnpm/@vue+runtime-core@3.5.45_patch_hash=7mfviazxfycgfjturdobxzgdgu/node_modules/@vue/runtime-core"
+      ],
+      "@vue/compiler-sfc": [
+        "../../../../node_modules/.pnpm/@vue+compiler-sfc@3.5.42/node_modules/@vue/compiler-sfc"
+      ],
+      "vue-router": [
+        "../../../../node_modules/.pnpm/vue-router@5.4.0_@vue+compiler-sfc@3.5.42_esbuild@0.28.2_rolldown@1.2.7_rollup@4.67.5_vite@8._yye3zg2vlzsblc4ezx6jrcyice/node_modules/vue-router"
+      ],
+      "vue-router/auto-routes": [
+        "../../../../node_modules/.pnpm/vue-router@5.4.0_@vue+compiler-sfc@3.5.42_esbuild@0.28.2_rolldown@1.2.7_rollup@4.67.5_vite@8._yye3zg2vlzsblc4ezx6jrcyice/node_modules/vue-router/vue-router-auto-routes.d.mts"
+      ],
+      "vite/client": [
+        "../../../../node_modules/.pnpm/vite@8.2.4_@types+node@25.9.8_esbuild@0.28.2_jiti@2.7.0_sass@1.104.0_terser@5.51.2_tsx@4.23.13_yaml@2.9.0/node_modules/vite/client.d.ts"
+      ],
+      "nuxt-site-config": [
+        "../../../../node_modules/.pnpm/nuxt-site-config@4.2.3_exkdryk2we3c4vp5mkr4uldiwu/node_modules/nuxt-site-config"
+      ],
+      "defu": [
+        "../../../../node_modules/.pnpm/defu@6.1.7/node_modules/defu"
+      ],
+      "consola": [
+        "../../../../node_modules/.pnpm/consola@3.4.2/node_modules/consola"
+      ],
+      "ofetch": [
+        "../../../../node_modules/.pnpm/ofetch@1.5.1/node_modules/ofetch"
+      ],
+      "nuxt/schema": [
+        "../../../../node_modules/.pnpm/@nuxt+schema@4.6.4/node_modules/@nuxt/schema"
+      ],
+      "~": [
+        "../app"
+      ],
+      "~/*": [
+        "../app/*"
+      ],
+      "@": [
+        "../app"
+      ],
+      "@/*": [
+        "../app/*"
+      ],
+      "~~": [
+        ".."
+      ],
+      "~~/*": [
+        "../*"
+      ],
+      "@@": [
+        ".."
+      ],
+      "@@/*": [
+        "../*"
+      ],
+      "#shared": [
+        "../shared"
+      ],
+      "#shared/*": [
+        "../shared/*"
+      ],
+      "#server": [
+        "../server"
+      ],
+      "#server/*": [
+        "../server/*"
+      ],
+      "#theme-contracts": [
+        "./theme-contracts/index.ts"
+      ],
+      "#app": [
+        "../../../../node_modules/.pnpm/nuxt@4.6.4_patch_hash=w2mirssipiidicgjacahwnbyg4_@babel+plugin-syntax-jsx@7.29.7_@babel+core@_pnzdobyqp532grmexjqvx27nde/node_modules/nuxt/dist/app"
+      ],
+      "#app/*": [
+        "../../../../node_modules/.pnpm/nuxt@4.6.4_patch_hash=w2mirssipiidicgjacahwnbyg4_@babel+plugin-syntax-jsx@7.29.7_@babel+core@_pnzdobyqp532grmexjqvx27nde/node_modules/nuxt/dist/app/*"
+      ],
+      "nuxt/app": [
+        "../../../../node_modules/.pnpm/nuxt@4.6.4_patch_hash=w2mirssipiidicgjacahwnbyg4_@babel+plugin-syntax-jsx@7.29.7_@babel+core@_pnzdobyqp532grmexjqvx27nde/node_modules/nuxt/dist/app"
+      ],
+      "nuxt/app/*": [
+        "../../../../node_modules/.pnpm/nuxt@4.6.4_patch_hash=w2mirssipiidicgjacahwnbyg4_@babel+plugin-syntax-jsx@7.29.7_@babel+core@_pnzdobyqp532grmexjqvx27nde/node_modules/nuxt/dist/app/*"
+      ],
+      "vue-demi": [
+        "../../../../node_modules/.pnpm/nuxt@4.6.4_patch_hash=w2mirssipiidicgjacahwnbyg4_@babel+plugin-syntax-jsx@7.29.7_@babel+core@_pnzdobyqp532grmexjqvx27nde/node_modules/nuxt/dist/app/compat/vue-demi"
+      ],
+      "#sitemap": [
+        "../../../../node_modules/.pnpm/@nuxtjs+sitemap@8.5.0_m7edy5oxqn446tkmdd4ecl6qau/node_modules/@nuxtjs/sitemap/dist/runtime"
+      ],
+      "#sitemap/*": [
+        "../../../../node_modules/.pnpm/@nuxtjs+sitemap@8.5.0_m7edy5oxqn446tkmdd4ecl6qau/node_modules/@nuxtjs/sitemap/dist/runtime/*"
+      ],
+      "#site-config": [
+        "../../../../node_modules/.pnpm/nuxt-site-config@4.2.3_exkdryk2we3c4vp5mkr4uldiwu/node_modules/nuxt-site-config/dist/runtime"
+      ],
+      "#site-config/*": [
+        "../../../../node_modules/.pnpm/nuxt-site-config@4.2.3_exkdryk2we3c4vp5mkr4uldiwu/node_modules/nuxt-site-config/dist/runtime/*"
+      ],
+      "#robots": [
+        "../../../../node_modules/.pnpm/@nuxtjs+robots@6.2.0_m7edy5oxqn446tkmdd4ecl6qau/node_modules/@nuxtjs/robots/dist/runtime"
+      ],
+      "#robots/*": [
+        "../../../../node_modules/.pnpm/@nuxtjs+robots@6.2.0_m7edy5oxqn446tkmdd4ecl6qau/node_modules/@nuxtjs/robots/dist/runtime/*"
+      ],
+      "@intlify/shared": [
+        "../../../../node_modules/.pnpm/@intlify+shared@11.4.16/node_modules/@intlify/shared/dist/shared"
+      ],
+      "@intlify/core-base": [
+        "../../../../node_modules/.pnpm/@intlify+core-base@11.4.16/node_modules/@intlify/core-base/dist/core-base"
+      ],
+      "@intlify/utils": [
+        "../../../../node_modules/.pnpm/@intlify+utils@0.14.1/node_modules/@intlify/utils/dist/index"
+      ],
+      "@intlify/utils/h3": [
+        "../../../../node_modules/.pnpm/@intlify+utils@0.14.1/node_modules/@intlify/utils/dist/h3"
+      ],
+      "@intlify/message-compiler": [
+        "../../../../node_modules/.pnpm/@intlify+message-compiler@11.4.16/node_modules/@intlify/message-compiler/dist/message-compiler"
+      ],
+      "vue-i18n": [
+        "../../../../node_modules/.pnpm/vue-i18n@11.4.16_vue@3.5.45_typescript@6.0.3_/node_modules/vue-i18n/dist/vue-i18n"
+      ],
+      "#i18n-kit": [
+        "../../../../node_modules/.pnpm/@nuxtjs+i18n@10.6.0_@nuxt+schema@4.6.4_@vue+compiler-dom@3.5.45_db0@0.3.4_dotenv@17.4.2_esbui_e6e5qt23lf2httbhqbgyojtkvi/node_modules/@nuxtjs/i18n/dist/runtime/kit"
+      ],
+      "#i18n-kit/*": [
+        "../../../../node_modules/.pnpm/@nuxtjs+i18n@10.6.0_@nuxt+schema@4.6.4_@vue+compiler-dom@3.5.45_db0@0.3.4_dotenv@17.4.2_esbui_e6e5qt23lf2httbhqbgyojtkvi/node_modules/@nuxtjs/i18n/dist/runtime/kit/*"
+      ],
+      "#internal-i18n-types": [
+        "../../../../node_modules/.pnpm/@nuxtjs+i18n@10.6.0_@nuxt+schema@4.6.4_@vue+compiler-dom@3.5.45_db0@0.3.4_dotenv@17.4.2_esbui_e6e5qt23lf2httbhqbgyojtkvi/node_modules/@nuxtjs/i18n/dist/types.d.mts"
+      ],
+      "#vue-router": [
+        "../../../../node_modules/.pnpm/vue-router@5.4.0_@vue+compiler-sfc@3.5.42_esbuild@0.28.2_rolldown@1.2.7_rollup@4.67.5_vite@8._yye3zg2vlzsblc4ezx6jrcyice/node_modules/vue-router"
+      ],
+      "#unhead/composables": [
+        "../../../../node_modules/.pnpm/nuxt@4.6.4_patch_hash=w2mirssipiidicgjacahwnbyg4_@babel+plugin-syntax-jsx@7.29.7_@babel+core@_pnzdobyqp532grmexjqvx27nde/node_modules/nuxt/dist/head/runtime/composables"
+      ],
+      "#imports": [
+        "./imports"
+      ],
+      "#app-manifest": [
+        "./types/app-manifest"
+      ],
+      "nitropack/types": [
+        "../../../../node_modules/.pnpm/nitropack@2.13.6_@parcel+watcher@2.6.0_oxc-parser@0.141.0_rolldown@1.2.7_srvx@1.0.8_vite@8.2._en7ilpp52qy3cgfble7hdub4tu/node_modules/nitropack/types.d.ts"
+      ],
+      "nitropack/runtime": [
+        "../../../../node_modules/.pnpm/nitropack@2.13.6_@parcel+watcher@2.6.0_oxc-parser@0.141.0_rolldown@1.2.7_srvx@1.0.8_vite@8.2._en7ilpp52qy3cgfble7hdub4tu/node_modules/nitropack/runtime.d.ts"
+      ],
+      "nitropack": [
+        "../../../../node_modules/.pnpm/nitropack@2.13.6_@parcel+watcher@2.6.0_oxc-parser@0.141.0_rolldown@1.2.7_srvx@1.0.8_vite@8.2._en7ilpp52qy3cgfble7hdub4tu/node_modules/nitropack"
+      ],
+      "h3": [
+        "../../../../node_modules/.pnpm/h3@1.15.11/node_modules/h3"
+      ],
+      "crossws": [
+        "../../../../node_modules/.pnpm/crossws@0.3.5/node_modules/crossws"
+      ],
+      "#build/server-routes": [
+        "./types/shared-server-routes.d.ts"
+      ],
+      "#build": [
+        "."
+      ],
+      "#build/*": [
+        "./*"
+      ]
+    },
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "target": "ESNext",
+    "allowJs": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "moduleDetection": "force",
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowArbitraryExtensions": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitOverride": true,
+    "module": "preserve",
+    "noEmit": true,
+    "types": [],
+    "moduleResolution": "Bundler",
+    "useDefineForClassFields": true,
+    "noImplicitThis": true,
+    "allowSyntheticDefaultImports": true
+  },
+  "include": [
+    "./nuxt.shared.d.ts",
+    "../shared/**/*",
+    "../modules/*/shared/**/*",
+    "../layers/*/shared/**/*",
+    "../*.d.ts",
+    "../layers/*/*.d.ts"
+  ],
+  "exclude": []
+}

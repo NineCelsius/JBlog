@@ -1,0 +1,9 @@
+{
+  "name": "dock",
+  "label": "theme.themes.dock.label",
+  "description": "theme.themes.dock.description",
+  "meta": {
+    "version": "2.0.0",
+    "icon": "lucide:panel-bottom"
+  }
+}

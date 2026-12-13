@@ -1,0 +1,9 @@
+{
+  "name": "nexus",
+  "label": "theme.themes.nexus.label",
+  "description": "theme.themes.nexus.description",
+  "meta": {
+    "version": "2.0.0",
+    "icon": "lucide:layout-dashboard"
+  }
+}

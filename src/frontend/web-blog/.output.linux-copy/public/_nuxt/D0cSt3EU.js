@@ -1,0 +1,1 @@
+import{n as e}from"./8BhlS34s.js";import{Ct as t,xt as n}from"./CeFlDeAU.js";import{Tr as r,wr as i}from"./DCtfL72v.js";import{gt as a,mt as o}from"./0wfy7LDK.js";function s(){let{settings:e}=r();t({link:()=>(e.value.socials??[]).filter(e=>a(e.href)).map((e,t)=>({key:`rel-me-${t}`,rel:`me`,href:e.href}))})}function c(){return(c=e((()=>{i(),n(),o()})))()}export{s as n,c as t};

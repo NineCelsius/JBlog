@@ -1,0 +1,167 @@
+diff --git a/dist/app/plugins/payload.client.js b/dist/app/plugins/payload.client.js
+index 3bed0ef7456b97074bd3c13ea26a444ad105798b..b2254b394ea3628e29aa8797090c9707cc589a0f 100644
+--- a/dist/app/plugins/payload.client.js
++++ b/dist/app/plugins/payload.client.js
+@@ -57,6 +57,52 @@ const plugin = /* @__PURE__ */ defineNuxtPlugin({
+ 		const staticKeysToRemove = /* @__PURE__ */ new Set();
+ 		const router = useRouter();
+ 		const { schedule } = usePrefetchScheduler(nuxtApp);
++		let manifestTimer;
++		let manifestReady = false;
++		let manifestPaused = false;
++		let disposed = false;
++		let beforeUnloadGuard = false;
++		function syncBeforeUnloadGuard() {
++			// 只保护迟到就绪或待执行的预取，闲置页面不常驻监听，以免妨碍 Firefox 的 BFCache。
++			const needed = appManifest && !manifestPaused && !disposed && (!manifestReady || manifestTimer !== void 0);
++			if (needed === beforeUnloadGuard) return;
++			beforeUnloadGuard = needed;
++			window[needed ? "addEventListener" : "removeEventListener"]("beforeunload", pauseManifestPrefetch);
++		}
++		function pauseManifestPrefetch() {
++			manifestPaused = true;
++			clearTimeout(manifestTimer);
++			manifestTimer = void 0;
++			syncBeforeUnloadGuard();
++		}
++		function scheduleManifestPrefetch() {
++			clearTimeout(manifestTimer);
++			manifestTimer = void 0;
++			if (appManifest && manifestReady && !manifestPaused && !disposed && canPrefetch()) manifestTimer = setTimeout(() => {
++				manifestTimer = void 0;
++				syncBeforeUnloadGuard();
++				if (manifestPaused || disposed) return;
++				// 仅处理预取调用者的拒绝，清单自身仍负责验证、诊断与失败清缓存。
++				void getAppManifest().catch(() => {});
++			}, 1e3);
++			syncBeforeUnloadGuard();
++		}
++		function resumeManifestPrefetch() {
++			manifestPaused = false;
++			scheduleManifestPrefetch();
++		}
++		if (appManifest) {
++			// beforeunload 与 pagehide 之间旧文档仍可执行定时器，必须在浏览器禁止新请求前暂停。
++			syncBeforeUnloadGuard();
++			window.addEventListener("pagehide", pauseManifestPrefetch);
++			window.addEventListener("pageshow", resumeManifestPrefetch);
++			nuxtApp.vueApp.onUnmount(() => {
++				disposed = true;
++				pauseManifestPrefetch();
++				window.removeEventListener("pagehide", pauseManifestPrefetch);
++				window.removeEventListener("pageshow", resumeManifestPrefetch);
++			});
++		}
+ 		if (prefetchPreloadTags) router.afterEach(() => {
+ 			for (const entry of [...forwardedHintEntries]) disposeHint(entry);
+ 			forwardedHintHrefs.clear();
+@@ -126,7 +172,8 @@ const plugin = /* @__PURE__ */ defineNuxtPlugin({
+ 			});
+ 		});
+ 		onNuxtReady(() => {
+-			if (appManifest && canPrefetch()) setTimeout(getAppManifest, 1e3);
++			manifestReady = true;
++			scheduleManifestPrefetch();
+ 		});
+ 	}
+ });
+diff --git a/dist/pages/runtime/plugins/router.js b/dist/pages/runtime/plugins/router.js
+index 5aaf8dae2a763856524d82534675c590f95fb45d..8ea462700a09b32db106fb74b9445e5d836425a9 100644
+--- a/dist/pages/runtime/plugins/router.js
++++ b/dist/pages/runtime/plugins/router.js
+@@ -2,7 +2,7 @@ import { navigationDiagnostics } from "../../../app/diagnostics/navigation.js";
+ import { generateRouteKey, toArray } from "../utils.js";
+ import { isReadonly, reactive, shallowReactive, shallowRef } from "vue";
+ import { serverPathFallback, tracingChannelNuxt } from "#build/nuxt.config.mjs";
+-import { isSamePath, withBase, withoutBase } from "ufo";
++import { isSamePath, parseURL, withBase, withoutBase } from "ufo";
+ import { defineNuxtPlugin, useRuntimeConfig } from "#app/nuxt";
+ import _routeRulesMatcher from "#build/route-rules.mjs";
+ import routerOptions, { hashMode } from "#build/router.options.mjs";
+@@ -26,7 +26,8 @@ function createCurrentLocation(base, location, renderedPath) {
+ 		return withoutBase(pathFromHash, "");
+ 	}
+ 	const displayedPath = withoutBase(pathname, base);
+-	const path = !renderedPath || isSamePath(displayedPath, renderedPath) ? displayedPath : renderedPath;
++	// 同一路径的查询和锚点以浏览器为准；SSR 的完整 path 可能仍是原历史条目。
++	const path = !renderedPath || isSamePath(displayedPath, parseURL(renderedPath).pathname) ? displayedPath : renderedPath;
+ 	return path + (path.includes("?") ? "" : search) + hash;
+ }
+ const plugin = defineNuxtPlugin({
+@@ -35,6 +36,19 @@ const plugin = defineNuxtPlugin({
+ 	async setup(nuxtApp) {
+ 		let routerBase = useRuntimeConfig().app.baseURL;
+ 		if (hashMode && !routerBase.includes("#")) routerBase += "#";
++		// 初始化与 SSG 延后恢复期间记住原生历史意图，内部 replace 不得覆盖它。
++		let nativeHistoryURL;
++		const onNativeHistory = () => {
++			nativeHistoryURL = createCurrentLocation(routerBase, window.location);
++		};
++		const stopNativeHistory = () => {
++			if (import.meta.client) window.removeEventListener("popstate", onNativeHistory);
++		};
++		if (import.meta.client) window.addEventListener("popstate", onNativeHistory);
++		nuxtApp.hooks.hookOnce("app:error", stopNativeHistory);
++		nuxtApp.hooks.hookOnce("app:mounted", () => {
++			if (!nuxtApp["~restoreDeferredRoute"]) stopNativeHistory();
++		});
+ 		const history = routerOptions.history?.(routerBase) ?? (import.meta.client ? hashMode ? createWebHashHistory(routerBase) : createWebHistory(routerBase) : createMemoryHistory(routerBase));
+ 		const routes = routerOptions.routes ? await routerOptions.routes(_routes) ?? _routes : _routes;
+ 		let startPosition;
+@@ -237,8 +251,10 @@ const plugin = defineNuxtPlugin({
+ 			})));
+ 		});
+ 		nuxtApp.hooks.hookOnce("app:created", async () => {
++			let deferred = false;
+ 			try {
+-				if ("name" in resolvedInitialRoute) resolvedInitialRoute.name = void 0;
++				const startupRoute = nativeHistoryURL === void 0 ? resolvedInitialRoute : router.resolve(nativeHistoryURL);
++				if ("name" in startupRoute) startupRoute.name = void 0;
+ 				if (import.meta.client && router.currentRoute.value.fullPath !== prePluginRoutePath) {} else if (hasDeferredRoute) {
+ 					const payloadRoute = router.resolve(nuxtApp.payload.path);
+ 					if ("name" in payloadRoute) payloadRoute.name = void 0;
+@@ -247,27 +263,37 @@ const plugin = defineNuxtPlugin({
+ 						force: true
+ 					});
+ 					const restoreDeferredRoute = () => {
++						stopNativeHistory();
+ 						if (!nuxtApp["~restoreDeferredRoute"]) return;
+ 						nuxtApp["~restoreDeferredRoute"] = void 0;
+-						const currentRoute = router.currentRoute;
+-						const restoredRoute = router.resolve(initialURL);
+-						if (restoredRoute.matched.at(-1) === currentRoute.value.matched.at(-1)) restoredRoute.meta = currentRoute.value.meta;
+-						currentRoute.value = restoredRoute;
+-						syncCurrentRoute();
++						// 已完成的新导航优先；尚未由路由器接管的 popstate 仍须使用最新原生目标。
++						if (router.currentRoute.value.fullPath !== payloadRoute.fullPath) return;
++						const restoreRoute = nativeHistoryURL === void 0 ? startupRoute : router.resolve(nativeHistoryURL);
++						if ("name" in restoreRoute) restoreRoute.name = void 0;
++						if (nativeHistoryURL === void 0) {
++							const currentRoute = router.currentRoute;
++							const restoredRoute = router.resolve(initialURL);
++							if (restoredRoute.matched.at(-1) === currentRoute.value.matched.at(-1)) restoredRoute.meta = currentRoute.value.meta;
++							currentRoute.value = restoredRoute;
++							syncCurrentRoute();
++						}
+ 						router.replace({
+-							...resolvedInitialRoute,
++							...restoreRoute,
+ 							force: true
+ 						}).catch(() => {});
+ 					};
+ 					nuxtApp["~restoreDeferredRoute"] = restoreDeferredRoute;
++					deferred = true;
+ 					nuxtApp.hooks.hookOnce("app:suspense:resolve", restoreDeferredRoute);
+ 				} else await router.replace({
+-					...resolvedInitialRoute,
++					...startupRoute,
+ 					force: true
+ 				});
+ 				router.options.scrollBehavior = routerOptions.scrollBehavior;
+ 			} catch (error) {
+ 				await _showErrorUnlessCrawler(nuxtApp, error);
++			} finally {
++				if (!deferred) stopNativeHistory();
+ 			}
+ 		});
+ 		return { provide: { router } };

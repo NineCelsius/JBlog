@@ -1,0 +1,1 @@
+{"version":3,"file":"20260911210000_add_about_settings.js","sourceRoot":"","sources":["../../src/migrations/20260911210000_add_about_settings.ts"],"names":[],"mappings":";;;AACA,sDAAiD;AAEjD,MAAa,0CAA2C,SAAQ,sBAAS;IAC9D,KAAK,CAAC,EAAE;QACf,IAAI,CAAC,MAAM,CACT,sJAAsJ,CACvJ,CAAA;IACH,CAAC;IAEQ,KAAK,CAAC,IAAI;IAEnB,CAAC;CACF;AAVD,gGAUC"}

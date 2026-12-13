@@ -1,0 +1,1 @@
+import{n as e}from"./8BhlS34s.js";function t(e){let t=Number(e.page);return{q:typeof e.q==`string`&&e.q.slice(0,200).trim()||void 0,featured:e.featured===`true`||e.featured===`false`?e.featured:void 0,page:Number.isInteger(t)&&t>=1&&t<=1e4?t:1,pageSize:12}}function n(){return(n=e((()=>{})))()}export{t as n,n as t};

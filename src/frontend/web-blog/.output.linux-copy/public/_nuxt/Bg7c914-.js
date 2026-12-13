@@ -1,0 +1,1 @@
+import{n as e}from"./8BhlS34s.js";var t;function n(){return(n=e((()=>{t=()=>({fallbackLocale:`zh-CN`})})))()}n();export{t as default};

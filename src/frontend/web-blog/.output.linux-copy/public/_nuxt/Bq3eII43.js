@@ -1,0 +1,1 @@
+import{n as e}from"./8BhlS34s.js";function t(e,t){return t(n[e])}var n,r;function i(){return(i=e((()=>{n={draft:`admin-media.linkStatus.draft`,published:`admin-media.linkStatus.published`,withdrawn:`admin-media.linkStatus.withdrawn`},r=Object.keys(n)})))()}export{r as i,t as n,n as r,i as t};

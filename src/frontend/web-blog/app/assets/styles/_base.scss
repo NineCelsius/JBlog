@@ -1,0 +1,262 @@
+/**
+ * @file _base.scss
+ * @description 全局基础样式，包含重置、排版、滚动条、选区等基础规则
+ * @author TixXin
+ * @since 2025-03-17
+ */
+
+@use 'tokens' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: $font-family-base;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px);
+  background-size: var(--bg-dot-size) var(--bg-dot-size);
+  color: var(--text-main);
+  transition: $transition-colors;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  .dark & {
+    background-image: radial-gradient(var(--bg-dot) 0.9px, transparent 0.9px);
+  }
+}
+
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-color);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+// 主内容容器只作为跳转链接与路由切换的焦点落点（tabindex=-1），整块描边会干扰阅读
+#main-content:focus {
+  outline: none;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+// 图片揭示由image-motion插件在实际加载后执行，避免挂载或偏好变化重播。
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0s;
+    --motion-normal: 0s;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+}
+
+// Scrollbar
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 10px;
+
+  &:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+::-webkit-scrollbar-corner {
+  display: none;
+  background: transparent;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/*
+ * 明暗主题切换动画：全部走 View Transitions API（`document.startViewTransition`），
+ * 由 JS 在切换前后设置 `<html data-color-mode-anim="fade|circle|blur">`，
+ * 由浏览器对根视图做 GPU 合成层快照交叉过渡，完全绕开 CSS transition + reflow。
+ *
+ * 三种预设分别通过下面的规则自定义 `::view-transition-*(root)` 伪元素动画。
+ * 不支持 View Transitions 的浏览器（如 Firefox）直接瞬间切换，不走这里的规则。
+ */
+
+/*
+ * 主题变量切换时，body/.card/.main-content 等处大量使用 `transition: $transition-colors` 或 `all`，
+ * 会在 0.2～0.3s 内对 color / background-color / border-color 做插值；与根 VT 快照交叉叠在同一时段，
+ * 会出现背景点、主内容区描边、卡片与标题色、侧栏统计/PING、视图切换按钮边框等「开头闪一下」。
+ * 在 data 属性存续期间强制过渡时长为 0（不动 keyframes，如站点绿点 pulse 仍可播）。
+ */
+html[data-color-mode-anim],
+html[data-color-mode-anim] *,
+html[data-color-mode-anim] *::before,
+html[data-color-mode-anim] *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/* fade：浏览器默认的根交叉淡入（old 淡出 / new 淡入），仅微调时长 */
+html[data-color-mode-anim='fade']::view-transition-old(root),
+html[data-color-mode-anim='fade']::view-transition-new(root) {
+  animation-duration: 0.22s;
+  animation-timing-function: ease;
+}
+
+/* circle：禁用默认根动画，改由 JS animate() 驱动 clip-path
+ * 默认（明 → 暗）：expand 方向，new(暗) 层在上从点击点扩张
+ * retract（暗 → 明）：old(暗) 层翻到上层从大圆收缩回点击点，露出底下的 new(亮) */
+html[data-color-mode-anim='circle']::view-transition-old(root),
+html[data-color-mode-anim='circle']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-color-mode-anim='circle']::view-transition-old(root) {
+  z-index: 0;
+}
+html[data-color-mode-anim='circle']::view-transition-new(root) {
+  z-index: 1;
+}
+html[data-color-mode-anim='circle'][data-color-mode-anim-dir='retract']::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-color-mode-anim='circle'][data-color-mode-anim-dir='retract']::view-transition-new(root) {
+  z-index: 0;
+}
+
+/* blur：新视图从模糊状态淡入，旧视图淡出至模糊 */
+@keyframes color-mode-blur-in {
+  from {
+    filter: blur(8px);
+    opacity: 0.65;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+@keyframes color-mode-blur-out {
+  from {
+    filter: blur(0);
+    opacity: 1;
+  }
+  to {
+    filter: blur(8px);
+    opacity: 0.4;
+  }
+}
+
+html[data-color-mode-anim='blur']::view-transition-new(root) {
+  animation: color-mode-blur-in 0.24s cubic-bezier(0.22, 0.68, 0.35, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+html[data-color-mode-anim='blur']::view-transition-old(root) {
+  animation: color-mode-blur-out 0.24s cubic-bezier(0.22, 0.68, 0.35, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/*
+ * 根级 View Transition 时，Chromium 对 backdrop-filter 子层快照易闪穿。
+ * 过渡阶段关闭 blur，改用 _variables 中 --surface-cover-overlay-vt 及配套描边/阴影，
+ * 用更不透明实色近似毛玻璃厚度（随 :root / .dark 切换 token）。
+ */
+html[data-color-mode-anim] .post-item:has(.post-item__cover-bg) .post-item__date,
+html[data-color-mode-anim] .post-item:has(.post-item__cover-bg) .post-item__meta-bottom {
+  background: var(--surface-cover-overlay-vt) !important;
+  border: var(--cover-overlay-border-vt) !important;
+  box-shadow: var(--cover-overlay-shadow-vt) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-color-mode-anim] .post-item:has(.post-item__cover-bg) .post-item__title-highlight {
+  background: var(--surface-cover-overlay-vt) !important;
+  border: var(--cover-overlay-border-vt) !important;
+}
+
+// Animations
+@keyframes fade-in-up {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.anim-fade-in-up {
+  opacity: 0;
+  animation: fade-in-up 0.24s ease-out forwards;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@for $i from 1 through 6 {
+  .anim-delay-#{$i} {
+    animation-delay: #{min($i * 25, 150)}ms;
+  }
+}

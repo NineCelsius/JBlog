@@ -1,0 +1,71 @@
+{
+  "name": "web-blog",
+  "version": "0.5.3",
+  "type": "module",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/TixXin/TixXinBlog#readme",
+  "bugs": {
+    "url": "https://github.com/TixXin/TixXinBlog/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TixXin/TixXinBlog.git",
+    "directory": "src/frontend/web-blog"
+  },
+  "scripts": {
+    "build": "nuxt build --envName production-build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate --envName production-build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "start": "corepack pnpm build && node .output/server/index.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "@nuxt/fonts": "^1.0.1",
+    "@nuxt/icon": "^2.5.1",
+    "@nuxt/image": "^2.1.0",
+    "@nuxtjs/color-mode": "^4.0.1",
+    "@nuxtjs/i18n": "^10.6.0",
+    "@nuxtjs/robots": "^6.2.0",
+    "@nuxtjs/sitemap": "^8.5.0",
+    "@tixxin/nuxt-theme-engine": "^0.0.4",
+    "@tixxin/subscription-domain": "workspace:*",
+    "@vueuse/core": "^14.4.0",
+    "@vueuse/integrations": "^15.0.0",
+    "echarts": "^6.1.0",
+    "fuse.js": "^7.5.0",
+    "isomorphic-dompurify": "^3.19.0",
+    "markdown-it": "^15.0.3",
+    "markdown-it-task-lists": "^2.1.1",
+    "nuxt": "^4.6.4",
+    "shiki": "^4.4.3",
+    "sortablejs": "^1.15.7",
+    "vue": "^3.5.45",
+    "vue-echarts": "^8.3.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@iconify-json/lucide": "^1.2.129",
+    "@nuxt/test-utils": "^4.3.4",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^25.9.8",
+    "@types/sortablejs": "^1.15.9",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@vue/test-utils": "^2.5.1",
+    "eslint": "^10.10.0",
+    "eslint-config-prettier": "^10.1.8",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.9.6",
+    "sass": "^1.104.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.3.14"
+  },
+  "engines": {
+    "node": ">=26 <27"
+  }
+}

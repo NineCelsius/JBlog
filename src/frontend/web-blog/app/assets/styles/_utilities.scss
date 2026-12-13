@@ -1,0 +1,273 @@
+/**
+ * @file _utilities.scss
+ * @description 工具类样式，提供文本截断、隐藏滚动条、动画延迟等通用辅助类
+ * @author TixXin
+ * @since 2025-03-17
+ */
+
+@use 'tokens' as *;
+
+@mixin line-clamp($lines: 2) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: $lines; /* 标准属性 */
+  -webkit-line-clamp: $lines; /* 兼容属性 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.line-clamp-2 {
+  @include line-clamp(2);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+// 外链图标继承各主题链接颜色，随字号缩放；静态标识不增加焦点停靠点或动效。
+.markdown-link__icon {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.05em;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-xs {
+  font-size: 0.75rem;
+}
+.text-sm {
+  font-size: 0.875rem;
+}
+.text-lg {
+  font-size: 1.125rem;
+}
+.text-xl {
+  font-size: 1.25rem;
+}
+.font-medium {
+  font-weight: 500;
+}
+.font-semibold {
+  font-weight: 600;
+}
+.font-bold {
+  font-weight: 700;
+}
+
+// 主内容卡片内部过渡动画：旧内容向下滑出，新内容从上方滑入
+.content-vertical-enter-active,
+.content-vertical-leave-active {
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.content-vertical-enter-from {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.content-vertical-leave-to {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+// 主内容卡片内部过渡动画：轻柔滑动
+.content-soft-enter-active,
+.content-soft-leave-active {
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.content-soft-enter-from {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.content-soft-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+// 主内容卡片内部过渡动画：淡入淡出
+.content-fade-enter-active,
+.content-fade-leave-active {
+  transition: opacity 0.14s ease;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.content-fade-enter-from,
+.content-fade-leave-to {
+  opacity: 0;
+}
+
+// 主内容卡片内部过渡动画：关闭动画
+.content-none-enter-active,
+.content-none-leave-active {
+  transition: none;
+}
+
+// 右侧栏动画预设：通过容器类名控制 Teleport 子元素的入场动画；首屏 SSR 直出的子元素（data-initial）已在页面上，不再入场
+.anim-sidebar-up > :not([data-initial]) {
+  animation: sidebar-slide-in-right 0.35s ease-out both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.anim-sidebar-fade > :not([data-initial]) {
+  animation: sidebar-fade-in 0.25s ease-out both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.anim-sidebar-scale > :not([data-initial]) {
+  animation: sidebar-scale-in 0.3s ease-out both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.anim-sidebar-none > * {
+  animation: none;
+}
+
+@keyframes sidebar-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes sidebar-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sidebar-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// 右侧栏 Vue Transition 过渡类：右侧退出和进入
+.sidebar-slide-enter-active,
+.sidebar-slide-leave-active {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.sidebar-slide-enter-from {
+  opacity: 0;
+  transform: translateX(24px);
+}
+
+.sidebar-slide-leave-to {
+  opacity: 0;
+  transform: translateX(24px);
+}
+
+// 右侧栏 Vue Transition 过渡类：缩放淡入
+.sidebar-scale-enter-active,
+.sidebar-scale-leave-active {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.sidebar-scale-enter-from {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.sidebar-scale-leave-to {
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+// 右侧栏 Vue Transition 过渡类：柔和淡入
+.sidebar-fade-enter-active,
+.sidebar-fade-leave-active {
+  transition: opacity 0.2s ease;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.sidebar-fade-enter-from,
+.sidebar-fade-leave-to {
+  opacity: 0;
+}
+
+// 右侧栏 Vue Transition 过渡类：关闭动画
+.sidebar-none-enter-active,
+.sidebar-none-leave-active {
+  transition: none;
+}
+
+// 通用旋转动画（加载指示器等）
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

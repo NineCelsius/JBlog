@@ -1,0 +1,9 @@
+{
+  "name": "aurora",
+  "label": "theme.themes.aurora.label",
+  "description": "theme.themes.aurora.description",
+  "meta": {
+    "version": "2.0.0",
+    "icon": "lucide:sunrise"
+  }
+}
