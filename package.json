@@ -1,0 +1,116 @@
+{
+  "name": "tixxinblog",
+  "version": "0.5.3",
+  "private": true,
+  "description": "Nuxt 4 与 NestJS 个人博客，提供真实内容、创作后台与持久运营维护。",
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/TixXin/TixXinBlog#readme",
+  "bugs": {
+    "url": "https://github.com/TixXin/TixXinBlog/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TixXin/TixXinBlog.git"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "corepack pnpm --filter web-blog dev",
+    "dev:blog": "corepack pnpm --filter web-blog dev",
+    "dev:api": "corepack pnpm --filter server-main start:dev",
+    "dev:check": "node scripts/dev.mjs check",
+    "dev:all": "node scripts/dev.mjs all",
+    "dev:session:api": "node scripts/dev.mjs api",
+    "dev:session:web": "node scripts/dev.mjs web",
+    "dev:terminal": "node scripts/dev/terminal.mjs",
+    "dev:terminal:api": "node scripts/dev/terminal.mjs --service=api",
+    "dev:terminal:web": "node scripts/dev/terminal.mjs --service=web",
+    "dev:setup": "node scripts/dev/setup-sandbox.mjs start",
+    "dev:setup:reset": "node scripts/dev/setup-sandbox.mjs reset",
+    "dev:setup:down": "node scripts/dev/setup-sandbox.mjs down",
+    "test:dev": "node --test scripts/dev/*.test.mjs scripts/db/*.test.mjs scripts/ci/*.test.mjs scripts/static/*.test.mjs scripts/content-repo/*.test.mjs",
+    "test:dev:integration": "node scripts/dev/integration.mjs",
+    "test:dev:postgres": "node scripts/dev/postgres-integration.mjs",
+    "static:build": "node scripts/static/build.mjs",
+    "static:serve": "node scripts/static/serve.mjs",
+    "content:repo": "node scripts/content-repo/cli.mjs",
+    "test:nuxt-patches": "node --test scripts/nuxt/*.test.mjs",
+    "db": "node scripts/db.mjs",
+    "db:dev": "corepack pnpm --filter server-main run db:dev",
+    "build": "node scripts/dev/with-lock.mjs build -- corepack pnpm --filter web-blog build",
+    "build:blog": "node scripts/dev/with-lock.mjs build -- corepack pnpm --filter web-blog build",
+    "generate": "node scripts/dev/with-lock.mjs build -- corepack pnpm --filter web-blog generate",
+    "preview": "corepack pnpm --filter web-blog preview",
+    "start": "corepack pnpm --filter web-blog start",
+    "lint": "corepack pnpm --filter web-blog exec eslint . && node scripts/check-file-size.mjs && node scripts/check-utc-day.mjs",
+    "lint:size": "node scripts/check-file-size.mjs",
+    "lint:fix": "corepack pnpm --filter web-blog exec eslint . --fix",
+    "lint:shell": "shellcheck deploy/install.sh deploy/tixxin scripts/release/package-deploy.sh scripts/release/install-smoke.sh scripts/release/local-trial.sh scripts/check-ai-attribution.sh scripts/check-local.sh scripts/ci/detect-changes.sh scripts/ci/release-reuse.sh",
+    "format": "prettier --write \"src/**/*.{vue,ts,js,scss,json,md}\"",
+    "prepare": "husky",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "check:local": "bash scripts/check-local.sh",
+    "push:main": "node scripts/dev/with-lock.mjs push -- node scripts/dev/push-main.mjs",
+    "session": "node scripts/dev/session.mjs",
+    "release:prepare": "node scripts/dev/release-prepare.mjs",
+    "docs:screenshots": "node scripts/docs/readme-screenshots.mjs",
+    "test:e2e": "node scripts/dev/with-lock.mjs build -- corepack pnpm run test:e2e:steps",
+    "test:e2e:steps": "corepack pnpm --filter server-main build && corepack pnpm --filter web-blog build && node src/backend/server-main/tests/browser-runner.mjs",
+    "test:e2e:run": "node scripts/dev/with-lock.mjs build -- node src/backend/server-main/tests/browser-runner.mjs",
+    "trial": "bash scripts/release/local-trial.sh install",
+    "trial:update": "bash scripts/release/local-trial.sh update",
+    "trial:status": "bash scripts/release/local-trial.sh status",
+    "trial:down": "bash scripts/release/local-trial.sh down",
+    "test:subscription-domain": "corepack pnpm --filter @tixxin/subscription-domain test"
+  },
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "yaml": "^2.9.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "@modelcontextprotocol/server@2": "~2.3.0",
+      "@nestjs/platform-express@11.2.3>multer": "2.5.0",
+      "@rushstack/node-core-library@5.13.0>ajv": "^8.18.0",
+      "brace-expansion@1": "^1.1.21",
+      "brace-expansion@2": "^2.1.7",
+      "brace-expansion@5": "^5.0.12",
+      "devalue@5": "^5.9.3",
+      "dompurify": "^3.4.16",
+      "express@5>body-parser": "^2.4.0",
+      "fast-uri": "^3.1.9",
+      "fontless@0.2.1>esbuild": "^0.28.2",
+      "handlebars": "^4.7.10",
+      "launch-editor": "^2.14.2",
+      "node-forge": "^1.4.1",
+      "proxy-addr": "^2.0.8",
+      "qs": "^6.16.1",
+      "serialize-javascript@7": "^7.1.3",
+      "seroval": "^1.6.11",
+      "shell-quote": "^1.11.0",
+      "simple-git": "^4.0.2",
+      "source-map-js": "^1.2.2",
+      "undici@7": "^7.30.1",
+      "undici@8": "^8.12.2",
+      "vite@8": "~8.2.4",
+      "zod@4": "^4.6.6"
+    },
+    "patchedDependencies": {
+      "nuxt@4.6.4": "patches/nuxt@4.6.4.patch",
+      "@vue/server-renderer@3.5.45": "patches/@vue__server-renderer@3.5.45.patch",
+      "@vue/runtime-core@3.5.45": "patches/@vue__runtime-core@3.5.45.patch",
+      "@nuxt/nitro-server@4.6.4": "patches/@nuxt__nitro-server@4.6.4.patch"
+    },
+    "auditConfig": {
+      "ignoreGhsas": [
+        "GHSA-86w9-cpqp-85rv",
+        "GHSA-vfj7-8cjw-p6xm",
+        "GHSA-hp3w-g68c-fv3c"
+      ]
+    }
+  }
+}
