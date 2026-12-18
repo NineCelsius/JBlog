@@ -7,7 +7,6 @@ import type { INestApplication } from '@nestjs/common'
 import type { Request, Response, NextFunction } from 'express'
 import type { NestExpressApplication } from '@nestjs/platform-express'
 import cookieParser from 'cookie-parser'
-import { json as expressJson } from 'express'
 import { ConfigService } from '@nestjs/config'
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter'
 import { ResponseWrapInterceptor } from './common/interceptors/response-wrap.interceptor'
@@ -20,10 +19,9 @@ export function configureApplication(app: INestApplication): void {
   ;(app as NestExpressApplication).set('trust proxy', trustedProxies.length ? trustedProxies : false)
   // 不对外暴露框架指纹。
   ;(app as NestExpressApplication).disable('x-powered-by')
-  // 标签页批量导入可达上万条书签，单独放宽这一条管理员路由；字段数量与长度仍由 DTO 约束。
-  ;(app as NestExpressApplication).use('/api/v1/admin/tabs/import', expressJson({ limit: '8mb' }))
   // 容纳 20 万字正文的 UTF-8 JSON，字段上限仍由 DTO 约束。
-  ;(app as NestExpressApplication).useBodyParser('json', { limit: '1mb' })
+  // 上限放宽到 4MB 是为标签页批量导入（最多 10000 条书签）留出空间，其余字段数量与长度仍由 DTO 校验。
+  ;(app as NestExpressApplication).useBodyParser('json', { limit: '4mb' })
   app.use((request: Request, response: Response, next: NextFunction) => {
     response.setHeader('X-Request-Id', getTraceId(request))
     response.setHeader('X-Content-Type-Options', 'nosniff')
