@@ -78,7 +78,7 @@ const primaryItems = computed(() => navItems.value.filter((item) => MOBILE_PRIMA
 function isActive(to: string) {
   const path = route.path.replace(/\/$/, '') || '/'
   if (path === to) return true
-  if (to === '/' && path === '/moments') return true
+  if (to === '/' && (path === '/moments' || path === '/dreams')) return true
   return false
 }
 </script>

@@ -3,10 +3,11 @@ import type { MomentOverview } from '~/features/moment/types'
 import { findMomentTopic } from '~/features/moment/topics'
 export async function useMomentOverview(options: { immediate?: boolean } = {}) {
   const repo = useMomentRepository()
+  const { overviewKey, overviewDomain } = useTimeline()
   const { ownerCard, ownerPresence } = useSiteInfo()
   const t = currentTranslate()
-  const result = usePublicReadData<MomentOverview>('moment-overview', (_app, { signal }) => repo.overview(signal), {
-    domain: 'moment-overview',
+  const result = usePublicReadData<MomentOverview>(overviewKey.value, (_app, { signal }) => repo.overview(signal), {
+    domain: overviewDomain.value,
     kind: 'metadata',
     lazy: true,
     immediate: options.immediate ?? true,

@@ -232,7 +232,9 @@
       "emptyFiltered": "没有找到相关动态",
       "empty": "暂无动态",
       "emptyFilteredDesc": "调整或清除筛选后再试。",
-      "emptyDesc": "公开发布的动态会显示在这里。"
+      "emptyDesc": "公开发布的动态会显示在这里。",
+      "dreamEmpty": "还没有忆梦记录",
+      "dreamEmptyDesc": "记录下来的梦境与夜深片段会显示在这里。"
     },
     "infoDrawer": {
       "label": "筛选动态"
@@ -246,6 +248,12 @@
     "userPopover": {
       "owner": "博主",
       "homepage": "主页"
+    },
+    "dreams": {
+      "title": "忆梦",
+      "seoTitle": "忆梦",
+      "seoDescription": "博主记录下来的梦境与夜深时的片段。",
+      "shareTitle": "忆梦 · {name}"
     },
     "moments": {
       "title": "朋友圈",

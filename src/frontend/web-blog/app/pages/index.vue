@@ -169,9 +169,10 @@ onMounted(() => {
   if (!isCanonicalPageParam(route.query.page, postPage.value)) void replacePage(postPage.value)
 })
 
-// 旧分享链接仍可使用，进入后归一到同一朋友圈页面和数据源。
+// 旧分享链接仍可使用，进入后归一到同一朋友圈/忆梦页面和数据源。
 function migrateMomentHash() {
   if (route.hash === '#moments') void navigateTo({ path: '/moments', query: route.query }, { replace: true })
+  if (route.hash === '#dreams') void navigateTo({ path: '/dreams', query: route.query }, { replace: true })
 }
 onMounted(migrateMomentHash)
 watch(() => route.hash, migrateMomentHash)

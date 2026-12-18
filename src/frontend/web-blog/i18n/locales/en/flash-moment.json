@@ -232,7 +232,9 @@
       "emptyFiltered": "No matching moments",
       "empty": "No moments yet",
       "emptyFilteredDesc": "Adjust or clear the filters and try again.",
-      "emptyDesc": "Published moments will appear here."
+      "emptyDesc": "Published moments will appear here.",
+      "dreamEmpty": "No dreams recorded yet",
+      "dreamEmptyDesc": "Dreams and late-night fragments you record will appear here."
     },
     "infoDrawer": {
       "label": "Filter moments"
@@ -246,6 +248,12 @@
     "userPopover": {
       "owner": "Author",
       "homepage": "Homepage"
+    },
+    "dreams": {
+      "title": "Dreams",
+      "seoTitle": "Dreams",
+      "seoDescription": "Dreams and late-night fragments recorded by the author.",
+      "shareTitle": "Dreams · {name}"
     },
     "moments": {
       "title": "Moments",

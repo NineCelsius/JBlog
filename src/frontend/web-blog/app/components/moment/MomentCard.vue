@@ -39,7 +39,7 @@
         <NuxtLink
           v-for="topic in moment.topics"
           :key="topic"
-          :to="`/moments/topic/${encodeURIComponent(topic)}`"
+          :to="`${base}/topic/${encodeURIComponent(topic)}`"
           class="moment-card__topic-tag"
         >
           #{{ topic }}
@@ -103,6 +103,7 @@ import type { MomentCommentSubmission, MomentItem, MomentUserProfile } from '~/f
 import type { MomentInteractionState } from '~/features/moment/session'
 import { renderMomentMarkdown } from '~/composables/useMomentMarkdown'
 const staticSite = useStaticSite()
+const { base } = useTimeline()
 
 const props = defineProps<{
   moment: MomentItem

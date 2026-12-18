@@ -9,7 +9,7 @@
     <p class="admin-moments__content">{{ note.content }}</p>
     <p>{{ note.topics?.map((topicName) => '#' + topicName).join(' ') }}</p>
     <div class="admin-moments__actions">
-      <NuxtLink :to="`/admin/moments/${note.id}`">{{ $t('admin-content.moments.edit') }}</NuxtLink>
+      <NuxtLink :to="`${adminBase}/${note.id}`">{{ $t('admin-content.moments.edit') }}</NuxtLink>
       <button type="button" :disabled="busy || pending" @click="emit('update', { isPinned: !note.isPinned })">
         {{ note.isPinned ? $t('admin-content.moments.unpin') : $t('admin-content.moments.pin') }}
       </button>
@@ -17,7 +17,7 @@
         {{ $t('admin-content.moments.manageComments') }}
       </button>
       <AdminMoreMenu>
-        <NuxtLink v-if="note.status === 'published'" :to="`/moments/${note.id}`">{{
+        <NuxtLink v-if="note.status === 'published'" :to="`${base}/${note.id}`">{{
           $t('admin-content.moments.viewPublic')
         }}</NuxtLink>
         <button
@@ -38,6 +38,8 @@
 </template>
 <script setup lang="ts">
 import type { ManagedMoment, MomentEditable } from '~/features/moment/types'
+
+const { base, adminBase } = useTimeline()
 
 const props = defineProps<{ note: ManagedMoment; busy: boolean; pending: boolean }>()
 const emit = defineEmits<{ update: [patch: Partial<MomentEditable>]; comments: [event: Event]; remove: [] }>()

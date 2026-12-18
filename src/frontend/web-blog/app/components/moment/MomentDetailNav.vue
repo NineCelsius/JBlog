@@ -9,7 +9,7 @@
   <nav class="moment-detail-nav" :aria-label="$t('flash-moment.momentDetail.nav')">
     <NuxtLink
       v-if="prevMoment"
-      :to="{ path: `/moments/${prevMoment.id}`, query: filterQuery }"
+      :to="{ path: `${base}/${prevMoment.id}`, query: filterQuery }"
       class="moment-detail-nav__item moment-detail-nav__item--prev"
     >
       <Icon name="lucide:chevron-left" size="18" class="moment-detail-nav__arrow" />
@@ -22,7 +22,7 @@
 
     <NuxtLink
       v-if="nextMoment"
-      :to="{ path: `/moments/${nextMoment.id}`, query: filterQuery }"
+      :to="{ path: `${base}/${nextMoment.id}`, query: filterQuery }"
       class="moment-detail-nav__item moment-detail-nav__item--next"
     >
       <div class="moment-detail-nav__text">
@@ -36,6 +36,7 @@
 </template>
 
 <script setup lang="ts">
+const { base } = useTimeline()
 defineProps<{
   prevMoment: { id: string; content: string } | null
   nextMoment: { id: string; content: string } | null

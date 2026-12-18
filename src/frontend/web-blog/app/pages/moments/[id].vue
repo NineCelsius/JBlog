@@ -11,7 +11,7 @@
       <div class="main-content__header moment-detail-header">
         <h1 class="sr-only">{{ pageTitle }}</h1>
         <NuxtLink
-          :to="{ path: '/moments', query: filterQuery }"
+          :to="{ path: base, query: filterQuery }"
           class="back-btn"
           :aria-label="$t('flash-moment.momentDetail.back')"
         >
@@ -53,7 +53,7 @@
             :title="$t('flash-moment.momentDetail.notFound')"
             :description="$t('flash-moment.momentDetail.notFoundDesc')"
           >
-            <NuxtLink to="/moments" class="back-link">
+            <NuxtLink :to="base" class="back-link">
               <Icon name="lucide:arrow-left" size="14" />
               {{ $t('flash-moment.momentDetail.back') }}
             </NuxtLink>
@@ -133,8 +133,10 @@
 <script setup lang="ts">
 import { useMomentDetailSeo } from '~/features/moment/useMomentDetailSeo'
 
+definePageMeta({ alias: ['/dreams/:id'] })
 const pageScope = usePageRequestScope()
 const route = useRoute()
+const { base } = useTimeline()
 const id = computed(() => String(route.params.id ?? ''))
 const { selectedDate, selectedTopic, filterQuery } = useMomentFilters()
 const interactions = useMomentInteractions()

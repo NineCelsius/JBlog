@@ -3,6 +3,7 @@ import { BadRequestException, Injectable, ConflictException, NotFoundException }
 import { LockMode } from '@mikro-orm/core'
 import { EntityManager } from '@mikro-orm/postgresql'
 import { Moment } from '../../entities/moment.entity'
+import type { MomentKind } from '../../entities/moment.entity'
 import { MomentLike } from '../../entities/moment-like.entity'
 import { MomentComment } from '../../entities/moment-comment.entity'
 import { CommentPolicy } from '../../entities/comment-policy.entity'
@@ -10,7 +11,7 @@ import { SiteSettings } from '../../entities/site-settings.entity'
 import { MediaReference } from '../../entities/media-reference.entity'
 import type { MomentCommentStatus } from '../../entities/moment-comment.entity'
 import type { CreateMomentCommentDto, MomentCommentBody } from './moment.dto'
-import { momentUrl, publicMoments, submissionHash } from './moment-values'
+import { momentUrl, publicMomentsOf, submissionHash } from './moment-values'
 import { MomentReaction } from '../../entities/moment-reaction.entity'
 import type { SetMomentReactionDto } from './moment.dto'
 import { formatReactions, type ReactionRow } from './moment-query'
@@ -30,9 +31,13 @@ async function replyTarget(em: EntityManager, note: Moment, replyToId: string | 
 @Injectable()
 export class MomentInteractionService {
   constructor(private readonly em: EntityManager) {}
-  async setLike(id: string, visitor: string, desired: boolean) {
+  async setLike(id: string, visitor: string, desired: boolean, kind: MomentKind = 'moment') {
     return this.em.transactional(async (em) => {
-      const note = await em.findOne(Moment, { id, ...publicMoments }, { lockMode: LockMode.PESSIMISTIC_WRITE })
+      const note = await em.findOne(
+        Moment,
+        { id, ...publicMomentsOf(kind) },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      )
       if (!note) throw new NotFoundException(msg('moment.notFoundOrPrivate'))
       const existing = await em.findOne(MomentLike, { moment: note, visitorIdHash: visitor })
       if (desired && !existing) em.create(MomentLike, { moment: note, visitorIdHash: visitor })
@@ -44,9 +49,13 @@ export class MomentInteractionService {
     })
   }
   /** 设置目标回应状态（重复请求幂等），返回该动态按固定顺序排列的回应计数与本人状态 */
-  async react(id: string, visitor: string, body: SetMomentReactionDto) {
+  async react(id: string, visitor: string, body: SetMomentReactionDto, kind: MomentKind = 'moment') {
     return this.em.transactional(async (em) => {
-      const note = await em.findOne(Moment, { id, ...publicMoments }, { lockMode: LockMode.PESSIMISTIC_WRITE })
+      const note = await em.findOne(
+        Moment,
+        { id, ...publicMomentsOf(kind) },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      )
       if (!note) throw new NotFoundException(msg('moment.notFoundOrPrivate'))
       const existing = await em.findOne(MomentReaction, { moment: note, visitorIdHash: visitor, emoji: body.emoji })
       if (body.reacted && !existing)
@@ -60,10 +69,42 @@ export class MomentInteractionService {
       return { id: note.id, reactions: formatReactions(rows, note.id) }
     })
   }
-  async comment(id: string, body: CreateMomentCommentDto | MomentCommentBody, visitor: string, adminId?: string) {
+  /** 评论落库后同步媒体引用并通知博主，评论与忆梦共用同一套动作 */
+  private async publishComment(
+    em: EntityManager,
+    comment: MomentComment,
+    note: Moment,
+    context: { adminId?: string; avatar: string },
+  ) {
+    await em.flush()
+    await synchronizeMediaReferences(em, `moment-comment:${comment.id}`, 'moment-comment', [context.avatar], {
+      moment: note,
+      momentComment: comment,
+    })
+    await em.flush()
+    if (!context.adminId)
+      await recordOwnerEvent(
+        em,
+        'moment-comment',
+        comment.id,
+        comment.status === 'pending' ? 'pending_review' : 'new_comment',
+      )
+  }
+  async comment(
+    id: string,
+    body: CreateMomentCommentDto | MomentCommentBody,
+    visitor: string,
+    meta: { adminId?: string; kind?: MomentKind } = {},
+  ) {
+    const kind = meta.kind ?? 'moment'
+    const adminId = meta.adminId
     return this.em.transactional(async (em) => {
       await lockMedia(em)
-      const note = await em.findOne(Moment, { id, ...publicMoments }, { lockMode: LockMode.PESSIMISTIC_WRITE })
+      const note = await em.findOne(
+        Moment,
+        { id, ...publicMomentsOf(kind) },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      )
       if (!note) throw new NotFoundException(msg('moment.notFoundOrPrivate'))
       const identity = adminId ? `admin:${adminId}` : visitor
       const hash = submissionHash(body)
@@ -99,28 +140,22 @@ export class MomentInteractionService {
         requestId: body.requestId,
         requestHash: hash,
       })
-      await em.flush()
-      await synchronizeMediaReferences(em, `moment-comment:${comment.id}`, 'moment-comment', [avatar], {
-        moment: note,
-        momentComment: comment,
-      })
-      await em.flush()
-      if (!adminId)
-        await recordOwnerEvent(
-          em,
-          'moment-comment',
-          comment.id,
-          comment.status === 'pending' ? 'pending_review' : 'new_comment',
-        )
+      await this.publishComment(em, comment, note, { adminId, avatar })
       return {
         ...momentCommentDto(comment),
         commentCount: await em.count(MomentComment, { moment: note, status: 'published', deletedAt: null }),
       }
     })
   }
-  async moderate(id: string, commentId: string, status: MomentCommentStatus, expectedStatus: MomentCommentStatus) {
+  async moderate(
+    id: string,
+    commentId: string,
+    change: { status: MomentCommentStatus; expectedStatus: MomentCommentStatus },
+    kind: MomentKind = 'moment',
+  ) {
+    const { status, expectedStatus } = change
     return this.em.transactional(async (em) => {
-      const note = await em.findOne(Moment, { id, deletedAt: null }, { lockMode: LockMode.PESSIMISTIC_WRITE })
+      const note = await em.findOne(Moment, { id, kind, deletedAt: null }, { lockMode: LockMode.PESSIMISTIC_WRITE })
       if (!note) throw new NotFoundException(msg('moment.notFound'))
       const comment = await em.findOne(MomentComment, { id: commentId, moment: note, deletedAt: null })
       if (!comment) throw new NotFoundException(msg('moment.commentNotFound'))
@@ -134,10 +169,10 @@ export class MomentInteractionService {
       }
     })
   }
-  async removeComment(id: string, commentId: string) {
+  async removeComment(id: string, commentId: string, kind: MomentKind = 'moment') {
     return this.em.transactional(async (em) => {
       await lockMedia(em)
-      const note = await em.findOne(Moment, { id, deletedAt: null }, { lockMode: LockMode.PESSIMISTIC_WRITE })
+      const note = await em.findOne(Moment, { id, kind, deletedAt: null }, { lockMode: LockMode.PESSIMISTIC_WRITE })
       if (!note) throw new NotFoundException(msg('moment.notFound'))
       const comment = await em.findOne(MomentComment, { id: commentId, moment: note })
       if (!comment) throw new NotFoundException(msg('moment.commentNotFound'))

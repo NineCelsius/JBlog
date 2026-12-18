@@ -14,6 +14,6 @@ import { MomentInteractionService } from './moment-interaction.service'
   imports: [MikroOrmModule.forFeature([Moment, MomentComment, MomentLike])],
   controllers: [MomentController, AdminMomentController],
   providers: [MomentReadService, MomentWriteService, MomentInteractionService],
-  exports: [MomentReadService, MomentWriteService],
+  exports: [MomentReadService, MomentWriteService, MomentInteractionService],
 })
 export class MomentModule {}

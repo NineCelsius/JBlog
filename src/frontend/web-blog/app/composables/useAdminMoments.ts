@@ -10,6 +10,7 @@ export function useAdminMoments() {
   const auth = useCurrentUser(),
     repo = useMomentRepository(),
     store = useMomentStore(),
+    { adminBase } = useTimeline(),
     toast = useToast()
   const { t } = useI18n()
   const read = (key: string) => {
@@ -70,12 +71,12 @@ export function useAdminMoments() {
       }).filter(([, value]) => value && value !== 'all'),
     )
     if (JSON.stringify(query) === JSON.stringify(route.query)) await load()
-    else await router.replace({ path: '/admin/moments', query })
+    else await router.replace({ path: adminBase.value, query })
   }
 
   function setPage(value: number) {
     return router.replace({
-      path: '/admin/moments',
+      path: adminBase.value,
       query: { ...route.query, page: value > 1 ? String(value) : undefined },
     })
   }
@@ -143,7 +144,7 @@ export function useAdminMoments() {
   onMounted(async () => {
     window.addEventListener('beforeunload', protectReply)
     const edit = read('edit')
-    if (edit) void router.replace('/admin/moments/' + encodeURIComponent(edit))
+    if (edit) void router.replace(adminBase.value + '/' + encodeURIComponent(edit))
     else {
       await load()
       await comments.openLinkedComments()
@@ -153,7 +154,7 @@ export function useAdminMoments() {
   watch(
     () => route.fullPath,
     async () => {
-      if (route.path !== '/admin/moments') return
+      if (route.path !== adminBase.value) return
       search.value = read('q')
       status.value = read('status') || 'all'
       topic.value = read('topic')

@@ -17,6 +17,8 @@ const ownsMoment = (s: MomentEditorSession, user: string | undefined) =>
 interface SavedMomentEffects {
   forget: (id: string) => void
   refresh: () => void
+  /** 新建成功后跳转的后台编辑地址前缀，按朋友圈/忆梦切换 */
+  adminBase: string
 }
 
 /** 接受保存结果；保存期间又有输入时保留输入。返回新建成功后要跳转的地址 */
@@ -44,7 +46,7 @@ function applySavedMoment(
     s.localError.value = s.t('admin-content.momentEditor.recoveryCleanupFailed')
   }
   s.recovery.value = null
-  return wasNew && !s.dirty.value ? `/admin/moments/${encodeURIComponent(note.id)}` : null
+  return wasNew && !s.dirty.value ? `${effects.adminBase}/${encodeURIComponent(note.id)}` : null
 }
 
 /** 冲突时读取最新版本；新建的提交已到达服务器时改为编辑它。账号已变化时返回 false */
@@ -69,11 +71,13 @@ async function readMomentConflict(s: MomentEditorSession, user: string | undefin
 export function createMomentSave(s: MomentEditorSession) {
   const app = useNuxtApp(),
     router = useRouter(),
-    store = useMomentStore()
+    store = useMomentStore(),
+    { adminBase, overviewKey } = useTimeline()
   const { form, session, t } = s
   const effects: SavedMomentEffects = {
     forget: (id) => store.forget(id),
-    refresh: () => void app.runWithContext(() => refreshNuxtData('moment-overview')),
+    refresh: () => void app.runWithContext(() => refreshNuxtData(overviewKey.value)),
+    adminBase: adminBase.value,
   }
   const canSave = () => !s.saving.value && !s.loading.value && s.ready.value && !!form.content.trim()
   async function save(status: MomentStatus) {

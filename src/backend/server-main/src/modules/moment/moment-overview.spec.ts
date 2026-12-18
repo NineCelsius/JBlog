@@ -58,16 +58,19 @@ describe('朋友圈公开概览', () => {
     expect(execute).toHaveBeenCalledTimes(4)
     // 足迹只统计公开动态的非空地点，按次数与名称排序并限量
     const locationSql = String(execute.mock.calls[3][0]).replace(/\s+/g, ' ').trim()
-    expect(locationSql).toContain("where status='published' and deleted_at is null and coalesce(location,'')<>''")
+    expect(locationSql).toContain(
+      "where kind='moment' and status='published' and deleted_at is null and coalesce(location,'')<>''",
+    )
     expect(locationSql).toContain('group by location order by count desc,location asc limit 20')
     const sql = String(execute.mock.calls[0][0]).replace(/\s+/g, ' ').trim()
     expect(sql).toContain('count(*)::int as "totalMoments"')
     expect(sql).toContain('coalesce(sum(likes),0)::int as "totalLikes"')
     expect(sql).toContain('from moment_comment c join moment m on m.id=c.moment_id')
     expect(sql).toContain(
-      "where m.status='published' and m.deleted_at is null and c.status='published' and c.deleted_at is null",
+      "where m.kind=? and m.status='published' and m.deleted_at is null and c.status='published' and c.deleted_at is null",
     )
-    expect(sql).toMatch(/as "totalComments" from moment where status='published' and deleted_at is null$/)
+    expect(sql).toMatch(/as "totalComments" from moment where kind=\? and status='published' and deleted_at is null$/)
+    expect(execute.mock.calls[0][1]).toEqual(['moment', 'moment'])
   })
 
   it('话题聚合按次数和名称稳定排序，UTC 日期保留全部历史且按日期倒序', async () => {
@@ -88,12 +91,12 @@ describe('朋友圈公开概览', () => {
     const topicSql = String(execute.mock.calls[1][0]).replace(/\s+/g, ' ').trim()
     expect(topicSql).toContain('jsonb_array_elements_text(topics) topic')
     expect(topicSql).toContain(
-      "where status='published' and deleted_at is null group by topic order by count desc,topic asc",
+      "where kind=? and status='published' and deleted_at is null group by topic order by count desc,topic asc",
     )
     const dateSql = String(execute.mock.calls[2][0]).replace(/\s+/g, ' ').trim()
     expect(dateSql).toContain("to_char(published_at at time zone ?,'YYYY-MM-DD') as date")
-    expect(execute.mock.calls[2][1]).toEqual(['UTC'])
-    expect(dateSql).toContain("where status='published' and deleted_at is null group by date order by date desc")
+    expect(execute.mock.calls[2][1]).toEqual(['UTC', 'moment'])
+    expect(dateSql).toContain("where kind=? and status='published' and deleted_at is null group by date order by date desc")
     expect(dateSql).not.toMatch(/\blimit\b|\boffset\b|\bcurrent_date\b|\binterval\b|published_at\s*[<>]/i)
   })
 
@@ -116,6 +119,7 @@ describe('朋友圈公开概览', () => {
     expect(entity).toBe(Moment)
     expect(where).toEqual({
       status: 'published',
+      kind: 'moment',
       deletedAt: null,
       [Object.keys(where).find((key) => key.includes('jsonb_array_length('))!]: { $gt: 0 },
     })
@@ -166,7 +170,7 @@ describe('朋友圈公开概览', () => {
     ])
     const [entity, where, options] = recentEm.find.mock.calls[0]
     expect(entity).toBe(Moment)
-    expect(where).toEqual({ status: 'published', deletedAt: null })
+    expect(where).toEqual({ status: 'published', kind: 'moment', deletedAt: null })
     expect(options).toEqual({
       fields: ['id', 'content', 'publishedAt', 'createdAt'],
       orderBy: { [Object.keys(options.orderBy)[0]!]: 'asc' },
@@ -188,7 +192,7 @@ describe('朋友圈公开概览', () => {
 
     expect(anniversaryEm.findOne).toHaveBeenCalledWith(
       Moment,
-      { status: 'published', deletedAt: null, publishedAt: { $gte: new Date(from), $lt: new Date(to) } },
+      { status: 'published', kind: 'moment', deletedAt: null, publishedAt: { $gte: new Date(from), $lt: new Date(to) } },
       { fields: ['id', 'content', 'publishedAt', 'createdAt'], orderBy: { publishedAt: 'desc', id: 'desc' } },
     )
   })
@@ -205,7 +209,7 @@ describe('朋友圈公开概览', () => {
 
     expect(anniversaryEm.findOne).toHaveBeenCalledWith(
       Moment,
-      { status: 'published', deletedAt: null, publishedAt: { $gte: new Date(from), $lt: new Date(to) } },
+      { status: 'published', kind: 'moment', deletedAt: null, publishedAt: { $gte: new Date(from), $lt: new Date(to) } },
       { fields: ['id', 'content', 'publishedAt', 'createdAt'], orderBy: { publishedAt: 'desc', id: 'desc' } },
     )
   })

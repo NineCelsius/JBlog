@@ -6,19 +6,16 @@
 -->
 <template>
   <section class="moment-comments">
-    <AdminPageHeader
-      :title="t('admin-content.momentComments.title')"
-      :intro="t('admin-content.momentComments.intro')"
-    />
+    <AdminPageHeader :title="pageTitle" :intro="pageIntro" />
     <nav class="moment-comments__actions" :aria-label="t('admin-content.momentComments.filters')">
       <NuxtLink
         v-for="(label, value) in labels"
         :key="value"
-        :to="{ path: '/admin/moment-comments', query: value === 'all' ? {} : { status: value } }"
+        :to="{ path: commentsPath, query: value === 'all' ? {} : { status: value } }"
         :aria-current="status === value ? 'page' : undefined"
         >{{ label }}</NuxtLink
       >
-      <NuxtLink to="/admin/moments">{{ t('admin-content.momentComments.manageMoments') }}</NuxtLink>
+      <NuxtLink :to="adminBase">{{ t('admin-content.momentComments.manageMoments') }}</NuxtLink>
     </nav>
     <AdminListSkeleton
       v-if="pending && !error"
@@ -47,7 +44,7 @@
           </template>
           <template #extra>
             <blockquote>
-              <NuxtLink :to="'/admin/moments/' + encodeURIComponent(item.momentId)">{{ item.momentContent }}</NuxtLink>
+              <NuxtLink :to="adminBase + '/' + encodeURIComponent(item.momentId)">{{ item.momentContent }}</NuxtLink>
               ·
               {{ momentLabels[item.momentStatus] }}
             </blockquote>
@@ -103,9 +100,19 @@ import { siteDateTime } from '~/features/site/timeZone'
 import type { ManagedMomentComment } from '~/features/moment/types'
 // 时间按站点时区显示
 const timeZone = useSiteTimeZone()
-definePageMeta({ layout: 'admin' })
+definePageMeta({ layout: 'admin', alias: ['/admin/dream-comments'] })
 const { t } = useI18n()
-useSeoMeta({ title: () => t('admin-content.momentComments.title'), robots: 'noindex, nofollow' })
+const { kind, adminBase } = useTimeline()
+const commentsPath = computed(() => (kind.value === 'dream' ? '/admin/dream-comments' : '/admin/moment-comments'))
+const pageTitle = computed(() =>
+  t(kind.value === 'dream' ? 'admin-system.nav.dreamComments' : 'admin-content.momentComments.title'),
+)
+const pageIntro = computed(() =>
+  kind.value === 'dream'
+    ? t('admin-content.momentComments.dreamIntro')
+    : t('admin-content.momentComments.intro'),
+)
+useSeoMeta({ title: () => pageTitle.value, robots: 'noindex, nofollow' })
 const route = useRoute(),
   router = useRouter(),
   api = useAdminApi(),
@@ -144,7 +151,7 @@ async function load() {
   pending.value = true
   error.value = ''
   try {
-    const result = await api<{ items: ManagedMomentComment[]; total: number }>('/admin/moments/comments', {
+    const result = await api<{ items: ManagedMomentComment[]; total: number }>(adminBase.value + '/comments', {
       query: { status: status.value, page: page.value, pageSize: 20 },
     })
     if (!alive || current !== version || actor !== auth.currentUser.value?.id) return
@@ -159,7 +166,7 @@ async function load() {
 }
 const setPage = (value: number) =>
   router.replace({
-    path: '/admin/moment-comments',
+    path: commentsPath.value,
     query: { ...route.query, page: value > 1 ? String(value) : undefined },
   })
 async function change(item: ManagedMomentComment, action: 'published' | 'hidden' | 'delete') {
@@ -171,7 +178,7 @@ async function change(item: ManagedMomentComment, action: 'published' | 'hidden'
   const actor = auth.currentUser.value?.id,
     path = route.fullPath
   try {
-    await api(`/admin/moments/${encodeURIComponent(item.momentId)}/comments/${encodeURIComponent(item.id)}`, {
+    await api(`${adminBase.value}/${encodeURIComponent(item.momentId)}/comments/${encodeURIComponent(item.id)}`, {
       method: action === 'delete' ? 'DELETE' : 'PATCH',
       ...(action === 'delete' ? {} : { body: { status: action, expectedStatus: item.moderationStatus } }),
     })

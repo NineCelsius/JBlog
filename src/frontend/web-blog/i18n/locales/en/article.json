@@ -166,7 +166,8 @@
     "tabs": {
       "label": "Content types",
       "all": "All posts",
-      "moments": "Moments"
+      "moments": "Moments",
+      "dreams": "Dreams"
     },
     "home": {
       "searchPlaceholder": "Search posts and tags...",

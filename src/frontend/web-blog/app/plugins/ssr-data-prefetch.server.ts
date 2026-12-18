@@ -16,7 +16,7 @@ export default defineNuxtPlugin({
     const scope = effectScope()
     await scope.run(async () => {
       const tasks: Promise<unknown>[] = [usePostMetadata()]
-      if (path.startsWith('/moments')) tasks.push(useMomentOverview())
+      if (path.startsWith('/moments') || path.startsWith('/dreams')) tasks.push(useMomentOverview())
       await Promise.allSettled(tasks)
     })
   },

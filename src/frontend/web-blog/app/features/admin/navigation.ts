@@ -42,6 +42,7 @@ export const adminNavigation: AdminNavigationItem[] = [
   },
   { path: '/admin/flashes', labelKey: 'admin-system.nav.flashes', icon: 'lucide:lightbulb', group: 'content' },
   { path: '/admin/moments', labelKey: 'admin-system.nav.moments', icon: 'lucide:messages-square', group: 'content' },
+  { path: '/admin/dreams', labelKey: 'admin-system.nav.dreams', icon: 'lucide:moon-star', group: 'content' },
   { path: '/admin/gallery', labelKey: 'admin-system.nav.gallery', icon: 'lucide:camera', group: 'content' },
   { path: '/admin/albums', labelKey: 'admin-system.nav.albums', icon: 'lucide:images', group: 'content' },
   { path: '/prompts', labelKey: 'admin-system.nav.prompts', icon: 'lucide:aperture', group: 'content' },
@@ -70,6 +71,12 @@ export const adminNavigation: AdminNavigationItem[] = [
     path: '/admin/moment-comments',
     labelKey: 'admin-system.nav.momentComments',
     icon: 'lucide:message-square',
+    group: 'interaction',
+  },
+  {
+    path: '/admin/dream-comments',
+    labelKey: 'admin-system.nav.dreamComments',
+    icon: 'lucide:message-square-more',
     group: 'interaction',
   },
   {

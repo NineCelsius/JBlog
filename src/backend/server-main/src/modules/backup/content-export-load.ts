@@ -45,7 +45,7 @@ type ExportCounts = {
 
 export type ExportRows = Omit<ExportEntities, 'folders' | 'tags' | 'site' | 'policy'>
 
-const COUNT_SQL = `select (select count(*)::int from post) as posts, (select count(*)::int from flash_note) as flashes, (select count(*)::int from moment) as moments, (select count(*)::int from guestbook_message) as guestbook, (select count(*)::int from gallery_photo) as gallery, (select count(*)::int from project) as projects, (select count(*)::int from friend_link) as links, (select count(*)::int from image_prompt) as prompts, (select count(*)::int from subscription) as subscriptions, ((select count(*) from comment)+(select count(*) from flash_comment)+(select count(*) from moment_comment))::int as comments, (select count(*)::int from media_asset) as media, (select coalesce(sum(octet_length(coalesce(content_raw,content_sections::text,''))),0)::text from post) as bytes`
+const COUNT_SQL = `select (select count(*)::int from post) as posts, (select count(*)::int from flash_note) as flashes, (select count(*)::int from moment where kind='moment') as moments, (select count(*)::int from guestbook_message) as guestbook, (select count(*)::int from gallery_photo) as gallery, (select count(*)::int from project) as projects, (select count(*)::int from friend_link) as links, (select count(*)::int from image_prompt) as prompts, (select count(*)::int from subscription) as subscriptions, ((select count(*) from comment)+(select count(*) from flash_comment)+(select count(*)::int from moment_comment c join moment m on m.id=c.moment_id where m.kind='moment'))::int as comments, (select count(*)::int from media_asset) as media, (select coalesce(sum(octet_length(coalesce(content_raw,content_sections::text,''))),0)::text from post) as bytes`
 
 /** 读取实体前先用计数拒绝超限内容，避免把超大数据载入内存。 */
 export async function assertExportCounts(em: EntityManager): Promise<void> {
@@ -78,7 +78,8 @@ export async function loadExportRows(em: EntityManager): Promise<ExportRows> {
     { orderBy: { createdAt: 'asc', id: 'asc' } },
   )
   const assets = await em.find(MediaAsset, {}, { orderBy: { id: 'asc' } })
-  const moments = await em.find(Moment, {}, { orderBy: { id: 'asc' } })
+  // 忆梦与朋友圈共用 moment 表，但内容包只承载朋友圈；
+  const moments = await em.find(Moment, { kind: 'moment' }, { orderBy: { id: 'asc' } })
   const guestbook = await em.find(GuestbookMessage, {}, { orderBy: { id: 'asc' } })
   const gallery = await em.find(GalleryPhoto, {}, { orderBy: { id: 'asc' } })
   const projects = await em.find(Project, {}, { orderBy: { id: 'asc' } })
@@ -87,7 +88,11 @@ export async function loadExportRows(em: EntityManager): Promise<ExportRows> {
   const subscriptions = await em.find(Subscription, {}, { orderBy: { id: 'asc' } })
   const linkSettings = await em.findOneOrFail(LinkSettings, { id: 'default' })
   const gallerySettings = await em.findOneOrFail(GallerySettings, { id: 'default' })
-  const momentComments = await em.find(MomentComment, {}, { orderBy: { createdAt: 'asc', id: 'asc' } })
+  const momentComments = await em.find(
+    MomentComment,
+    { moment: { kind: 'moment' } },
+    { orderBy: { createdAt: 'asc', id: 'asc' } },
+  )
   return {
     posts,
     comments,

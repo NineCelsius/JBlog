@@ -4,17 +4,23 @@ import { createHash } from 'node:crypto'
 import type { FilterQuery } from '@mikro-orm/core'
 import { raw } from '@mikro-orm/core'
 import { Moment } from '../../entities/moment.entity'
+import type { MomentKind } from '../../entities/moment.entity'
 import type { QueryMomentsDto, SaveMomentDto } from './moment.dto'
 import { msg } from '../../common/i18n'
 import { DEFAULT_SITE_TIME_ZONE, siteDayRange } from '../site/site-time-zone'
 
 export const publicMoments = { status: 'published' as const, deletedAt: null }
+/** 公开可见条件：朋友圈取 moment，忆梦取 dream，两条内容流互不出现在对方列表里 */
+export function publicMomentsOf(kind: MomentKind) {
+  return { kind, ...publicMoments }
+}
 export function momentWhere(
   query: QueryMomentsDto,
   admin = false,
   timeZone = DEFAULT_SITE_TIME_ZONE,
+  kind: MomentKind = 'moment',
 ): FilterQuery<Moment> {
-  const where: FilterQuery<Moment> = admin ? { deletedAt: null } : { ...publicMoments }
+  const where: FilterQuery<Moment> = admin ? { kind, deletedAt: null } : { kind, ...publicMoments }
   if (query.topic) where.topics = { $contains: [query.topic] }
   if (query.location) where.location = query.location
   // 单日筛选按站点时区的日边界，与日历分组一致

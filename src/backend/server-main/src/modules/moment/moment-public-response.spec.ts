@@ -16,7 +16,7 @@ const privateFields = {
   requestId: 'private-request-id',
   requestHash: 'private-request-hash',
 }
-const publicWhere = { status: 'published', deletedAt: null }
+const publicWhere = { status: 'published', kind: 'moment', deletedAt: null }
 
 function fixture(): Moment {
   return Object.assign(new Moment(), privateFields, {
@@ -211,7 +211,7 @@ describe('朋友圈公开 GET 响应白名单', () => {
     const { service, em } = setup()
     const status = identity ? 'pending' : 'published'
     em.findAndCount.mockResolvedValue([[commentFixture(status)], 1])
-    expect(json(await service.comments('moment-public', new MomentPageQuery(), identity))).toStrictEqual({
+    expect(json(await service.comments('moment-public', new MomentPageQuery(), { visitor: identity }))).toStrictEqual({
       items: [{ ...expectedComment, moderationStatus: status }],
       total: 1,
       page: 1,

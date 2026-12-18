@@ -10,8 +10,8 @@
     <template #header>
       <div class="main-content__header">
         <!-- 页签是视觉标题，读屏与大纲需要一个页面级 h1 -->
-        <h1 class="sr-only">{{ $t('flash-moment.moments.title') }}</h1>
-        <BlogPostTabs :tabs="tabs" model-value="moments" />
+        <h1 class="sr-only">{{ $t(pageTitleKey) }}</h1>
+        <BlogPostTabs :tabs="tabs" :model-value="activeTab" />
         <div class="page-actions">
           <CommonSearchBox
             v-model="searchKeyword"
@@ -51,7 +51,7 @@
           </MomentInfoDrawer>
           <NuxtLink
             v-if="isOwner"
-            to="/admin/moments/new"
+            :to="`${adminBase}/new`"
             class="moments-header__publish"
             :aria-label="$t('flash-moment.moments.publishAria')"
           >
@@ -75,6 +75,8 @@
             :has-more="hasMore"
             :filtered="hasFilters"
             :detail-query="filterQuery"
+            :empty-title="kind === 'dream' ? t('flash-moment.momentList.dreamEmpty') : undefined"
+            :empty-description="kind === 'dream' ? t('flash-moment.momentList.dreamEmptyDesc') : undefined"
             @retry="retryFeed"
             @more="loadMore"
             @like="interactions.like"
@@ -132,7 +134,13 @@
 import { momentFeedPages } from '~/features/moment/feed'
 import { mockPostTabs } from '~/features/post/mock'
 
+definePageMeta({ alias: ['/dreams'] })
 const pageScope = usePageRequestScope()
+const { kind, base, adminBase } = useTimeline()
+const activeTab = computed(() => (kind.value === 'dream' ? 'dreams' : 'moments'))
+const pageTitleKey = computed(() =>
+  kind.value === 'dream' ? 'flash-moment.dreams.title' : 'flash-moment.moments.title',
+)
 const { searchKeyword, selectedTopic, selectedDate, selectedLocation, page, setPage, filterQuery, clearFilters } =
   useMomentFilters()
 const hasFilters = computed(
@@ -206,12 +214,16 @@ function onDateSelect(value: string | null) {
   selectedDate.value = value
 }
 function onPhotoSelect(id: string) {
-  void navigateTo({ path: '/moments/' + encodeURIComponent(id), query: filterQuery.value })
+  void navigateTo({ path: `${base.value}/${encodeURIComponent(id)}`, query: filterQuery.value })
 }
 usePageSeo({
-  title: () => t('flash-moment.moments.seoTitle'),
-  description: () => t('flash-moment.moments.seoDescription'),
-  shareTitle: () => t('flash-moment.moments.shareTitle', { name: ownerCard.value.name }),
+  title: () => t(kind.value === 'dream' ? 'flash-moment.dreams.seoTitle' : 'flash-moment.moments.seoTitle'),
+  description: () =>
+    t(kind.value === 'dream' ? 'flash-moment.dreams.seoDescription' : 'flash-moment.moments.seoDescription'),
+  shareTitle: () =>
+    t(kind.value === 'dream' ? 'flash-moment.dreams.shareTitle' : 'flash-moment.moments.shareTitle', {
+      name: ownerCard.value.name,
+    }),
   type: 'website',
 })
 </script>

@@ -15,6 +15,7 @@ import { AuthModule } from './modules/auth/auth.module'
 import { CommentModule } from './modules/comment/comment.module'
 import { FlashModule } from './modules/flash/flash.module'
 import { MomentModule } from './modules/moment/moment.module'
+import { DreamModule } from './modules/dream/dream.module'
 import { GuestbookModule } from './modules/guestbook/guestbook.module'
 import { GalleryModule } from './modules/gallery/gallery.module'
 import { AlbumModule } from './modules/album/album.module'
@@ -69,6 +70,7 @@ import { TabModule } from './modules/tab/tab.module'
     CommentModule,
     FlashModule,
     MomentModule,
+    DreamModule,
     GuestbookModule,
     GalleryModule,
     AlbumModule,

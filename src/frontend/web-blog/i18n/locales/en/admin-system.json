@@ -32,6 +32,8 @@
       "flashComments": "Flash comments",
       "moments": "Moments",
       "momentComments": "Moment comments",
+      "dreams": "Dreams",
+      "dreamComments": "Dream comments",
       "guestbook": "Guestbook",
       "gallery": "Gallery",
       "albums": "Album management",
@@ -475,6 +477,7 @@
         "post": "New post",
         "flash": "New flash",
         "moment": "New moment",
+        "dream": "New dream",
         "gallery": "New gallery item",
         "project": "New project",
         "link": "New link"
@@ -1125,6 +1128,7 @@
       "create": {
         "post": "New post",
         "moment": "New moment",
+        "dream": "New dream",
         "flash": "New flash note",
         "gallery": "New photo",
         "project": "New project",

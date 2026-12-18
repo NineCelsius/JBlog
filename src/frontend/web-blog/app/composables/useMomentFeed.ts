@@ -12,6 +12,7 @@ export async function useMomentFeed(options: {
 }) {
   const repo = useMomentRepository(),
     store = useMomentStore(),
+    { kind, feedDomain } = useTimeline(),
     scope = usePageRequestScope()
   const ids = ref<string[]>([]),
     total = ref(0)
@@ -51,7 +52,7 @@ export async function useMomentFeed(options: {
   // 每个筛选范围独占一个 AsyncData 键：Nuxt 对同键只保留第一次注册的 handler，
   // 从朋友圈切到话题页时若共用键，重读会走上一页已冻结的筛选闭包，话题页永远读不到内容
   const result = usePublicReadData(
-    `moment-feed:${scopeKey.value}`,
+    `moment-feed:${kind.value}:${scopeKey.value}`,
     async (_app, { signal }): Promise<FeedResult> => {
       const query: MomentQuery = {
         page: options.page.value,
@@ -110,7 +111,7 @@ export async function useMomentFeed(options: {
       }
     },
     {
-      domain: 'moment-feed',
+      domain: feedDomain.value,
       query: () => ({ scope: scopeKey.value, page: options.page.value }),
       readAt: (value) => value.prefixReadAt,
       cache: {

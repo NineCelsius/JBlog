@@ -32,6 +32,8 @@
       "flashComments": "闪念评论",
       "moments": "朋友圈管理",
       "momentComments": "朋友圈评论",
+      "dreams": "忆梦管理",
+      "dreamComments": "忆梦评论",
       "guestbook": "留言管理",
       "gallery": "图库管理",
       "albums": "相册管理",
@@ -475,6 +477,7 @@
         "post": "新建文章",
         "flash": "新建闪念",
         "moment": "新建朋友圈",
+        "dream": "新建忆梦",
         "gallery": "新建图库",
         "project": "新建项目",
         "link": "新建友链"
@@ -1125,6 +1128,7 @@
       "create": {
         "post": "新建文章",
         "moment": "发布动态",
+        "dream": "记录忆梦",
         "flash": "新建闪念",
         "gallery": "新建照片作品",
         "project": "新建项目",

@@ -87,7 +87,7 @@ describe('MomentInteractionService 目标点赞', () => {
     expect(em.findOne).toHaveBeenNthCalledWith(
       1,
       Moment,
-      { id: note.id, status: 'published', deletedAt: null },
+      { id: note.id, kind: 'moment', status: 'published', deletedAt: null },
       { lockMode: LockMode.PESSIMISTIC_WRITE },
     )
     expect(em.findOne).toHaveBeenNthCalledWith(2, MomentLike, { moment: note, visitorIdHash: 'visitor-1' })
@@ -131,7 +131,7 @@ describe('MomentInteractionService 评论身份、审核与媒体通知', () => 
     expect(jest.mocked(lockMedia).mock.invocationCallOrder[0]).toBeLessThan(em.findOne.mock.invocationCallOrder[0]!)
     expect(em.findOne).toHaveBeenCalledWith(
       Moment,
-      { id: note.id, status: 'published', deletedAt: null },
+      { id: note.id, kind: 'moment', status: 'published', deletedAt: null },
       { lockMode: LockMode.PESSIMISTIC_WRITE },
     )
     expect(em.findOne).toHaveBeenCalledWith(
@@ -196,7 +196,9 @@ describe('MomentInteractionService 评论身份、审核与媒体通知', () => 
 
   it('博主回复使用站点姓名头像和管理员身份，审核开启时仍直接公开且不通知自己', async () => {
     const { service, em, note, settings } = setup({ requireApproval: true })
-    const result = await service.comment(note.id, { ...input, avatar: 'javascript:alert(1)' }, 'visitor-1', 'owner-1')
+    const result = await service.comment(note.id, { ...input, avatar: 'javascript:alert(1)' }, 'visitor-1', {
+      adminId: 'owner-1',
+    })
     expect(em.findOneOrFail).toHaveBeenCalledWith(SiteSettings, { id: 'default' })
     expect(em.findOne).toHaveBeenCalledWith(
       MomentComment,
@@ -304,7 +306,7 @@ describe('MomentInteractionService 评论重试', () => {
   it('博主可核查隐藏的原回复，重试保持隐藏状态', async () => {
     const comment = makeComment({ status: 'hidden', isOwner: true, visitorIdHash: 'admin:owner-1' })
     const { service, em } = setup({ comment })
-    expect(await service.comment('moment-1', input, 'visitor-1', 'owner-1')).toMatchObject({
+    expect(await service.comment('moment-1', input, 'visitor-1', { adminId: 'owner-1' })).toMatchObject({
       id: comment.id,
       moderationStatus: 'hidden',
       isOwner: true,
@@ -326,11 +328,11 @@ describe('MomentInteractionService 审核', () => {
     async ({ current, target, expected }) => {
       const comment = makeComment({ status: current })
       const { service, em, note } = setup({ comment })
-      const result = await service.moderate(note.id, comment.id, target, expected)
+      const result = await service.moderate(note.id, comment.id, { status: target, expectedStatus: expected })
       expect(em.findOne).toHaveBeenNthCalledWith(
         1,
         Moment,
-        { id: note.id, deletedAt: null },
+        { id: note.id, kind: 'moment', deletedAt: null },
         { lockMode: LockMode.PESSIMISTIC_WRITE },
       )
       expect(em.findOne).toHaveBeenNthCalledWith(2, MomentComment, {
@@ -349,7 +351,9 @@ describe('MomentInteractionService 审核', () => {
   it('当前状态既非预期也非目标时拒绝覆盖', async () => {
     const comment = makeComment({ status: 'hidden' })
     const { service, em } = setup({ comment })
-    await expect(service.moderate('moment-1', comment.id, 'published', 'pending')).rejects.toMatchObject({
+    await expect(
+      service.moderate('moment-1', comment.id, { status: 'published', expectedStatus: 'pending' }),
+    ).rejects.toMatchObject({
       status: 409,
       message: '评论状态已改变，请重新加载后再操作',
     })
@@ -361,7 +365,9 @@ describe('MomentInteractionService 审核', () => {
   it.each(['动态', '评论'])('%s 不存在时拒绝审核，评论查询限定动态且排除删除项', async (missing) => {
     const { service, em } = setup()
     if (missing === '动态') em.findOne.mockResolvedValueOnce(null)
-    await expect(service.moderate('moment-1', 'comment-1', 'published', 'pending')).rejects.toMatchObject({
+    await expect(
+      service.moderate('moment-1', 'comment-1', { status: 'published', expectedStatus: 'pending' }),
+    ).rejects.toMatchObject({
       status: 404,
       message: `${missing}不存在`,
     })
@@ -386,7 +392,7 @@ describe('MomentInteractionService 评论删除', () => {
     expect(jest.mocked(lockMedia).mock.invocationCallOrder[0]).toBeLessThan(em.findOne.mock.invocationCallOrder[0]!)
     expect(em.findOne).toHaveBeenCalledWith(
       Moment,
-      { id: note.id, deletedAt: null },
+      { id: note.id, kind: 'moment', deletedAt: null },
       { lockMode: LockMode.PESSIMISTIC_WRITE },
     )
     expect(em.findOne).toHaveBeenCalledWith(MomentComment, { id: comment.id, moment: note })

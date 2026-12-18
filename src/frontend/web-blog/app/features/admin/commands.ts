@@ -29,6 +29,12 @@ export const ADMIN_CREATE_COMMANDS = [
     to: '/admin/moments/new',
   },
   {
+    id: 'create-dream',
+    labelKey: 'admin-system.command.create.dream',
+    icon: 'lucide:moon-star',
+    to: '/admin/dreams/new',
+  },
+  {
     id: 'create-flash',
     labelKey: 'admin-system.command.create.flash',
     icon: 'lucide:lightbulb',

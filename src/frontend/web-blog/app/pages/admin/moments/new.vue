@@ -30,7 +30,7 @@
   </section>
 </template>
 <script setup lang="ts">
-definePageMeta({ layout: 'admin' })
+definePageMeta({ layout: 'admin', alias: ['/admin/dreams/new'] })
 const editor = useAdminMomentEditor(null)
 const { t } = useI18n()
 useSeoMeta({

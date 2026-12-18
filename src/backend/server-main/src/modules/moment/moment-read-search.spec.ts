@@ -43,6 +43,7 @@ function expectPublicSearch(where: unknown, pattern: string, filters: Record<str
     $and: [
       {
         status: 'published',
+        kind: 'moment',
         deletedAt: null,
         ...filters,
         $or: [{ content: { $ilike: pattern } }, { location: { $ilike: pattern } }, { [topicKey]: { $ilike: pattern } }],
@@ -156,7 +157,7 @@ describe('朋友圈公开搜索', () => {
 
     expect(em.findAndCount).toHaveBeenCalledWith(
       Moment,
-      { $and: [{ status: 'published', deletedAt: null }] },
+      { $and: [{ status: 'published', kind: 'moment', deletedAt: null }] },
       expect.objectContaining({ limit: 15, offset: 0 }),
     )
   })

@@ -62,9 +62,13 @@
     <CommonStateBlock
       v-if="!moments.length && !pending && !errorMessage"
       icon="lucide:message-square"
-      :title="filtered ? $t('flash-moment.momentList.emptyFiltered') : $t('flash-moment.momentList.empty')"
+      :title="
+        filtered ? $t('flash-moment.momentList.emptyFiltered') : (emptyTitle ?? $t('flash-moment.momentList.empty'))
+      "
       :description="
-        filtered ? $t('flash-moment.momentList.emptyFilteredDesc') : $t('flash-moment.momentList.emptyDesc')
+        filtered
+          ? $t('flash-moment.momentList.emptyFilteredDesc')
+          : (emptyDescription ?? $t('flash-moment.momentList.emptyDesc'))
       "
     />
   </div>
@@ -82,6 +86,8 @@ const props = defineProps<{
   hasMore: boolean
   filtered?: boolean
   detailQuery?: Record<string, string>
+  emptyTitle?: string
+  emptyDescription?: string
 }>()
 const emit = defineEmits<{
   retry: []

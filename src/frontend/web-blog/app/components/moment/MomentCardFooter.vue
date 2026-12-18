@@ -9,7 +9,7 @@
   <div class="moment-card__footer">
     <div class="moment-card__meta">
       <NuxtLink
-        :to="{ path: `/moments/${momentId}`, query: detailQuery }"
+        :to="{ path: `${base}/${momentId}`, query: detailQuery }"
         class="moment-card__time"
         :aria-label="$t('flash-moment.momentCard.viewDetail', { date: formattedDate })"
       >
@@ -65,6 +65,7 @@
 <script setup lang="ts">
 // 静态发布没有访客互动，点赞与评论入口整体不渲染
 const staticSite = useStaticSite()
+const { base } = useTimeline()
 const props = defineProps<{
   momentId: string
   formattedDate: string

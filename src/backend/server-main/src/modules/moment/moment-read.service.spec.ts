@@ -135,7 +135,7 @@ describe('朋友圈列表与详情读取', () => {
     const { em, service } = setup()
     await service.list(Object.assign(new QueryAdminMomentsDto(), { status }), '', true)
     expect(em.findAndCount.mock.calls[0]![1]).toEqual({
-      $and: [{ deletedAt: null }, ...(status && status !== 'all' ? [{ status }] : [])],
+      $and: [{ kind: 'moment', deletedAt: null }, ...(status && status !== 'all' ? [{ status }] : [])],
     })
   })
 
@@ -145,7 +145,7 @@ describe('朋友圈列表与详情读取', () => {
     const result = await service.detail('moment-1', visitor, admin)
     expect(em.findOne).toHaveBeenCalledWith(
       Moment,
-      { id: 'moment-1', deletedAt: null, ...(admin ? {} : { status: 'published' }) },
+      { id: 'moment-1', kind: 'moment', deletedAt: null, ...(admin ? {} : { status: 'published' }) },
       { populate: ['linkedArticle'], fields: cardFields, refresh: true },
     )
     expect(result).toMatchObject({ id: 'moment-1', date: publishedAt.toISOString() })
@@ -164,8 +164,8 @@ describe('朋友圈列表与详情读取', () => {
     const { em, service } = setup()
     em.findOne.mockResolvedValue(moment({ status: 'draft' }))
     const result = await service.submission('request-1')
-    expect(em.findOne).toHaveBeenNthCalledWith(1, Moment, { requestId: 'request-1', deletedAt: null })
-    expect(em.findOne.mock.calls[1]![1]).toEqual({ id: 'moment-1', deletedAt: null })
+    expect(em.findOne).toHaveBeenNthCalledWith(1, Moment, { requestId: 'request-1', kind: 'moment', deletedAt: null })
+    expect(em.findOne.mock.calls[1]![1]).toEqual({ id: 'moment-1', kind: 'moment', deletedAt: null })
     expect(result).toMatchObject({ id: 'moment-1', status: 'draft', revision: 4 })
   })
 
@@ -369,10 +369,11 @@ describe('朋友圈评论分页', () => {
     em.findOne.mockResolvedValue(note)
     em.findAndCount.mockResolvedValue([[comment], 18])
 
-    const result = await service.comments(note.id, { page: 2, pageSize: 5 }, visitor, admin)
+    const result = await service.comments(note.id, { page: 2, pageSize: 5 }, { visitor, admin })
 
     expect(em.findOne.mock.calls[0]![1]).toEqual({
       id: note.id,
+      kind: 'moment',
       deletedAt: null,
       ...(admin ? {} : { status: 'published' }),
     })
@@ -406,7 +407,7 @@ describe('朋友圈评论分页', () => {
 
   it('所属动态不可见时不读取评论', async () => {
     const { em, service } = setup()
-    await expect(service.comments('missing', { page: 1, pageSize: 15 }, visitor)).rejects.toBeInstanceOf(
+    await expect(service.comments('missing', { page: 1, pageSize: 15 }, { visitor })).rejects.toBeInstanceOf(
       NotFoundException,
     )
     expect(em.findAndCount).not.toHaveBeenCalled()
@@ -435,7 +436,11 @@ describe('朋友圈评论分页', () => {
       )
       expect(em.findAndCount).toHaveBeenCalledWith(
         MomentComment,
-        { deletedAt: null, moment: { deletedAt: null }, ...(status && status !== 'all' ? { status } : {}) },
+        {
+          deletedAt: null,
+          moment: { kind: 'moment', deletedAt: null },
+          ...(status && status !== 'all' ? { status } : {}),
+        },
         { populate: ['moment', 'replyTo'], orderBy: { createdAt: 'desc', id: 'desc' }, limit: 10, offset: 10 },
       )
       expect(result).toEqual({
@@ -482,6 +487,7 @@ describe('朋友圈相邻动态', () => {
         Moment,
         {
           status: 'published',
+          kind: 'moment',
           deletedAt: null,
           $or: [
             { publishedAt: { [comparison]: publishedAt } },

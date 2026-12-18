@@ -94,7 +94,7 @@ describe('朋友圈管理写入', () => {
     expect(root.transactional).toHaveBeenCalledTimes(1)
     expect(em.execute).toHaveBeenCalledWith('select pg_advisory_xact_lock(742912)')
     expect(em.execute.mock.invocationCallOrder[0]).toBeLessThan(em.findOne.mock.invocationCallOrder[0]!)
-    expect(em.findOne).toHaveBeenCalledWith(Moment, { requestId })
+    expect(em.findOne).toHaveBeenCalledWith(Moment, { requestId, kind: 'moment' })
     expect(note).toMatchObject({
       content: '雨后的散步',
       topics: ['城市', '摄影'],
@@ -105,7 +105,7 @@ describe('朋友圈管理写入', () => {
       requestHash: submissionHash(momentValues(input)),
     })
     expect(note.publishedAt).toBeUndefined()
-    expect(read.detail).toHaveBeenCalledWith(note.id, '', true)
+    expect(read.detail).toHaveBeenCalledWith(note.id, '', true, 'moment')
     expect(read.detail.mock.invocationCallOrder[0]).toBeGreaterThan(em.flush.mock.invocationCallOrder[1]!)
   })
 
@@ -150,7 +150,7 @@ describe('朋友圈管理写入', () => {
     )
     expect(em.findOne).toHaveBeenCalledWith(
       Moment,
-      { id: 'missing', deletedAt: null },
+      { id: 'missing', kind: 'moment', deletedAt: null },
       { lockMode: LockMode.PESSIMISTIC_WRITE },
     )
     expect(em.flush).not.toHaveBeenCalled()
@@ -323,7 +323,7 @@ describe('朋友圈管理写入', () => {
     await expect(service.remove(note.id, 3)).resolves.toEqual({ ok: true })
     expect(em.execute).toHaveBeenCalledWith('select pg_advisory_xact_lock(742912)')
     expect(em.execute.mock.invocationCallOrder[0]).toBeLessThan(em.findOne.mock.invocationCallOrder[0]!)
-    expect(em.findOne).toHaveBeenCalledWith(Moment, { id: note.id }, { lockMode: LockMode.PESSIMISTIC_WRITE })
+    expect(em.findOne).toHaveBeenCalledWith(Moment, { id: note.id, kind: 'moment' }, { lockMode: LockMode.PESSIMISTIC_WRITE })
     expect(note).toMatchObject({ deletedAt: now, revision: 4, likes: 0, requestId, requestHash: 'original-hash' })
     expect(em.nativeUpdate).toHaveBeenCalledWith(MomentComment, { moment: note, deletedAt: null }, { deletedAt: now })
     expect(em.nativeDelete).toHaveBeenCalledTimes(3)

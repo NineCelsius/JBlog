@@ -3,8 +3,8 @@
   <form ref="editorForm" class="moment-editor" @submit.prevent="$emit('save', value.status)">
     <header class="moment-editor__heading">
       <h1>{{ id ? $t('admin-content.momentForm.editTitle') : $t('admin-content.momentForm.createTitle') }}</h1>
-      <AdminBackLink to="/admin/moments">{{ $t('admin-content.momentForm.back') }}</AdminBackLink>
-      <NuxtLink v-if="id && saved?.status === 'published'" :to="`/moments/${id}`">{{
+      <AdminBackLink :to="adminBase">{{ $t('admin-content.momentForm.back') }}</AdminBackLink>
+      <NuxtLink v-if="id && saved?.status === 'published'" :to="`${base}/${id}`">{{
         $t('admin-content.momentForm.viewPublic')
       }}</NuxtLink>
     </header>
@@ -169,6 +169,8 @@
 import type { ManagedMoment, MomentEditable, MomentStatus } from '~/features/moment/types'
 import type { MomentRecovery } from '~/features/moment/editor'
 import type { MediaAsset } from '~/features/media/types'
+
+const { base, adminBase } = useTimeline()
 import { fromLocalDateTimeInput, toLocalDateTimeInput } from '~/features/moment/publishedAt'
 const props = defineProps<{
   value: MomentEditable

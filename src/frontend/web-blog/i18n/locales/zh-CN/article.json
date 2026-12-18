@@ -166,7 +166,8 @@
     "tabs": {
       "label": "内容类型",
       "all": "全部文章",
-      "moments": "朋友圈"
+      "moments": "朋友圈",
+      "dreams": "忆梦"
     },
     "home": {
       "searchPlaceholder": "搜索站内文章、标签...",

@@ -1,9 +1,9 @@
 <!-- @file index.vue @description 朋友圈管理页面，包含状态筛选、版本化操作与评论审核 -->
 <template>
   <section class="admin-moments">
-    <AdminPageHeader :title="$t('admin-content.moments.title')" :intro="$t('admin-content.moments.intro')">
+    <AdminPageHeader :title="pageTitle" :intro="pageIntro">
       <template #actions>
-        <NuxtLink class="admin-btn admin-btn--primary" to="/admin/moments/new">{{
+        <NuxtLink class="admin-btn admin-btn--primary" :to="`${adminBase}/new`">{{
           $t('admin-content.moments.create')
         }}</NuxtLink>
       </template>
@@ -145,9 +145,14 @@
 </template>
 <script setup lang="ts">
 import type { ManagedMoment } from '~/features/moment/types'
-definePageMeta({ layout: 'admin' })
+definePageMeta({ layout: 'admin', alias: ['/admin/dreams'] })
 const { t } = useI18n()
-useSeoMeta({ title: () => t('admin-content.moments.title'), robots: 'noindex, nofollow' })
+const { kind, adminBase } = useTimeline()
+const pageTitle = computed(() => t(kind.value === 'dream' ? 'admin-system.nav.dreams' : 'admin-content.moments.title'))
+const pageIntro = computed(() =>
+  kind.value === 'dream' ? t('admin-content.moments.dreamIntro') : t('admin-content.moments.intro'),
+)
+useSeoMeta({ title: () => pageTitle.value, robots: 'noindex, nofollow' })
 const {
   restoringPending,
   isLoggedIn,

@@ -5,6 +5,9 @@ import { Post } from './post.entity'
 
 export const MOMENT_STATUSES = ['draft', 'published', 'archived'] as const
 export type MomentStatus = (typeof MOMENT_STATUSES)[number]
+/** 朋友圈与忆梦共用同一套内容结构，用 kind 区分两条互不关联的内容流 */
+export const MOMENT_KINDS = ['moment', 'dream'] as const
+export type MomentKind = (typeof MOMENT_KINDS)[number]
 interface MomentLink {
   url: string
   title: string
@@ -15,12 +18,22 @@ interface MomentLink {
 }
 
 @Entity({ tableName: 'moment' })
-@Index({ properties: ['status', 'deletedAt', 'isPinned', 'publishedAt', 'id'] })
+@Index({ properties: ['kind', 'status', 'deletedAt', 'isPinned', 'publishedAt', 'id'] })
 @Unique({ properties: ['requestId'] })
 export class Moment {
   [OptionalProps]?:
-    'id' | 'topics' | 'images' | 'status' | 'revision' | 'isPinned' | 'likes' | 'createdAt' | 'updatedAt'
+    | 'id'
+    | 'kind'
+    | 'topics'
+    | 'images'
+    | 'status'
+    | 'revision'
+    | 'isPinned'
+    | 'likes'
+    | 'createdAt'
+    | 'updatedAt'
   @PrimaryKey({ type: 'text' }) id: string = randomUUID()
+  @Property({ type: 'text', default: 'moment' }) kind: MomentKind = 'moment'
   @Property({ type: 'text' }) content!: string
   @Property({ type: 'json', defaultRaw: "'[]'::jsonb" }) topics: string[] = []
   @Property({ type: 'json', defaultRaw: "'[]'::jsonb" }) images: string[] = []

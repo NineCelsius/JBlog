@@ -9,8 +9,10 @@ export type PublicReadDomain =
   | 'prompts'
   | 'subscriptions'
   | 'moment-feed'
+  | 'dream-feed'
   | 'guestbook-feed'
   | 'moment-overview'
+  | 'dream-overview'
   | 'guestbook-metadata'
 
 interface Entry {

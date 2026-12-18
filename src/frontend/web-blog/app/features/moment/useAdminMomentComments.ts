@@ -23,6 +23,7 @@ export function useAdminMomentComments(ctx: AdminMomentCommentsContext) {
     auth = useCurrentUser(),
     repo = useMomentRepository(),
     store = useMomentStore(),
+    { adminBase } = useTimeline(),
     toast = useToast()
   const { t } = useI18n()
 
@@ -112,7 +113,7 @@ export function useAdminMomentComments(ctx: AdminMomentCommentsContext) {
   }
 
   async function openLinkedComments() {
-    if (route.path !== '/admin/moments') return
+    if (route.path !== adminBase.value) return
     const sourceId = ctx.read('comments'),
       targetId = ctx.read('commentId')
     const current = ++commentsLinkVersion,

@@ -4,7 +4,7 @@
  * @author TixXin
  * @since 2026-10-21
  */
-import type { Moment } from '../../entities/moment.entity'
+import type { Moment, MomentKind } from '../../entities/moment.entity'
 import type { MomentComment } from '../../entities/moment-comment.entity'
 import type { Post } from '../../entities/post.entity'
 import { managedMediaIds } from '../media/media-references'
@@ -55,10 +55,12 @@ export type MomentProjection = Omit<Moment, 'linkedArticle'> & {
   linkedArticle?: Pick<Post, 'id' | 'slug' | 'title' | 'summary' | 'cover' | 'status' | 'deletedAt'> | null
 }
 
-/** 足迹：公开动态中出现过的地点及动态数，最多 20 个 */
-export const MOMENT_LOCATIONS_SQL = `select location as name,count(*)::int as count from moment
-where status='published' and deleted_at is null and coalesce(location,'')<>''
+/** 足迹：指定内容流（朋友圈或忆梦）公开动态中出现过的地点及动态数，最多 20 个 */
+export function momentLocationsSql(kind: MomentKind): string {
+  return `select location as name,count(*)::int as count from moment
+where kind='${kind}' and status='published' and deleted_at is null and coalesce(location,'')<>''
 group by location order by count desc,location asc limit 20`
+}
 
 /** 回顾卡片：截断正文与发布日期 */
 export function recollectionDto(note: Pick<Moment, 'id' | 'content' | 'publishedAt' | 'createdAt'>) {

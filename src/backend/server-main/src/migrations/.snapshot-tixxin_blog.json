@@ -6872,11 +6872,42 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'moment'",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
         }
       },
       "name": "moment",
       "schema": "public",
       "indexes": [
+        {
+          "columnNames": [
+            "kind",
+            "status",
+            "deleted_at",
+            "is_pinned",
+            "published_at",
+            "id"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "moment_kind_status_deleted_at_is_pinned_published_at_id_index",
+          "unique": false,
+          "primary": false
+        },
         {
           "columnNames": [
             "id"
@@ -6895,20 +6926,6 @@
           "constraint": true,
           "keyName": "moment_request_id_unique",
           "unique": true,
-          "primary": false
-        },
-        {
-          "columnNames": [
-            "status",
-            "deleted_at",
-            "is_pinned",
-            "published_at",
-            "id"
-          ],
-          "composite": true,
-          "constraint": false,
-          "keyName": "moment_status_deleted_at_is_pinned_published_at_id_index",
-          "unique": false,
           "primary": false
         }
       ],

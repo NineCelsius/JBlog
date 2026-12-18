@@ -54,7 +54,7 @@ export class AdminMomentController {
   }
   @Get(':id/comments')
   comments(@Param('id') id: string, @Query() query: MomentPageQuery) {
-    return this.read.comments(id, query, '', true)
+    return this.read.comments(id, query, { admin: true })
   }
   @Get(':id/comments/:commentId/location')
   commentLocation(@Param('id') id: string, @Param('commentId') commentId: string) {
@@ -62,11 +62,11 @@ export class AdminMomentController {
   }
   @Post(':id/comments')
   comment(@Param('id') id: string, @Body() body: MomentCommentBody, @CurrentAdmin() admin: { id: string }) {
-    return this.interactions.comment(id, body, '', admin.id)
+    return this.interactions.comment(id, body, '', { adminId: admin.id })
   }
   @Patch(':id/comments/:commentId')
   moderate(@Param('id') id: string, @Param('commentId') commentId: string, @Body() body: ModerateMomentCommentDto) {
-    return this.interactions.moderate(id, commentId, body.status, body.expectedStatus)
+    return this.interactions.moderate(id, commentId, { status: body.status, expectedStatus: body.expectedStatus })
   }
   @Delete(':id/comments/:commentId')
   removeComment(@Param('id') id: string, @Param('commentId') commentId: string) {

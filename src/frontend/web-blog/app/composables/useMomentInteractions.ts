@@ -8,6 +8,7 @@ export function useMomentInteractions() {
   const session = momentSession(app)
   const repo = useMomentRepository()
   const store = useMomentStore()
+  const { overviewKey } = useTimeline()
   const auth = useCurrentUser()
   const identity = useGuestIdentity()
   const login = useLoginDrawer()
@@ -51,7 +52,7 @@ export function useMomentInteractions() {
       if (epoch !== session.epoch) return
       store.patch(id, result)
       complete?.(true)
-      void app.runWithContext(() => refreshNuxtData('moment-overview'))
+      void app.runWithContext(() => refreshNuxtData(overviewKey.value))
     } catch (cause) {
       if (epoch === session.epoch)
         toast.error(cause instanceof Error ? cause.message : t('flash-moment.interactions.likeFailed'))
@@ -151,7 +152,7 @@ export function useMomentInteractions() {
         result.moderationStatus === 'pending'
           ? t('flash-moment.interactions.commentPending')
           : t('flash-moment.interactions.commentSent')
-      void app.runWithContext(() => refreshNuxtData('moment-overview'))
+      void app.runWithContext(() => refreshNuxtData(overviewKey.value))
     } catch (cause) {
       if (epoch === session.epoch)
         state.submitError = cause instanceof Error ? cause.message : t('flash-moment.interactions.commentFailed')

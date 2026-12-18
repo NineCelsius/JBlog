@@ -36,7 +36,7 @@ export class MomentController {
     @Query() query: MomentPageQuery,
     @VisitorIdHash({ optional: true }) visitor: string,
   ) {
-    return this.read.comments(id, query, visitor)
+    return this.read.comments(id, query, { visitor })
   }
   @Get(':id/navigation')
   navigation(@Param('id') id: string) {

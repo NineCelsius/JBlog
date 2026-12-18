@@ -4,11 +4,17 @@ import { invalidatePublicReads } from '~/utils/invalidatePublicReads'
 
 export function useMomentStore() {
   const app = useNuxtApp()
-  const entries = useState<Record<string, MomentItem>>('moment-public-items', () => Object.create(null))
-  const versions = useState<Record<string, number>>('moment-item-versions', () => Object.create(null))
-  const clock = useState('moment-item-clock', () => 0)
-  const generation = useState('moment-collection-generation', () => 0)
-  const personalized = useState<Record<string, true>>('moment-personalized-items', () => Object.create(null))
+  // 忆梦与朋友圈共用实体结构，但各自的缓存、代次与个性化标记必须隔离
+  const { kind } = useTimeline()
+  const scoped = (key: string) => `${key}:${kind.value}`
+  const entries = useState<Record<string, MomentItem>>(scoped('moment-public-items'), () => Object.create(null))
+  const versions = useState<Record<string, number>>(scoped('moment-item-versions'), () => Object.create(null))
+  const clock = useState(scoped('moment-item-clock'), () => 0)
+  const generation = useState(scoped('moment-collection-generation'), () => 0)
+  const personalized = useState<Record<string, true>>(
+    scoped('moment-personalized-items'),
+    () => Object.create(null),
+  )
   function accept(items: MomentItem[], started = clock.value, requestedGeneration = generation.value) {
     if (requestedGeneration !== generation.value) return
     for (const item of items) if ((versions.value[item.id] ?? 0) <= started) entries.value[item.id] = item
@@ -17,13 +23,16 @@ export function useMomentStore() {
     versions.value[id] = ++clock.value
     if (entries.value[id]) entries.value[id] = { ...entries.value[id]!, ...value }
   }
+  function domain() {
+    return kind.value === 'dream' ? ('dream-feed' as const) : ('moment-feed' as const)
+  }
   function forget(id: string) {
     versions.value[id] = ++clock.value
     Reflect.deleteProperty(entries.value, id)
-    invalidatePublicReads(app, ['moment-feed'])
+    invalidatePublicReads(app, [domain()])
   }
   function invalidate() {
-    invalidatePublicReads(app, ['moment-feed'])
+    invalidatePublicReads(app, [domain()])
   }
   function markPersonalized(ids: string[], expectedGeneration: number) {
     if (generation.value !== expectedGeneration) return

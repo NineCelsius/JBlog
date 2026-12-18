@@ -554,6 +554,7 @@
     "momentComments": {
       "title": "Moment comments",
       "intro": "Moderate interactions by comment status. Deleted comments and moments aren't listed.",
+      "dreamIntro": "Moderate visitor comments on dreams. Deleted comments and dreams aren't listed.",
       "filters": "Filter moment comments",
       "status": {
         "all": "All comments",
@@ -643,6 +644,7 @@
     "moments": {
       "title": "Moments",
       "intro": "Manage published moments, drafts, archives and interactions.",
+      "dreamIntro": "Manage dream records, drafts and archives; their interactions stay separate from moments.",
       "create": "New moment",
       "searchLabel": "Search moments",
       "searchPlaceholder": "Search content or location",

@@ -554,6 +554,7 @@
     "momentComments": {
       "title": "朋友圈评论",
       "intro": "按评论状态处理互动，已删除的评论或动态不在列表中。",
+      "dreamIntro": "审核忆梦下的访客评论，已删除的评论或忆梦不在列表中。",
       "filters": "朋友圈评论筛选",
       "status": {
         "all": "全部评论",
@@ -643,6 +644,7 @@
     "moments": {
       "title": "朋友圈管理",
       "intro": "管理公开动态、草稿、归档及互动。",
+      "dreamIntro": "管理忆梦记录、草稿与归档，互动与朋友圈相互独立。",
       "create": "发布新动态",
       "searchLabel": "搜索动态",
       "searchPlaceholder": "搜索内容或地点",

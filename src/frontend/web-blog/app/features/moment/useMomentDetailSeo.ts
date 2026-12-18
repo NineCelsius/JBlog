@@ -19,6 +19,7 @@ export function useMomentDetailSeo(options: MomentDetailSeoOptions) {
   const { t } = useI18n()
   const site = useSiteUrl()
   const { contentCard } = useShareCard()
+  const { base } = useTimeline()
 
   function truncate(value: string, max: number) {
     return value.length > max ? value.slice(0, max) + '…' : value
@@ -28,7 +29,7 @@ export function useMomentDetailSeo(options: MomentDetailSeoOptions) {
     () => moment.value?.content.replace(/\s+/g, ' ').slice(0, 120) ?? t('flash-moment.momentDetail.notFound'),
   )
   const pageTitle = computed(() => truncate(excerpt.value, 36))
-  const momentUrl = computed(() => `${site}/moments/${encodeURIComponent(id.value)}`)
+  const momentUrl = computed(() => `${site}${base.value}/${encodeURIComponent(id.value)}`)
   const momentImages = computed(() =>
     (moment.value?.images ?? []).map((image) => absoluteUrl(image, site)).filter((image) => image !== undefined),
   )

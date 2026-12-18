@@ -20,7 +20,7 @@
         <Icon name="lucide:calendar-clock" size="12" />
         <span>{{ $t('layout.sidebar.capsule.onThisDay') }}</span>
       </div>
-      <NuxtLink :to="`/moments/${throwback.id}`" class="moment-capsule-card__item">
+      <NuxtLink :to="`${base}/${throwback.id}`" class="moment-capsule-card__item">
         <p class="moment-capsule-card__excerpt">{{ truncate(throwback.content, 60) }}</p>
         <span class="moment-capsule-card__meta">{{ formatDate(throwback.date) }}</span>
       </NuxtLink>
@@ -40,7 +40,7 @@
           <Icon name="lucide:refresh-cw" size="11" />
         </button>
       </div>
-      <NuxtLink :to="`/moments/${randomMoment.id}`" class="moment-capsule-card__item">
+      <NuxtLink :to="`${base}/${randomMoment.id}`" class="moment-capsule-card__item">
         <p class="moment-capsule-card__excerpt">{{ truncate(randomMoment.content, 60) }}</p>
         <span class="moment-capsule-card__meta">{{ formatDate(randomMoment.date) }}</span>
       </NuxtLink>
@@ -57,6 +57,7 @@ type Recollection = Pick<MomentItem, 'id' | 'content' | 'date'>
 const props = defineProps<{
   moments: Recollection[]
 }>()
+const { base } = useTimeline()
 
 const timeZone = useSiteTimeZone()
 // 去年今日：按站点时区找出“月日”相同、年份为去年的最近一条

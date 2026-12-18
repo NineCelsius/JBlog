@@ -4,11 +4,12 @@ import { EntityManager } from '@mikro-orm/postgresql'
 import { raw } from '@mikro-orm/core'
 import type { FilterQuery } from '@mikro-orm/core'
 import { Moment } from '../../entities/moment.entity'
+import type { MomentKind } from '../../entities/moment.entity'
 import { MomentLike } from '../../entities/moment-like.entity'
 import { MomentComment } from '../../entities/moment-comment.entity'
 import { MediaAsset } from '../../entities/media-asset.entity'
 import type { QueryAdminMomentsDto, QueryMomentsDto, MomentPageQuery, QueryAdminMomentCommentsDto } from './moment.dto'
-import { momentWhere, publicMoments } from './moment-values'
+import { momentWhere, publicMomentsOf } from './moment-values'
 import { managedMediaIds } from '../media/media-references'
 import { msg } from '../../common/i18n'
 import { readSiteTimeZone, zonedDayStart, zonedParts } from '../site/site-time-zone'
@@ -16,7 +17,7 @@ import {
   CommentRow,
   ReactionRow,
   LINKED_ARTICLE_FIELDS,
-  MOMENT_LOCATIONS_SQL,
+  momentLocationsSql,
   recollectionDto,
   MomentProjection,
   RECOLLECTION_FIELDS,
@@ -40,15 +41,15 @@ function anniversaryWindow(now: Date, zone: string): { from: Date; until: Date }
 export class MomentReadService {
   constructor(private readonly em: EntityManager) {}
 
-  async list(query: QueryMomentsDto | QueryAdminMomentsDto, visitor = '', admin = false) {
+  async list(query: QueryMomentsDto | QueryAdminMomentsDto, visitor = '', admin = false, kind: MomentKind = 'moment') {
     const where: FilterQuery<Moment> = {
       $and: [
-        momentWhere(query, admin, query.date ? await readSiteTimeZone(this.em) : undefined),
+        momentWhere(query, admin, query.date ? await readSiteTimeZone(this.em) : undefined, kind),
         ...(admin && 'status' in query && query.status && query.status !== 'all' ? [{ status: query.status }] : []),
       ],
     }
     const pinnedFirst = query.pinnedFirst !== false
-    const keyset = await this.keyset(query.after, pinnedFirst)
+    const keyset = await this.keyset(query.after, pinnedFirst, kind)
     const options = {
       populate: ['linkedArticle'] as const,
       fields: [...LINKED_ARTICLE_FIELDS],
@@ -79,10 +80,14 @@ export class MomentReadService {
    * 时间与编号从数据库按原精度比较（JS Date 只有毫秒，会漏掉同一毫秒内的动态）。
    * 锚点不存在时返回 null，调用方退回按页码读取。
    */
-  private async keyset(after: string | undefined, pinnedFirst: boolean): Promise<FilterQuery<Moment> | null> {
+  private async keyset(
+    after: string | undefined,
+    pinnedFirst: boolean,
+    kind: MomentKind,
+  ): Promise<FilterQuery<Moment> | null> {
     if (!after) return null
     const [flag, id] = after.split('.') as [string, string]
-    const anchor = await this.em.count(Moment, { id, publishedAt: { $ne: null } })
+    const anchor = await this.em.count(Moment, { id, kind, publishedAt: { $ne: null } })
     if (!anchor) return null
     const left = (alias: string) =>
       pinnedFirst
@@ -95,35 +100,35 @@ export class MomentReadService {
     return { [raw((alias) => `(${left(alias)} < ${right})`, params)]: true } as FilterQuery<Moment>
   }
 
-  async require(id: string, admin = false) {
+  async require(id: string, admin = false, kind: MomentKind = 'moment') {
     const note = await this.em.findOne(
       Moment,
-      { id, ...(admin ? { deletedAt: null } : publicMoments) },
+      { id, kind, ...(admin ? { deletedAt: null } : publicMomentsOf(kind)) },
       { populate: ['linkedArticle'], fields: [...LINKED_ARTICLE_FIELDS], refresh: true },
     )
     if (!note) throw new NotFoundException(msg('moment.notFoundOrPrivate'))
     return note
   }
 
-  async detail(id: string, visitor = '', admin = false) {
-    return (await this.serialize([await this.require(id, admin)], visitor, admin))[0]!
+  async detail(id: string, visitor = '', admin = false, kind: MomentKind = 'moment') {
+    return (await this.serialize([await this.require(id, admin, kind)], visitor, admin))[0]!
   }
 
-  async submission(requestId: string) {
-    const note = await this.em.findOne(Moment, { requestId, deletedAt: null })
+  async submission(requestId: string, kind: MomentKind = 'moment') {
+    const note = await this.em.findOne(Moment, { requestId, kind, deletedAt: null })
     if (!note) throw new NotFoundException(msg('moment.submissionNotFound'))
-    return this.detail(note.id, '', true)
+    return this.detail(note.id, '', true, kind)
   }
 
-  async navigation(id: string) {
-    const current = await this.require(id)
+  async navigation(id: string, kind: MomentKind = 'moment') {
+    const current = await this.require(id, false, kind)
     const date = current.publishedAt ?? current.createdAt
     const nearest = async (direction: 'asc' | 'desc') => {
       const comparison = direction === 'asc' ? '$gt' : '$lt'
       const note = await this.em.findOne(
         Moment,
         {
-          ...publicMoments,
+          ...publicMomentsOf(kind),
           $or: [
             { publishedAt: { [comparison]: date } },
             { publishedAt: date, createdAt: { [comparison]: current.createdAt } },
@@ -138,12 +143,12 @@ export class MomentReadService {
     return { prev, next }
   }
 
-  async adminComments(query: QueryAdminMomentCommentsDto) {
+  async adminComments(query: QueryAdminMomentCommentsDto, kind: MomentKind = 'moment') {
     const [items, total] = await this.em.findAndCount(
       MomentComment,
       {
         deletedAt: null,
-        moment: { deletedAt: null },
+        moment: { kind, deletedAt: null },
         ...(query.status && query.status !== 'all' ? { status: query.status } : {}),
       },
       {
@@ -166,8 +171,13 @@ export class MomentReadService {
     }
   }
 
-  async comments(id: string, query: MomentPageQuery, visitor = '', admin = false) {
-    await this.require(id, admin)
+  async comments(
+    id: string,
+    query: MomentPageQuery,
+    access: { visitor?: string; admin?: boolean; kind?: MomentKind } = {},
+  ) {
+    const { visitor = '', admin = false, kind = 'moment' } = access
+    await this.require(id, admin, kind)
     const where: FilterQuery<MomentComment> = { moment: id, deletedAt: null }
     if (!admin) where.$or = [{ status: 'published' }, { status: 'pending', visitorIdHash: visitor || '__anonymous__' }]
     const [items, total] = await this.em.findAndCount(MomentComment, where, {
@@ -184,8 +194,8 @@ export class MomentReadService {
     }
   }
 
-  async commentLocation(id: string, commentId: string) {
-    await this.require(id, true)
+  async commentLocation(id: string, commentId: string, kind: MomentKind = 'moment') {
+    await this.require(id, true, kind)
     const target = await this.em.findOne(MomentComment, { id: commentId, moment: id, deletedAt: null })
     if (!target) throw new NotFoundException(msg('moment.commentTargetInvalid'))
     const preceding = await this.em.count(MomentComment, {
@@ -197,7 +207,20 @@ export class MomentReadService {
     return { commentId, page: Math.floor(preceding / 15) + 1, pageSize: 15 }
   }
 
-  async overview() {
+  /** 概览照片墙：只取有配图且点赞靠前的公开条目，用于首页侧栏九宫格 */
+  private overviewPhotos(kind: MomentKind) {
+    return this.em.fork().find(
+      Moment,
+      { ...publicMomentsOf(kind), [raw((alias) => `jsonb_array_length(${alias}.images)`)]: { $gt: 0 } },
+      {
+        fields: ['id', 'images'],
+        orderBy: { likes: 'desc', publishedAt: 'desc', id: 'desc' },
+        limit: 9,
+      },
+    )
+  }
+
+  async overview(kind: MomentKind = 'moment') {
     const connection = this.em.getConnection()
     const zone = await readSiteTimeZone(this.em)
     const window = anniversaryWindow(new Date(), zone)
@@ -205,31 +228,29 @@ export class MomentReadService {
     // 照片与回顾按不同字段部分加载，可能命中同一条动态；各用独立 fork 的身份映射，
     // 避免并发合并部分实体，也不污染请求级 EntityManager。
     const [[stats], topics, dates, photos, recent, anniversary, locations] = await Promise.all([
-      connection.execute<{ totalMoments: number; totalLikes: number; totalComments: number }[]>(`
+      connection.execute<{ totalMoments: number; totalLikes: number; totalComments: number }[]>(
+        `
       select count(*)::int as "totalMoments", coalesce(sum(likes),0)::int as "totalLikes",
       (select count(*)::int from moment_comment c join moment m on m.id=c.moment_id
-       where m.status='published' and m.deleted_at is null and c.status='published' and c.deleted_at is null) as "totalComments"
-      from moment where status='published' and deleted_at is null`),
-      connection.execute<{ name: string; count: number }[]>(`
+       where m.kind=? and m.status='published' and m.deleted_at is null and c.status='published' and c.deleted_at is null) as "totalComments"
+      from moment where kind=? and status='published' and deleted_at is null`,
+        [kind, kind],
+      ),
+      connection.execute<{ name: string; count: number }[]>(
+        `
       select topic as name,count(*)::int as count from moment cross join lateral jsonb_array_elements_text(topics) topic
-      where status='published' and deleted_at is null group by topic order by count desc,topic asc`),
+      where kind=? and status='published' and deleted_at is null group by topic order by count desc,topic asc`,
+        [kind],
+      ),
       // 日历可翻到任意历史月份并统计连续天数，因此保留全部有动态的日期（每天一行，体量随天数线性增长）。
       connection.execute<{ date: string; count: number }[]>(
         `select to_char(published_at at time zone ?,'YYYY-MM-DD') as date,count(*)::int as count
-      from moment where status='published' and deleted_at is null group by date order by date desc`,
-        [zone],
+      from moment where kind=? and status='published' and deleted_at is null group by date order by date desc`,
+        [zone, kind],
       ),
-      this.em.fork().find(
-        Moment,
-        { ...publicMoments, [raw((alias) => `jsonb_array_length(${alias}.images)`)]: { $gt: 0 } },
-        {
-          fields: ['id', 'images'],
-          orderBy: { likes: 'desc', publishedAt: 'desc', id: 'desc' },
-          limit: 9,
-        },
-      ),
+      this.overviewPhotos(kind),
       // 回顾只展示正文摘录与日期，不需要引用文章。
-      this.em.fork().find(Moment, publicMoments, {
+      this.em.fork().find(Moment, publicMomentsOf(kind), {
         fields: [...RECOLLECTION_FIELDS],
         orderBy: { [raw('random()')]: 'asc' },
         limit: 12,
@@ -239,11 +260,11 @@ export class MomentReadService {
             .fork()
             .findOne(
               Moment,
-              { ...publicMoments, publishedAt: { $gte: window.from, $lt: window.until } },
+              { ...publicMomentsOf(kind), publishedAt: { $gte: window.from, $lt: window.until } },
               { fields: [...RECOLLECTION_FIELDS], orderBy: { publishedAt: 'desc', id: 'desc' } },
             )
         : Promise.resolve(null),
-      connection.execute<{ name: string; count: number }[]>(MOMENT_LOCATIONS_SQL),
+      connection.execute<{ name: string; count: number }[]>(momentLocationsSql(kind)),
     ])
     if (anniversary && !recent.some((item) => item.id === anniversary.id)) recent.push(anniversary)
     return {

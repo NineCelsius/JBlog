@@ -8,13 +8,13 @@
 <template>
   <div class="post-tabs">
     <div class="page-title__icon-wrap" aria-hidden="true">
-      <Icon :name="modelValue === 'moments' ? 'lucide:messages-square' : 'lucide:newspaper'" size="18" />
+      <Icon :name="tabIcon" size="18" />
     </div>
     <nav class="post-tabs__links no-scrollbar" :aria-label="$t('article.tabs.label')">
       <NuxtLink
         v-for="tab in tabs"
         :key="tab.value"
-        :to="tab.value === 'moments' ? '/moments' : '/'"
+        :to="tabPath(tab.value)"
         class="tab-btn post-tabs__link"
         :data-focus-key="`content-tab-${tab.value}`"
         :class="{ 'tab-active': modelValue === tab.value }"
@@ -29,18 +29,28 @@
 <script setup lang="ts">
 import type { PostTab } from '~/features/post/types'
 
-defineProps<{
+const props = defineProps<{
   modelValue: string
   tabs: PostTab[]
 }>()
 
 const { t } = useI18n()
-// 固定入口（全部文章、朋友圈）按界面语言显示；其他标签沿用传入的名称
-const tabLabelKeys: Record<string, string> = { all: 'article.tabs.all', moments: 'article.tabs.moments' }
+// 固定入口（全部文章、朋友圈、忆梦）按界面语言显示；其他标签沿用传入的名称
+const tabLabelKeys: Record<string, string> = {
+  all: 'article.tabs.all',
+  moments: 'article.tabs.moments',
+  dreams: 'article.tabs.dreams',
+}
+const tabPaths: Record<string, string> = { moments: '/moments', dreams: '/dreams' }
+const tabIcons: Record<string, string> = { moments: 'lucide:messages-square', dreams: 'lucide:moon-star' }
 function tabLabel(tab: PostTab) {
   const key = tabLabelKeys[tab.value]
   return key ? t(key) : tab.label
 }
+function tabPath(value: string) {
+  return tabPaths[value] ?? '/'
+}
+const tabIcon = computed(() => tabIcons[props.modelValue] ?? 'lucide:newspaper')
 </script>
 
 <style lang="scss" scoped>

@@ -9,7 +9,7 @@
   <CommonPageFrame class="main-inner moment-topic-page" header-key="moment-return">
     <template #header>
       <div class="main-content__header moment-topic-header">
-        <NuxtLink to="/moments" class="back-btn" :aria-label="$t('flash-moment.momentDetail.back')">
+        <NuxtLink :to="base" class="back-btn" :aria-label="$t('flash-moment.momentDetail.back')">
           <Icon name="lucide:arrow-left" size="16" />
           <span>{{ $t('flash-moment.momentDetail.back') }}</span>
         </NuxtLink>
@@ -113,9 +113,11 @@
 
 <script setup lang="ts">
 import { findMomentTopic } from '~/features/moment/topics'
+definePageMeta({ alias: ['/dreams/topic/:name'] })
 const { t } = useI18n()
 const pageScope = usePageRequestScope()
 const route = useRoute()
+const { base } = useTimeline()
 const { selectedDate, selectedTopic, searchKeyword, page, setPage, filterQuery } = useMomentFilters()
 const interactions = useMomentInteractions()
 const [overview, feed] = await Promise.all([

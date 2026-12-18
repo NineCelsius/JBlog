@@ -10,6 +10,7 @@ import type { ArticleDetail, CommentItem, PostItem, PostTab, PostTag, RelatedPos
 export const mockPostTabs: PostTab[] = [
   { label: '全部文章', value: 'all' },
   { label: '朋友圈', value: 'moments' },
+  { label: '忆梦', value: 'dreams' },
 ]
 
 const handwrittenPosts: PostItem[] = [

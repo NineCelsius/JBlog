@@ -3,6 +3,7 @@ import { Injectable, BadRequestException, ConflictException, NotFoundException }
 import { LockMode } from '@mikro-orm/core'
 import { EntityManager } from '@mikro-orm/postgresql'
 import { Moment } from '../../entities/moment.entity'
+import type { MomentKind } from '../../entities/moment.entity'
 import { MomentComment } from '../../entities/moment-comment.entity'
 import { MomentLike } from '../../entities/moment-like.entity'
 import { Post } from '../../entities/post.entity'
@@ -21,7 +22,7 @@ export class MomentWriteService {
     private readonly read: MomentReadService,
   ) {}
 
-  async save(id: string | null, input: SaveMomentDto) {
+  async save(id: string | null, input: SaveMomentDto, kind: MomentKind = 'moment') {
     if (!id && (!input.content?.trim() || !input.requestId))
       throw new BadRequestException(msg('moment.publishRequiresContent'))
     if (id && input.revision === undefined) throw new BadRequestException(msg('moment.editRequiresRevision'))
@@ -31,7 +32,7 @@ export class MomentWriteService {
     const savedId = await this.em.transactional(async (em) => {
       await lockMedia(em)
       if (!id) {
-        const existing = await em.findOne(Moment, { requestId: input.requestId })
+        const existing = await em.findOne(Moment, { requestId: input.requestId, kind })
         if (existing) {
           if (existing.deletedAt || existing.requestHash !== hash)
             throw new ConflictException(msg('moment.submissionHandled'))
@@ -39,8 +40,8 @@ export class MomentWriteService {
         }
       }
       const note = id
-        ? await em.findOne(Moment, { id, deletedAt: null }, { lockMode: LockMode.PESSIMISTIC_WRITE })
-        : em.create(Moment, { content: input.content!, requestId: input.requestId, requestHash: hash })
+        ? await em.findOne(Moment, { id, kind, deletedAt: null }, { lockMode: LockMode.PESSIMISTIC_WRITE })
+        : em.create(Moment, { content: input.content!, requestId: input.requestId, requestHash: hash, kind })
       if (!note) throw new NotFoundException(msg('moment.notFoundOrDeleted'))
       if (id && note.revision !== input.revision) throw new ConflictException(msg('moment.updatedKeepInput'))
       assertSecureEmbeds(values, id ? note : null)
@@ -72,12 +73,12 @@ export class MomentWriteService {
       await em.flush()
       return note.id
     })
-    return this.read.detail(savedId, '', true)
+    return this.read.detail(savedId, '', true, kind)
   }
-  async remove(id: string, revision: number) {
+  async remove(id: string, revision: number, kind: MomentKind = 'moment') {
     return this.em.transactional(async (em) => {
       await lockMedia(em)
-      const note = await em.findOne(Moment, { id }, { lockMode: LockMode.PESSIMISTIC_WRITE })
+      const note = await em.findOne(Moment, { id, kind }, { lockMode: LockMode.PESSIMISTIC_WRITE })
       if (!note) throw new NotFoundException(msg('moment.notFound'))
       if (note.deletedAt) return { ok: true }
       if (note.revision !== revision) throw new ConflictException(msg('moment.updatedBeforeDelete'))
