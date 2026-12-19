@@ -67,6 +67,8 @@ import type { AdminCommand } from '~/features/admin/commands'
 
 const open = defineModel<boolean>('open', { required: true })
 const { t } = useI18n()
+// 命令目标包含朋友圈与忆梦这类同一路由记录的别名，需要强制切换。
+const { navigate: navigateCommand } = useAliasNavigation()
 const listId = useId()
 const query = ref('')
 const active = ref(0)
@@ -112,7 +114,7 @@ function go(command: AdminCommand | undefined) {
   if (!command) return
   navigated = true
   close()
-  void navigateTo(command.to)
+  void navigateCommand(command.to)
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.isComposing) return
