@@ -249,6 +249,27 @@
 
 评论按动态、服务端访客身份和 `requestId` 去重，隐藏/删除后的旧提交不能重新公开。编辑可以保留已失效的原文章关系，新关系只允许可选择目标；公开投影不泄露私有文章，引用文章只读取卡片所需的标题、摘要、封面、地址与可见性列，不读取正文。`GET /moments/overview` 的 `dates` 包含全部有公开动态的站点时区日期（日历可翻到任意历史月份并计算连续天数），`recollections` 不含引用文章。源码见[moment](../src/backend/server-main/src/modules/moment/)。
 
+## 忆梦
+
+忆梦与朋友圈共用存储和交互实现，以 `moment.kind` 区分（朋友圈 `moment`、忆梦 `dream`）；两套内容的列表、详情、点赞、表情回应与评论互不关联，公开读取只返回对应 `kind`。
+
+| 方法与路径                                                       | 作用                                                                            |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `GET /dreams`                                                    | `page/pageSize/q/topic/date/location/after`；每页最大 150 条，返回 `nextCursor` |
+| `GET /dreams/overview`                                           | 公开忆梦、评论、点赞、话题、日期、地点、照片与回顾聚合                          |
+| `GET /dreams/:id`、`GET /dreams/:id/navigation`                  | 公开详情与按时间排列的前后忆梦                                                  |
+| `GET/POST /dreams/:id/comments`                                  | 分页评论与访客提交；可选 `replyToId` 回复已公开评论；可见自己的待审评论         |
+| `PUT /dreams/:id/like`                                           | 设置目标点赞状态                                                                |
+| `PUT /dreams/:id/reactions`                                      | `{ emoji, reacted }` 设置本人某种表情回应，返回该忆梦的全部回应计数             |
+| `GET/POST /admin/dreams`、`GET/PATCH/DELETE /admin/dreams/:id`   | 管理、版本化编辑和创建去重                                                      |
+| `GET /admin/dreams/submissions/:requestId`                       | 核查未知创建结果                                                                |
+| `GET /admin/dreams/comments`                                     | 跨忆梦分页管理评论                                                              |
+| `GET/POST /admin/dreams/:id/comments`                            | 管理评论与博主回复                                                              |
+| `GET /admin/dreams/:id/comments/:commentId/location`             | 定位指定评论所在分页                                                            |
+| `PATCH/DELETE /admin/dreams/:id/comments/:commentId`             | 审核与删除；审核使用目标和 `expectedStatus` 比较                                |
+
+字段、分页、筛选、评论策略与朋友圈一致，源码入口相同；公开入口不返回 `kind` 之外的跨内容流数据。
+
 ## 留言
 
 | 方法与路径                                                           | 作用                                                                     |
