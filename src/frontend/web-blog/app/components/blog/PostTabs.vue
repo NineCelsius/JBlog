@@ -19,7 +19,7 @@
         :data-focus-key="`content-tab-${tab.value}`"
         :class="{ 'tab-active': modelValue === tab.value }"
         :aria-current="modelValue === tab.value ? 'page' : undefined"
-        @click="onTabClick($event, tab.value)"
+        @click="onTabClick($event, tabPath(tab.value))"
       >
         {{ tabLabel(tab) }}
       </NuxtLink>
@@ -52,24 +52,8 @@ function tabPath(value: string) {
   return tabPaths[value] ?? '/'
 }
 const tabIcon = computed(() => tabIcons[props.modelValue] ?? 'lucide:newspaper')
-
-const router = useRouter()
-const route = useRoute()
-// 朋友圈与忆梦用 alias 指向同一个页面路由，名称与参数相同，NuxtLink 会当成原地跳转而忽略；
-// 命中同一路由记录时显式 force 推入，保留 SPA 切换。
-function onTabClick(event: MouseEvent, value: string) {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  const path = tabPath(value)
-  if (path === route.path) {
-    event.preventDefault()
-    return
-  }
-  const target = router.resolve(path)
-  const current = router.resolve(route.fullPath)
-  if (!target.name || target.name !== current.name) return
-  event.preventDefault()
-  void router.push({ path, force: true })
-}
+// 朋友圈与忆梦是同一个页面路由的别名，直接点 NuxtLink 会被当成原地跳转，统一走别名导航。
+const { onClick: onTabClick } = useAliasNavigation()
 </script>
 
 <style lang="scss" scoped>

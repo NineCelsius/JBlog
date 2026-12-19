@@ -15,6 +15,7 @@
         :to="item.path"
         tabindex="0"
         :aria-current="activePath === item.path ? 'page' : undefined"
+        @click="onNavigate($event, item.path)"
       >
         <Icon :name="item.icon" />{{ t(item.labelKey)
         }}<span v-if="badges[item.path]" class="admin-navigation__badge"
@@ -32,6 +33,8 @@ const { t } = useI18n()
 const uid = useId()
 const groups = adminNavigationGroups.map((id) => ({ id, items: adminNavigation.filter((item) => item.group === id) }))
 const route = useRoute()
+// 朋友圈/忆梦与它们的评论页共用页面路由别名，点击时需强制切换。
+const { onClick: onNavigate } = useAliasNavigation()
 const nav = ref<HTMLElement | null>(null)
 const activePath = computed(() => adminModule(route.path)?.path)
 const { unread, refresh: refreshUnread } = useAdminNotificationUnread()
