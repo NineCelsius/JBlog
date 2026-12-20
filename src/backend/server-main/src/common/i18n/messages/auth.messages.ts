@@ -33,6 +33,23 @@ export const authMessages = defineMessages({
   },
   'auth.currentSessionInvalid': { zh: '当前会话已失效', en: 'The current session is no longer valid' },
   'auth.sessionNotFound': { zh: '会话不存在', en: 'Session not found' },
+  'auth.usernameTaken': { zh: '该登录名已被使用', en: 'This username is already in use' },
+  'auth.adminUserNotFound': { zh: '用户不存在', en: 'User not found' },
+  'auth.deleteSelfForbidden': {
+    zh: '不能删除当前登录的账号',
+    en: 'You cannot delete the account you are signed in with',
+  },
+  'auth.deleteLastAdminForbidden': {
+    zh: '至少需要保留一个管理员账号',
+    en: 'At least one admin account must remain',
+  },
+  'auth.selfPasswordResetForbidden': {
+    zh: '当前登录账号请在「账号安全」中修改密码',
+    en: 'Change your own password in Account security',
+  },
+  'auth.passwordMissing': { zh: '请填写密码', en: 'Enter a password' },
+  'auth.passwordTooShort': { zh: '密码至少需要 {min} 个字符', en: 'Password must be at least {min} characters' },
+  'auth.passwordTooLong': { zh: '密码不能超过 {max} 个字符', en: 'Password must be at most {max} characters' },
   // 设备名片段：会话的 deviceLabel 以中文持久化，列表接口按请求语言逐段翻译。
   'auth.unknownSystem': { zh: '未知系统', en: 'Unknown OS' },
   'auth.unknownClient': { zh: '未知客户端', en: 'Unknown client' },

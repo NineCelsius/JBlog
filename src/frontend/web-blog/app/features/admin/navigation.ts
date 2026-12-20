@@ -88,6 +88,7 @@ export const adminNavigation: AdminNavigationItem[] = [
   { path: '/admin/media', labelKey: 'admin-system.nav.media', icon: 'lucide:images', group: 'site' },
   { path: '/admin/taxonomy', labelKey: 'admin-system.nav.taxonomy', icon: 'lucide:tags', group: 'site' },
   { path: '/admin/site', labelKey: 'admin-system.nav.site', icon: 'lucide:settings', group: 'site' },
+  { path: '/admin/users', labelKey: 'admin-system.nav.users', icon: 'lucide:users', group: 'system' },
   { path: '/admin/account', labelKey: 'admin-system.nav.account', icon: 'lucide:shield-check', group: 'system' },
   { path: '/admin/audit', labelKey: 'admin-system.nav.audit', icon: 'lucide:clipboard-list', group: 'system' },
   {

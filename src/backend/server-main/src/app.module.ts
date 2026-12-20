@@ -12,6 +12,7 @@ import { LoggerModule } from 'nestjs-pino'
 import { validateEnv } from './config/env.validation'
 import { mikroOrmOptions } from './config/mikro-orm.options'
 import { AuthModule } from './modules/auth/auth.module'
+import { AdminUserModule } from './modules/admin-user/admin-user.module'
 import { CommentModule } from './modules/comment/comment.module'
 import { FlashModule } from './modules/flash/flash.module'
 import { MomentModule } from './modules/moment/moment.module'
@@ -66,6 +67,7 @@ import { TabModule } from './modules/tab/tab.module'
     }),
     HealthModule,
     AuthModule,
+    AdminUserModule,
     PostModule,
     CommentModule,
     FlashModule,

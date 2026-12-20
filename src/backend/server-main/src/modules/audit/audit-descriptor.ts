@@ -25,7 +25,11 @@ export function auditDescriptor(path: string, method: string) {
   } else if (parts[0] === 'admin') {
     resourceType = parts[1] ?? 'admin'
     resourceId = identifier(parts[2])
-    if (resourceType === 'posts') {
+    if (resourceType === 'users') {
+      resourceType = 'admin-user'
+      action =
+        method === 'POST' ? 'admin.user.create' : method === 'DELETE' ? 'admin.user.delete' : 'admin.user.update'
+    } else if (resourceType === 'posts') {
       if (parts[2] === 'batch') {
         resourceType = 'post-batch'
         action = parts[3] === 'preview' ? 'post.batch.preview' : 'post.batch.execute'

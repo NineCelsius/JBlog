@@ -23,6 +23,8 @@ export const fields: Readonly<Record<string, MessageKey>> = {
   pinned: 'audit.field.pinned',
   readTimeMinutes: 'audit.field.readTimeMinutes',
   name: 'audit.field.name',
+  username: 'audit.field.username',
+  password: 'audit.field.password',
   description: 'audit.field.description',
   ownerName: 'audit.field.ownerName',
   ownerTitle: 'audit.field.ownerTitle',
