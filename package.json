@@ -36,6 +36,8 @@
     "test:nuxt-patches": "node --test scripts/nuxt/*.test.mjs",
     "db": "node scripts/db.mjs",
     "db:dev": "corepack pnpm --filter server-main run db:dev",
+    "db:cache": "node scripts/db-cache-backup.mjs",
+    "db:cache:decrypt": "node scripts/db-cache-restore.mjs",
     "build": "node scripts/dev/with-lock.mjs build -- corepack pnpm --filter web-blog build",
     "build:blog": "node scripts/dev/with-lock.mjs build -- corepack pnpm --filter web-blog build",
     "generate": "node scripts/dev/with-lock.mjs build -- corepack pnpm --filter web-blog generate",

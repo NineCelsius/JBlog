@@ -1,0 +1,10 @@
+{
+  "file": "tixxin_blog.dump.enc",
+  "database": "tixxin_blog",
+  "generatedAt": "2026-12-20T13:11:51.540Z",
+  "bytes": 281687,
+  "sha256": "21736febf8ec6d71c548ad92e2d318c766f06d0e1cded916f5553c6e9247eed7",
+  "format": "pg_dump -Fc（脱敏后）",
+  "sanitization": "清空 admin_user.password_hash、last_login_at 与 session_version；admin_session、refresh_token 不保留数据",
+  "encryption": "AES-256-GCM + scrypt（密钥保存在本机，不入库）"
+}

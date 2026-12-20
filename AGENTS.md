@@ -56,6 +56,7 @@ corepack pnpm static:build --site-url https://<域名>   # 静态发布，需要
 ## 版本控制与文档
 
 - 按关联模块验证并及时本地提交；提交范围遵循当前会话授权，部署和真实外部投递分别需要对应授权。
+- 每次提交前运行 `corepack pnpm db:cache`，把 `db_cache/tixxin_blog.dump.enc` 与 `manifest.json` 和代码一并提交；备份是 `pg_dump -Fc` 的脱敏密文（清空管理员密码哈希，不保留会话与刷新令牌），用 AES-256-GCM 加密，密钥保存在本机 `~/.tixxinblog/db-cache.key`（不入库），公开仓库不得提交明文数据库导出。恢复用 `corepack pnpm db:cache:decrypt -- <输出.dump>` 后再 `pg_restore`，管理员密码需用命令行重设。
 - 工作区可能有多个会话并行：提交一律用 `git commit -- <路径>` 只带本会话的文件，不用不带路径的 `git commit`，也不 `git add -A`/`git add .`；暂存区里可能有别人的改动（`git mv` 会立即暂存改名）。撤销提交前先看 `git reflog`，用确定的 SHA 而不是 `HEAD~1`。
 - 多会话共用工作区时不执行影响整个工作区的命令（`git stash`、`checkout`/`switch`、`reset --hard`、`clean`、`restore .`）；远端有新提交需要 rebase 时先确认没有别人未提交的改动。遇到 `index.lock: File exists` 说明另一个会话正在执行 git 写操作，等几秒重试，不删锁文件。
 - 多会话协调（规则见[开发指南](docs/development.md#多会话协作)）：开工前用 `corepack pnpm session claim <会话名> <任务> <路径或通配…>` 在 `.artifacts/COORDINATION.md` 认领要改的目录，完成后 `session done <会话名> <结果>`；提交时加 `TIXXIN_SESSION=<会话名>`，提交前检查会拒绝改到别人认领的文件，并列出共享文件（语言包、package.json、文档等）的改动行，确认没有混进别人同一文件里的未提交改动后再提交。`session who` 列出待推送提交的归属。

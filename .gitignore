@@ -17,6 +17,11 @@ logs/
 .env.*
 !.env.example
 
+# 数据库缓存只提交加密文件，明文导出不入库
+db_cache/*.dump
+db_cache/*.sql
+db_cache/*.tmp
+
 # 编辑器与系统
 .DS_Store
 Thumbs.db
