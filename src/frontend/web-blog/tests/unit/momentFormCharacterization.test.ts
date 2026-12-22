@@ -51,6 +51,7 @@ async function mountForm(patch: Partial<MomentEditable>, props: Partial<FormProp
       error: '',
       notice: '',
       localError: '',
+      suggestions: { topics: [], locations: [], devices: [], moods: [] },
       articleChoices: [],
       articlesPending: false,
       articlesError: '',

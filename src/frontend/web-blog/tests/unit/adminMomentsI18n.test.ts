@@ -72,6 +72,7 @@ async function mountForm() {
       error: '',
       notice: '',
       localError: '',
+      suggestions: { topics: [], locations: [], devices: [], moods: [] },
       articleChoices: [],
       articlesPending: false,
       articlesError: '',
@@ -119,7 +120,7 @@ async function mountFlashes() {
 }
 
 describe('后台朋友圈与闪念英文冒烟', () => {
-  it('动态编辑表单显示英文标签与按钮，话题用英文逗号连接', async () => {
+  it('动态编辑表单显示英文标签与按钮，话题以标签展示', async () => {
     await inEnglish(async () => {
       const wrapper = await mountForm()
       const text = wrapper.text()
@@ -129,14 +130,17 @@ describe('后台朋友圈与闪念英文冒烟', () => {
       expect(text).toContain('Publish moment')
       expect(text).toContain('Unsaved changes')
       expect(wrapper.find('textarea').attributes('aria-label')).toBe('Moment text')
-      expect(wrapper.find('input[aria-label="Moment topics"]').element).toHaveProperty('value', 'river, walk')
+      expect(wrapper.findAll('.moment-meta__chip').map((chip) => chip.text())).toEqual(['#river', '#walk'])
+      expect(wrapper.find('input[aria-label="Moment topics"]').attributes('placeholder')).toBe(
+        'Choose a previous topic or type and press Enter',
+      )
     })
   })
 
   it('切回中文后动态表单保持原文', async () => {
     const wrapper = await mountForm()
     expect(wrapper.text()).toContain('保存动态')
-    expect(wrapper.find('input[aria-label="动态话题"]').element).toHaveProperty('value', 'river，walk')
+    expect(wrapper.findAll('.moment-meta__chip').map((chip) => chip.text())).toEqual(['#river', '#walk'])
   })
 
   it('闪念状态操作的确认与成功提示随语言切换', async () => {

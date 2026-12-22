@@ -248,11 +248,12 @@
 | `GET/POST /admin/moments`、`GET/PATCH/DELETE /admin/moments/:id` | 管理、版本化编辑和创建去重                                                      |
 | `GET /admin/moments/submissions/:requestId`                      | 核查未知创建结果                                                                |
 | `GET /admin/moments/comments`                                    | 跨动态分页管理评论                                                              |
+| `GET /admin/moments/suggestions`                                 | 历史话题、地点、设备与心情候选，每类最多 50 项；忆梦使用 `/admin/dreams/suggestions` |
 | `GET/POST /admin/moments/:id/comments`                           | 管理评论与博主回复                                                              |
 | `GET /admin/moments/:id/comments/:commentId/location`            | 定位指定评论所在分页                                                            |
 | `PATCH/DELETE /admin/moments/:id/comments/:commentId`            | 审核与删除；审核使用目标和 `expectedStatus` 比较                                |
 
-状态为 `draft/published/archived`，公开入口排除非公开和删除项。列表默认按置顶、发布时间、创建时间、ID 倒序；`pinnedFirst=false` 用于纯时间订阅。日期筛选为 `YYYY-MM-DD`，按站点时区的日边界取半开区间。
+状态为 `draft/published/archived`，公开入口排除非公开和删除项。列表默认按置顶、发布时间、创建时间、ID 倒序；`pinnedFirst=false` 用于纯时间订阅。日期筛选为 `YYYY-MM-DD`，按站点时区的日边界取半开区间。后台字段候选只汇总当前内容流中未删除且非草稿的记录，按出现次数倒序、同次数按值升序，每类最多 50 项；接口失败不影响手工输入。
 
 动态列表默认置顶优先、再按发布时间倒序。`after` 是键集游标 `<置顶 0|1>.<动态编号>`（即上一页响应的 `nextCursor`），从该条之后读取：翻页期间有新发布或删除也不会重复、漏条；锚点不是公开动态时按 `page/pageSize` 偏移读取，总数始终按整个筛选范围统计。前台动态流地址栏仍用 `?page=N`，向下加载带游标，直接打开深页码时每次读 10 页。后台保存时配图、外链卡片图片与图标只接受 HTTPS 或本站媒体，编辑时原有的 HTTP 地址保留；内容包迁入不受此限制。
 

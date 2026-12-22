@@ -42,45 +42,8 @@
         />
       </label>
       <small>{{ value.content.length }} / 10000</small>
-      <label
-        >{{ $t('admin-content.momentForm.topics')
-        }}<input
-          :value="value.topics.join($t('admin-content.momentForm.topicJoiner'))"
-          :aria-label="$t('admin-content.momentForm.topicsAria')"
-          @change="
-            change(
-              'topics',
-              ($event.target as HTMLInputElement).value
-                .split(/[,，]/)
-                .map((v) => v.trim().replace(/^#+/, ''))
-                .filter(Boolean),
-            )
-          "
-      /></label>
+      <AdminMomentMetaFields :value="value" :suggestions="suggestions" @change="$emit('change', $event)" />
       <AdminMomentFormImages :images="value.images" @choose="mediaOpen = true" @change="change('images', $event)" />
-      <div class="moment-editor__row">
-        <label
-          >{{ $t('admin-content.momentForm.location')
-          }}<input
-            :value="value.location"
-            maxlength="160"
-            @input="change('location', ($event.target as HTMLInputElement).value)"
-        /></label>
-        <label
-          >{{ $t('admin-content.momentForm.device')
-          }}<input
-            :value="value.device"
-            maxlength="80"
-            @input="change('device', ($event.target as HTMLInputElement).value)"
-        /></label>
-        <label
-          >{{ $t('admin-content.momentForm.mood')
-          }}<input
-            :value="value.mood"
-            maxlength="80"
-            @input="change('mood', ($event.target as HTMLInputElement).value)"
-        /></label>
-      </div>
       <AdminMomentFormLinkFields
         :value="value"
         :article-choices="articleChoices"
@@ -166,12 +129,12 @@
   </form>
 </template>
 <script setup lang="ts">
-import type { ManagedMoment, MomentEditable, MomentStatus } from '~/features/moment/types'
+import type { ManagedMoment, MomentEditable, MomentFieldSuggestions, MomentStatus } from '~/features/moment/types'
 import type { MomentRecovery } from '~/features/moment/editor'
 import type { MediaAsset } from '~/features/media/types'
+import { fromLocalDateTimeInput, toLocalDateTimeInput } from '~/features/moment/publishedAt'
 
 const { base, adminBase } = useTimeline()
-import { fromLocalDateTimeInput, toLocalDateTimeInput } from '~/features/moment/publishedAt'
 const props = defineProps<{
   value: MomentEditable
   id: string | null
@@ -185,6 +148,7 @@ const props = defineProps<{
   error: string
   notice: string
   localError: string
+  suggestions: MomentFieldSuggestions
   articleChoices: { id: number; title: string }[]
   articlesPending: boolean
   articlesError: string

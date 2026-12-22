@@ -77,6 +77,7 @@ export function useMomentRepository(): MomentRepository {
         : request(path(id) + '/comments', { method: 'POST', body: value }),
     adminList: (query) => manage(adminBase.value, { query: { ...query } }),
     adminDetail: (id) => manage(adminBase.value + '/' + encodeURIComponent(id)),
+    fieldSuggestions: () => manage(adminBase.value + '/suggestions'),
     submission: (requestId) => manage(adminBase.value + '/submissions/' + encodeURIComponent(requestId)),
     update: (id, patch, revision) =>
       manage(adminBase.value + '/' + encodeURIComponent(id), { method: 'PATCH', body: { ...patch, revision } }),

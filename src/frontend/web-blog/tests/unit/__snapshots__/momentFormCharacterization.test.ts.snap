@@ -2,13 +2,16 @@
 
 exports[`外链字段的结构与补全 1`] = `
 [
-  "<fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small><label>话题（逗号分隔，最多10个）<input aria-label="动态话题" value=""></label>
+  "<fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small>
+  <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
+    <div class="moment-meta__topics"><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+  </div>
+  <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value=""><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value=""><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value=""><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
   <section class="moment-editor__media" aria-label="动态配图">
     <h2>配图（0 / 9）</h2><button type="button">选择或上传图片</button>
     <!--v-if-->
     <div class="moment-editor__images"></div>
-  </section>
-  <div class="moment-editor__row"><label>地点<input maxlength="160" value=""></label><label>设备<input maxlength="80" value=""></label><label>心情<input maxlength="80" value=""></label></div><label>引用内容<select aria-label="动态引用类型" value="link">
+  </section><label>引用内容<select aria-label="动态引用类型" value="link">
       <option value="none">不引用</option>
       <option value="article">站内文章</option>
       <option value="link">外部链接</option>
@@ -72,7 +75,11 @@ exports[`已发布动态带恢复副本、服务器版本、配图、文章引�
       第二行</blockquote><button type="button">保留副本并载入服务器版本</button>
   </section>
   <!--v-if-->
-  <fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small><label>话题（逗号分隔，最多10个）<input aria-label="动态话题" value="夜跑，城市"></label>
+  <fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small>
+    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
+      <div class="moment-meta__topics"><span class="moment-meta__chip"><span>#夜跑</span><button type="button" aria-label="移除话题 夜跑"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><span class="moment-meta__chip"><span>#城市</span><button type="button" aria-label="移除话题 城市"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+    </div>
+    <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value="江边"><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value="X100V"><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value="平静"><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
     <section class="moment-editor__media" aria-label="动态配图">
       <h2>配图（2 / 9）</h2><button type="button">选择或上传图片</button>
       <!--v-if-->
@@ -80,8 +87,7 @@ exports[`已发布动态带恢复副本、服务器版本、配图、文章引�
         <figure><img src="/a.webp" alt="动态配图 1"><button type="button" aria-label="移除配图 1">移除此配图</button></figure>
         <figure><img src="/b.webp" alt="动态配图 2"><button type="button" aria-label="移除配图 2">移除此配图</button></figure>
       </div>
-    </section>
-    <div class="moment-editor__row"><label>地点<input maxlength="160" value="江边"></label><label>设备<input maxlength="80" value="X100V"></label><label>心情<input maxlength="80" value="平静"></label></div><label>引用内容<select aria-label="动态引用类型" value="article">
+    </section><label>引用内容<select aria-label="动态引用类型" value="article">
         <option value="none">不引用</option>
         <option value="article">站内文章</option>
         <option value="link">外部链接</option>
@@ -122,13 +128,16 @@ exports[`已发布动态带恢复副本、服务器版本、配图、文章引�
 exports[`父组件不回写时，引用类型与文章搜索词保留在表单本地 1`] = `
 [
   "article",
-  "<fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small><label>话题（逗号分隔，最多10个）<input aria-label="动态话题" value=""></label>
+  "<fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small>
+  <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
+    <div class="moment-meta__topics"><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+  </div>
+  <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value=""><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value=""><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value=""><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
   <section class="moment-editor__media" aria-label="动态配图">
     <h2>配图（0 / 9）</h2><button type="button">选择或上传图片</button>
     <!--v-if-->
     <div class="moment-editor__images"></div>
-  </section>
-  <div class="moment-editor__row"><label>地点<input maxlength="160" value=""></label><label>设备<input maxlength="80" value=""></label><label>心情<input maxlength="80" value=""></label></div><label>引用内容<select aria-label="动态引用类型" value="article">
+  </section><label>引用内容<select aria-label="动态引用类型" value="article">
       <option value="none">不引用</option>
       <option value="article">站内文章</option>
       <option value="link">外部链接</option>
@@ -214,13 +223,16 @@ exports[`空表单与载入中的结构 1`] = `
   <!--v-if-->
   <!--v-if-->
   <!--v-if-->
-  <fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value=""></textarea></label><small>0 / 10000</small><label>话题（逗号分隔，最多10个）<input aria-label="动态话题" value=""></label>
+  <fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value=""></textarea></label><small>0 / 10000</small>
+    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
+      <div class="moment-meta__topics"><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+    </div>
+    <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value=""><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value=""><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value=""><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
     <section class="moment-editor__media" aria-label="动态配图">
       <h2>配图（0 / 9）</h2><button type="button">选择或上传图片</button>
       <!--v-if-->
       <div class="moment-editor__images"></div>
-    </section>
-    <div class="moment-editor__row"><label>地点<input maxlength="160" value=""></label><label>设备<input maxlength="80" value=""></label><label>心情<input maxlength="80" value=""></label></div><label>引用内容<select aria-label="动态引用类型" value="none">
+    </section><label>引用内容<select aria-label="动态引用类型" value="none">
         <option value="none">不引用</option>
         <option value="article">站内文章</option>
         <option value="link">外部链接</option>
@@ -260,13 +272,16 @@ exports[`空表单与载入中的结构 1`] = `
   <!--v-if-->
   <!--v-if-->
   <p role="status">正在读取动态…</p>
-  <fieldset disabled=""><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small><label>话题（逗号分隔，最多10个）<input aria-label="动态话题" value=""></label>
+  <fieldset disabled=""><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small>
+    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
+      <div class="moment-meta__topics"><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+    </div>
+    <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value=""><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value=""><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value=""><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
     <section class="moment-editor__media" aria-label="动态配图">
       <h2>配图（0 / 9）</h2><button type="button">选择或上传图片</button>
       <!--v-if-->
       <div class="moment-editor__images"></div>
-    </section>
-    <div class="moment-editor__row"><label>地点<input maxlength="160" value=""></label><label>设备<input maxlength="80" value=""></label><label>心情<input maxlength="80" value=""></label></div><label>引用内容<select aria-label="动态引用类型" value="none">
+    </section><label>引用内容<select aria-label="动态引用类型" value="none">
         <option value="none">不引用</option>
         <option value="article">站内文章</option>
         <option value="link">外部链接</option>

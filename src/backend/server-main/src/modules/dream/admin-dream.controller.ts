@@ -15,6 +15,7 @@ import {
 import { MomentReadService } from '../moment/moment-read.service'
 import { MomentWriteService } from '../moment/moment-write.service'
 import { MomentInteractionService } from '../moment/moment-interaction.service'
+import { MomentFieldSuggestionsService } from '../moment/moment-field-suggestions.service'
 
 @Controller('admin/dreams')
 @UseGuards(AdminAuthGuard)
@@ -23,6 +24,7 @@ export class AdminDreamController {
     private readonly read: MomentReadService,
     private readonly write: MomentWriteService,
     private readonly interactions: MomentInteractionService,
+    private readonly suggestions: MomentFieldSuggestionsService,
   ) {}
   @Get()
   list(@Query() query: QueryAdminMomentsDto, @VisitorIdHash({ optional: true }) visitor: string) {
@@ -31,6 +33,10 @@ export class AdminDreamController {
   @Get('comments')
   allComments(@Query() query: QueryAdminMomentCommentsDto) {
     return this.read.adminComments(query, 'dream')
+  }
+  @Get('suggestions')
+  fieldSuggestions() {
+    return this.suggestions.list('dream')
   }
   @Get(':id')
   detail(@Param('id') id: string) {

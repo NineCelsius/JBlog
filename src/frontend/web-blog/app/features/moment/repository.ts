@@ -5,6 +5,7 @@ import type {
   MomentCommentItem,
   MomentCommentPage,
   MomentEditable,
+  MomentFieldSuggestions,
   MomentItem,
   MomentNavigation,
   MomentOverview,
@@ -34,6 +35,7 @@ export interface MomentRepository {
   ): Promise<MomentCommentItem & { commentCount: number }>
   adminList(query: MomentQuery & { status?: string }): Promise<MomentPage & { items: ManagedMoment[] }>
   adminDetail(id: string): Promise<ManagedMoment>
+  fieldSuggestions(): Promise<MomentFieldSuggestions>
   submission(requestId: string): Promise<ManagedMoment>
   update(id: string, patch: Partial<MomentEditable>, revision: number): Promise<ManagedMoment>
   save(value: MomentEditable, requestId: string, id?: string, revision?: number): Promise<ManagedMoment>

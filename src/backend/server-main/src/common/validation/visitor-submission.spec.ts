@@ -20,6 +20,7 @@ import { CreateMomentCommentDto, MomentCommentBody } from '../../modules/moment/
 import type { MomentReadService } from '../../modules/moment/moment-read.service'
 import type { MomentWriteService } from '../../modules/moment/moment-write.service'
 import type { MomentInteractionService } from '../../modules/moment/moment-interaction.service'
+import type { MomentFieldSuggestionsService } from '../../modules/moment/moment-field-suggestions.service'
 
 const now = 1_790_000_000_000
 const message = '提交未完成，请稍后重试'
@@ -196,9 +197,10 @@ describe('管理回复保持原契约', () => {
       {} as MomentReadService,
       {} as MomentWriteService,
       { comment } as unknown as MomentInteractionService,
+      {} as MomentFieldSuggestionsService,
     )
     await expect(pipe.transform(body, { type: 'body', metatype: MomentCommentBody })).resolves.toMatchObject(body)
     await expect(controller.comment('moment-id', body, { id: 'owner-id' })).resolves.toBe(saved)
-    expect(comment).toHaveBeenCalledWith('moment-id', body, '', 'owner-id')
+    expect(comment).toHaveBeenCalledWith('moment-id', body, '', { adminId: 'owner-id' })
   })
 })

@@ -36,6 +36,7 @@ async function setup(patch: Partial<InstanceType<typeof MomentForm>['$props']> =
       error: '',
       notice: '',
       localError: '',
+      suggestions: { topics: [], locations: [], devices: [], moods: [] },
       articleChoices: [],
       articlesPending: false,
       articlesError: '',
@@ -121,6 +122,28 @@ describe('动态表单', () => {
     ])
     expect(value).toEqual(before)
     expect(wrapper.emitted('save')).toBeUndefined()
+  })
+
+  it('历史候选按字段提供给下拉，话题排除已选项并支持回车添加', async () => {
+    const wrapper = await setup({
+      value: currentValue({ topics: ['散步'] }),
+      suggestions: {
+        topics: ['散步', '摄影'],
+        locations: ['河岸'],
+        devices: ['随身相机'],
+        moods: ['轻松'],
+      },
+    })
+    expect(wrapper.findAll('datalist').map((list) => list.findAll('option').map((item) => item.attributes('value')))).toEqual([
+      ['摄影'],
+      ['河岸'],
+      ['随身相机'],
+      ['轻松'],
+    ])
+    const topic = wrapper.get('[aria-label="动态话题"]')
+    await topic.setValue('旅行')
+    await topic.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('change')).toEqual([[{ topics: ['散步', '旅行'] }]])
   })
 
   it.each(['draft', 'published', 'archived'] as const)('主提交保留 %s 状态，显式按钮仅发出目标状态', async (status) => {

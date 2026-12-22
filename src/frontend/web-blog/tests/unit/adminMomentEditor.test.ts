@@ -8,7 +8,7 @@ import { useAdminMomentEditor } from '../../app/composables/useAdminMomentEditor
 import type { ManagedMoment } from '../../app/features/moment/types'
 
 const mocks = vi.hoisted(() => ({
-  repo: { adminDetail: vi.fn(), save: vi.fn(), submission: vi.fn() },
+  repo: { adminDetail: vi.fn(), save: vi.fn(), submission: vi.fn(), fieldSuggestions: vi.fn() },
   forget: vi.fn(),
   replace: vi.fn(),
   fetchPostPage: vi.fn(),
@@ -49,6 +49,12 @@ beforeEach(() => {
   mocks.repo.adminDetail.mockReset().mockResolvedValue(moment())
   mocks.repo.save.mockReset()
   mocks.repo.submission.mockReset()
+  mocks.repo.fieldSuggestions.mockReset().mockResolvedValue({
+    topics: ['旅行'],
+    locations: ['苏州'],
+    devices: ['iPhone'],
+    moods: ['😊 平静'],
+  })
   mocks.forget.mockReset()
   mocks.replace.mockReset()
   mocks.fetchPostPage.mockReset()
@@ -85,6 +91,8 @@ it('读取已有动态：表单取服务器内容，引用文章进入候选', a
   expect(editor.saved.value?.revision).toBe(1)
   expect(editor.dirty.value).toBe(false)
   expect(editor.articleChoices.value).toEqual([{ id: 7, title: '旅行札记' }])
+  await vi.waitFor(() => expect(editor.suggestions.value.locations).toEqual(['苏州']))
+  expect(mocks.repo.fieldSuggestions).toHaveBeenCalledTimes(1)
 })
 
 it('新建发布：提交带状态与提交标识，成功后清理恢复副本、刷新缓存并跳到编辑页', async () => {
@@ -104,6 +112,7 @@ it('新建发布：提交带状态与提交标识，成功后清理恢复副本�
   expect(mocks.forget).toHaveBeenCalledWith('m9')
   expect(sessionStorage.getItem(storageKey(null))).toBeNull()
   expect(editorRedirects()).toEqual([['/admin/moments/m9']])
+  await vi.waitFor(() => expect(mocks.repo.fieldSuggestions).toHaveBeenCalledTimes(2))
 })
 
 it('保存期间继续输入：保留新输入与恢复副本，不跳转，提示按状态区分', async () => {

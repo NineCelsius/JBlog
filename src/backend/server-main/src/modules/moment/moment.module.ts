@@ -9,11 +9,12 @@ import { AdminMomentController } from './admin-moment.controller'
 import { MomentReadService } from './moment-read.service'
 import { MomentWriteService } from './moment-write.service'
 import { MomentInteractionService } from './moment-interaction.service'
+import { MomentFieldSuggestionsService } from './moment-field-suggestions.service'
 
 @Module({
   imports: [MikroOrmModule.forFeature([Moment, MomentComment, MomentLike])],
   controllers: [MomentController, AdminMomentController],
-  providers: [MomentReadService, MomentWriteService, MomentInteractionService],
-  exports: [MomentReadService, MomentWriteService, MomentInteractionService],
+  providers: [MomentReadService, MomentWriteService, MomentInteractionService, MomentFieldSuggestionsService],
+  exports: [MomentReadService, MomentWriteService, MomentInteractionService, MomentFieldSuggestionsService],
 })
 export class MomentModule {}

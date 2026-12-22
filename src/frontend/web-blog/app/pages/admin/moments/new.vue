@@ -14,6 +14,7 @@
         :article-choices="editor.articleChoices.value"
         :articles-pending="editor.articlesPending.value"
         :articles-error="editor.articlesError.value"
+        :suggestions="editor.suggestions.value"
         :recovery="editor.recovery.value"
         :error="editor.error.value"
         :notice="editor.notice.value"

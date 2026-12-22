@@ -145,6 +145,13 @@ export interface MomentEditable {
   /** 自定义发布时间（UTC ISO 字符串）；空串表示交回自动取值，发布时取当前时间 */
   publishedAt: string
 }
+/** 动态编辑字段的历史候选；仅管理员编辑表单使用 */
+export interface MomentFieldSuggestions {
+  topics: string[]
+  locations: string[]
+  devices: string[]
+  moods: string[]
+}
 export interface ManagedMoment extends MomentItem {
   status: MomentStatus
   revision: number

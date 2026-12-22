@@ -3,6 +3,7 @@ import { createMomentActions, useMomentEditorLifecycle } from '~/features/moment
 import { createMomentSave } from '~/features/moment/editorSave'
 import { createMomentEditorSession, createMomentLoader } from '~/features/moment/editorSession'
 import { useMomentArticleSearch } from '~/features/moment/useMomentArticleSearch'
+import { useMomentFieldSuggestions } from '~/composables/useMomentFieldSuggestions'
 
 export function useAdminMomentEditor(initialId: string | null) {
   // 会话与读取、保存、恢复副本与生命周期、引用文章搜索分别在 features/moment 下实现，这里只负责组装。
@@ -14,6 +15,12 @@ export function useAdminMomentEditor(initialId: string | null) {
   })
   const { load } = createMomentLoader(session, articles.showLinkedArticle)
   const { save } = createMomentSave(session)
+  const { suggestions, load: loadSuggestions } = useMomentFieldSuggestions()
+  // 保存成功后刷新候选，刚用过的话题、地点、设备与心情立即可再次选择
+  async function saveWithSuggestions(status: Parameters<typeof save>[0]) {
+    await save(status)
+    void loadSuggestions()
+  }
   const { change, reload, restoreRecovery, discardRecovery } = createMomentActions(session, load)
   useMomentEditorLifecycle(session, load, articles.dispose)
   const { form, id, saved, serverVersion, dirty, ready, loading, saving, error, notice, localError, recovery } = session
@@ -32,7 +39,8 @@ export function useAdminMomentEditor(initialId: string | null) {
     localError,
     recovery,
     change,
-    save,
+    save: saveWithSuggestions,
+    suggestions,
     reload,
     restoreRecovery,
     discardRecovery,
