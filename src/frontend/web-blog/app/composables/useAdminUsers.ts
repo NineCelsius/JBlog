@@ -1,11 +1,9 @@
 /** @file useAdminUsers.ts @description 用户管理：列表搜索分页与增删改；列表响应与写操作共享错误、提示和刷新入口 */
 import type { Ref } from 'vue'
-import type {
-  AdminUserPage,
-  AdminUserSummary,
-  CreateAdminUserInput,
-  UpdateAdminUserInput,
-} from '~/features/user/types'
+import type { AdminUserPage } from '~/features/user/types'
+import { useAdminUserMutations } from './useAdminUserMutations'
+
+const PAGE_SIZES = [12, 24, 48] as const
 
 interface UserQuery {
   page: number
@@ -35,8 +33,13 @@ function useUserQuery() {
   const router = useRouter()
   const query = computed<UserQuery>(() => {
     const page = Number(route.query.page)
+    const requestedSize = Number(route.query.pageSize)
     const q = typeof route.query.q === 'string' ? route.query.q.trim() : ''
-    return { page: Number.isInteger(page) && page > 0 ? page : 1, pageSize: 12, q: q || undefined }
+    return {
+      page: Number.isInteger(page) && page > 0 ? page : 1,
+      pageSize: PAGE_SIZES.includes(requestedSize as (typeof PAGE_SIZES)[number]) ? requestedSize : 12,
+      q: q || undefined,
+    }
   })
   const key = computed(() => JSON.stringify(query.value))
   const filter = (patch: Record<string, string | number | undefined>) =>
@@ -65,7 +68,7 @@ function createUserLoader(ctx: LoaderContext) {
     error.value = ''
     try {
       if (!actor) throw new Error(t('admin-system.users.loginRequired'))
-      const result = await api<AdminUserPage>('/admin/users', { query: query.value })
+      const result = await api<AdminUserPage>('/admin/users', { query: { ...query.value } })
       if (runtime.alive && runtime.generation === version && auth.currentUser.value?.id === actor) data.value = result
     } catch (cause) {
       if (runtime.alive && runtime.generation === version)
@@ -134,57 +137,6 @@ function useAdminUserList(): UserListState {
     isLoggedIn: auth.isLoggedIn,
     restoringPending: auth.restoringPending,
   }
-}
-
-function useAdminUserMutations(state: Pick<UserListState, 'error' | 'notice' | 'load'>) {
-  const api = useAdminApi()
-  const t = currentTranslate()
-  const saving = ref(false)
-  const busy = ref<string | null>(null)
-
-  async function mutate(request: () => Promise<unknown>, noticeKey: 'created' | 'updated') {
-    saving.value = true
-    state.error.value = ''
-    state.notice.value = ''
-    try {
-      await request()
-      state.notice.value = t(`admin-system.users.${noticeKey}`)
-      await state.load()
-      return true
-    } catch (cause) {
-      state.error.value = cause instanceof Error ? cause.message : t('admin-system.users.saveFailed')
-      return false
-    } finally {
-      saving.value = false
-    }
-  }
-  function create(input: CreateAdminUserInput) {
-    return mutate(() => api<AdminUserSummary>('/admin/users', { method: 'POST', body: input }), 'created')
-  }
-  function update(id: string, input: UpdateAdminUserInput) {
-    return mutate(
-      () => api<AdminUserSummary>(`/admin/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: input }),
-      'updated',
-    )
-  }
-  async function remove(user: AdminUserSummary) {
-    if (busy.value || saving.value) return false
-    busy.value = user.id
-    state.error.value = ''
-    state.notice.value = ''
-    try {
-      await api<{ id: string; deleted: number }>(`/admin/users/${encodeURIComponent(user.id)}`, { method: 'DELETE' })
-      state.notice.value = t('admin-system.users.deleted')
-      await state.load()
-      return true
-    } catch (cause) {
-      state.error.value = cause instanceof Error ? cause.message : t('admin-system.users.deleteFailed')
-      return false
-    } finally {
-      busy.value = null
-    }
-  }
-  return { saving, busy, create, update, remove }
 }
 
 export function useAdminUsers() {
