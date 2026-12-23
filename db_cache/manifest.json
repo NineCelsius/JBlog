@@ -1,9 +1,9 @@
 {
   "file": "tixxin_blog.dump.enc",
   "database": "tixxin_blog",
-  "generatedAt": "2026-12-23T04:26:06.463Z",
-  "bytes": 282766,
-  "sha256": "8aa27918556dcb9ca1024edd5814882a9846214fcd6b23e10a09bbd9ddb27c39",
+  "generatedAt": "2026-12-23T09:41:17.783Z",
+  "bytes": 283122,
+  "sha256": "365958f6e1c6b6ea2b3753ee761643993cc78b13bca68c640c614a3a1aaa632a",
   "format": "pg_dump -Fc（脱敏后）",
   "sanitization": "清空 admin_user.password_hash、last_login_at 与 session_version；admin_session、refresh_token 不保留数据",
   "encryption": "AES-256-GCM + scrypt（密钥保存在本机，不入库）"
