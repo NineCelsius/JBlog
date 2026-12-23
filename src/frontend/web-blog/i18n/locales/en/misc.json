@@ -1296,8 +1296,17 @@
           "list": "List",
           "card": "Cards",
           "pack": "Stack",
+          "waterfall": "Waterfall",
+          "book": "Book",
           "toFront": "click to bring to front"
         },
+        "bookLabel": "Photo book",
+        "bookPage": "Photo {current} of {total}",
+        "bookPrevious": "Previous page",
+        "bookNext": "Next page",
+        "bookHint": "Click either page to turn it, or use the arrow keys",
+        "bookHintSingle": "Click the photo or the button below to view it large",
+        "bookUntitled": "Untitled photo",
         "viewer": "Photo viewer"
       },
       "empty": {

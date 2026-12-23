@@ -1295,8 +1295,17 @@
           "list": "列表",
           "card": "卡片",
           "pack": "叠放",
+          "waterfall": "瀑布",
+          "book": "相簿",
           "toFront": "点击置顶"
         },
+        "bookLabel": "相簿视图",
+        "bookPage": "第 {current} / {total} 张",
+        "bookPrevious": "上一页",
+        "bookNext": "下一页",
+        "bookHint": "点击页面左右翻页，也可以使用方向键",
+        "bookHintSingle": "点击画面或底部按钮查看大图",
+        "bookUntitled": "未命名照片",
         "viewer": "照片查看器"
       },
       "empty": {
