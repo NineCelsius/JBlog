@@ -39,6 +39,10 @@ const { siteName, ownerCard } = useSiteInfo()
 
   :deep(.admin-navigation) {
     flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
   }
 }
 .admin-brand {

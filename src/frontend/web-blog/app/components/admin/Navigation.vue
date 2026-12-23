@@ -102,10 +102,6 @@ watch(auth.isLoggedIn, (value) => {
   flex-direction: column;
   gap: 1rem;
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
 
   &__group {
     display: flex;
