@@ -130,17 +130,16 @@ describe('后台朋友圈与闪念英文冒烟', () => {
       expect(text).toContain('Publish moment')
       expect(text).toContain('Unsaved changes')
       expect(wrapper.find('textarea').attributes('aria-label')).toBe('Moment text')
-      expect(wrapper.findAll('.moment-meta__chip').map((chip) => chip.text())).toEqual(['#river', '#walk'])
-      expect(wrapper.find('input[aria-label="Moment topics"]').attributes('placeholder')).toBe(
-        'Choose a previous topic or type and press Enter',
-      )
+      expect(wrapper.findAll('.option-select__chip').map((chip) => chip.text())).toEqual(['#river', '#walk'])
+      expect(wrapper.find('input[aria-label="Moment topics"]').attributes('placeholder')).toBe('')
+      expect(wrapper.find('input[aria-label="Location"]').attributes('placeholder')).toBe('Search or type')
     })
   })
 
   it('切回中文后动态表单保持原文', async () => {
     const wrapper = await mountForm()
     expect(wrapper.text()).toContain('保存动态')
-    expect(wrapper.findAll('.moment-meta__chip').map((chip) => chip.text())).toEqual(['#river', '#walk'])
+    expect(wrapper.findAll('.option-select__chip').map((chip) => chip.text())).toEqual(['#river', '#walk'])
   })
 
   it('闪念状态操作的确认与成功提示随语言切换', async () => {

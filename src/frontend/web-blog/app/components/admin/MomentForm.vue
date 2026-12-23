@@ -42,7 +42,12 @@
         />
       </label>
       <small>{{ value.content.length }} / 10000</small>
-      <AdminMomentMetaFields :value="value" :suggestions="suggestions" @change="$emit('change', $event)" />
+      <AdminMomentMetaFields
+        :value="value"
+        :suggestions="suggestions"
+        :disabled="!ready || loading"
+        @change="$emit('change', $event)"
+      />
       <AdminMomentFormImages :images="value.images" @choose="mediaOpen = true" @change="change('images', $event)" />
       <AdminMomentFormLinkFields
         :value="value"

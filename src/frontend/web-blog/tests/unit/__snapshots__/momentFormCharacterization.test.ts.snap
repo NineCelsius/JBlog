@@ -3,10 +3,40 @@
 exports[`外链字段的结构与补全 1`] = `
 [
   "<fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small>
-  <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
-    <div class="moment-meta__topics"><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+  <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0" class="moment-meta__label">话题（最多 10 个）</label>
+    <div class="option-select">
+      <div class="option-select__trigger">
+        <div class="option-select__values"><input id="moment-topics-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="动态话题" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-1" placeholder="搜索历史话题，回车添加" maxlength="40" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+      </div>
+      <!--v-if-->
+    </div>
   </div>
-  <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value=""><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value=""><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value=""><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
+  <div class="moment-editor__row">
+    <div class="moment-meta__field"><label for="moment-location-v-0-0-0" class="moment-meta__label">地点</label>
+      <div class="option-select">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><input id="moment-location-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="地点" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-2" placeholder="搜索或输入地点" maxlength="160" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
+    </div>
+    <div class="moment-meta__field"><label for="moment-device-v-0-0-0" class="moment-meta__label">设备</label>
+      <div class="option-select">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><input id="moment-device-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="设备" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-3" placeholder="搜索或输入设备" maxlength="80" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
+    </div>
+    <div class="moment-meta__field"><label for="moment-mood-v-0-0-0" class="moment-meta__label">心情</label>
+      <div class="option-select">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><input id="moment-mood-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="心情" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-4" placeholder="搜索或输入心情" maxlength="80" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
+    </div>
+  </div>
   <section class="moment-editor__media" aria-label="动态配图">
     <h2>配图（0 / 9）</h2><button type="button">选择或上传图片</button>
     <!--v-if-->
@@ -76,10 +106,40 @@ exports[`已发布动态带恢复副本、服务器版本、配图、文章引�
   </section>
   <!--v-if-->
   <fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small>
-    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
-      <div class="moment-meta__topics"><span class="moment-meta__chip"><span>#夜跑</span><button type="button" aria-label="移除话题 夜跑"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><span class="moment-meta__chip"><span>#城市</span><button type="button" aria-label="移除话题 城市"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0" class="moment-meta__label">话题（最多 10 个）</label>
+      <div class="option-select">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><span class="option-select__chip"><span class="option-select__chip-label">#夜跑</span><button class="option-select__remove" type="button" aria-label="移除 #夜跑"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><span class="option-select__chip"><span class="option-select__chip-label">#城市</span><button class="option-select__remove" type="button" aria-label="移除 #城市"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><input id="moment-topics-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="动态话题" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-1" placeholder="" maxlength="40" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
     </div>
-    <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value="江边"><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value="X100V"><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value="平静"><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
+    <div class="moment-editor__row">
+      <div class="moment-meta__field"><label for="moment-location-v-0-0-0" class="moment-meta__label">地点</label>
+        <div class="option-select">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><span class="option-select__chip"><span class="option-select__chip-label">江边</span><button class="option-select__remove" type="button" aria-label="移除 江边"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><input id="moment-location-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="地点" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-2" placeholder="" maxlength="160" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+      <div class="moment-meta__field"><label for="moment-device-v-0-0-0" class="moment-meta__label">设备</label>
+        <div class="option-select">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><span class="option-select__chip"><span class="option-select__chip-label">X100V</span><button class="option-select__remove" type="button" aria-label="移除 X100V"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><input id="moment-device-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="设备" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-3" placeholder="" maxlength="80" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+      <div class="moment-meta__field"><label for="moment-mood-v-0-0-0" class="moment-meta__label">心情</label>
+        <div class="option-select">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><span class="option-select__chip"><span class="option-select__chip-label">平静</span><button class="option-select__remove" type="button" aria-label="移除 平静"><span class="iconify i-lucide:x" aria-hidden="true" style="font-size: 12px;"></span></button></span><input id="moment-mood-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="心情" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-4" placeholder="" maxlength="80" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+    </div>
     <section class="moment-editor__media" aria-label="动态配图">
       <h2>配图（2 / 9）</h2><button type="button">选择或上传图片</button>
       <!--v-if-->
@@ -129,10 +189,40 @@ exports[`父组件不回写时，引用类型与文章搜索词保留在表单�
 [
   "article",
   "<fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small>
-  <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
-    <div class="moment-meta__topics"><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+  <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0" class="moment-meta__label">话题（最多 10 个）</label>
+    <div class="option-select">
+      <div class="option-select__trigger">
+        <div class="option-select__values"><input id="moment-topics-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="动态话题" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-1" placeholder="搜索历史话题，回车添加" maxlength="40" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+      </div>
+      <!--v-if-->
+    </div>
   </div>
-  <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value=""><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value=""><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value=""><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
+  <div class="moment-editor__row">
+    <div class="moment-meta__field"><label for="moment-location-v-0-0-0" class="moment-meta__label">地点</label>
+      <div class="option-select">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><input id="moment-location-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="地点" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-2" placeholder="搜索或输入地点" maxlength="160" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
+    </div>
+    <div class="moment-meta__field"><label for="moment-device-v-0-0-0" class="moment-meta__label">设备</label>
+      <div class="option-select">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><input id="moment-device-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="设备" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-3" placeholder="搜索或输入设备" maxlength="80" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
+    </div>
+    <div class="moment-meta__field"><label for="moment-mood-v-0-0-0" class="moment-meta__label">心情</label>
+      <div class="option-select">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><input id="moment-mood-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="心情" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-4" placeholder="搜索或输入心情" maxlength="80" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
+    </div>
+  </div>
   <section class="moment-editor__media" aria-label="动态配图">
     <h2>配图（0 / 9）</h2><button type="button">选择或上传图片</button>
     <!--v-if-->
@@ -224,10 +314,40 @@ exports[`空表单与载入中的结构 1`] = `
   <!--v-if-->
   <!--v-if-->
   <fieldset><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value=""></textarea></label><small>0 / 10000</small>
-    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
-      <div class="moment-meta__topics"><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0" class="moment-meta__label">话题（最多 10 个）</label>
+      <div class="option-select">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><input id="moment-topics-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="动态话题" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-1" placeholder="搜索历史话题，回车添加" maxlength="40" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
     </div>
-    <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value=""><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value=""><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value=""><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
+    <div class="moment-editor__row">
+      <div class="moment-meta__field"><label for="moment-location-v-0-0-0" class="moment-meta__label">地点</label>
+        <div class="option-select">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><input id="moment-location-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="地点" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-2" placeholder="搜索或输入地点" maxlength="160" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+      <div class="moment-meta__field"><label for="moment-device-v-0-0-0" class="moment-meta__label">设备</label>
+        <div class="option-select">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><input id="moment-device-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="设备" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-3" placeholder="搜索或输入设备" maxlength="80" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+      <div class="moment-meta__field"><label for="moment-mood-v-0-0-0" class="moment-meta__label">心情</label>
+        <div class="option-select">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><input id="moment-mood-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="心情" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-4" placeholder="搜索或输入心情" maxlength="80" autocomplete="off"></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+    </div>
     <section class="moment-editor__media" aria-label="动态配图">
       <h2>配图（0 / 9）</h2><button type="button">选择或上传图片</button>
       <!--v-if-->
@@ -273,10 +393,40 @@ exports[`空表单与载入中的结构 1`] = `
   <!--v-if-->
   <p role="status">正在读取动态…</p>
   <fieldset disabled=""><label>动态正文<textarea aria-label="动态正文" rows="8" maxlength="10000" required="" placeholder="记录此刻的想法，支持 Markdown" value="晚风吹过河岸"></textarea></label><small>6 / 10000</small>
-    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0">话题（逗号分隔，最多10个）</label>
-      <div class="moment-meta__topics"><input id="moment-topics-v-0-0-0" list="moment-topics-list-v-0-0-0" aria-label="动态话题" placeholder="选择历史话题或输入后回车添加" maxlength="40"></div><datalist id="moment-topics-list-v-0-0-0"></datalist>
+    <div class="moment-meta__field moment-meta__field--topics"><label for="moment-topics-v-0-0-0" class="moment-meta__label">话题（最多 10 个）</label>
+      <div class="option-select is-disabled">
+        <div class="option-select__trigger">
+          <div class="option-select__values"><input id="moment-topics-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="动态话题" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-1" placeholder="搜索历史话题，回车添加" maxlength="40" autocomplete="off" disabled=""></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+        </div>
+        <!--v-if-->
+      </div>
     </div>
-    <div class="moment-editor__row"><label>地点<input list="moment-locations-list-v-0-0-0" placeholder="选择历史地点或输入" maxlength="160" value=""><datalist id="moment-locations-list-v-0-0-0"></datalist></label><label>设备<input list="moment-devices-list-v-0-0-0" placeholder="选择历史设备或输入" maxlength="80" value=""><datalist id="moment-devices-list-v-0-0-0"></datalist></label><label>心情<input list="moment-moods-list-v-0-0-0" placeholder="选择历史心情或输入" maxlength="80" value=""><datalist id="moment-moods-list-v-0-0-0"></datalist></label></div>
+    <div class="moment-editor__row">
+      <div class="moment-meta__field"><label for="moment-location-v-0-0-0" class="moment-meta__label">地点</label>
+        <div class="option-select is-disabled">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><input id="moment-location-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="地点" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-2" placeholder="搜索或输入地点" maxlength="160" autocomplete="off" disabled=""></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+      <div class="moment-meta__field"><label for="moment-device-v-0-0-0" class="moment-meta__label">设备</label>
+        <div class="option-select is-disabled">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><input id="moment-device-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="设备" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-3" placeholder="搜索或输入设备" maxlength="80" autocomplete="off" disabled=""></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+      <div class="moment-meta__field"><label for="moment-mood-v-0-0-0" class="moment-meta__label">心情</label>
+        <div class="option-select is-disabled">
+          <div class="option-select__trigger">
+            <div class="option-select__values"><input id="moment-mood-v-0-0-0" class="option-select__input" type="text" role="combobox" aria-label="心情" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="option-list-v-0-0-4" placeholder="搜索或输入心情" maxlength="80" autocomplete="off" disabled=""></div><span class="iconify i-lucide:chevrons-up-down option-select__chevron" aria-hidden="true" style="font-size: 16px;"></span>
+          </div>
+          <!--v-if-->
+        </div>
+      </div>
+    </div>
     <section class="moment-editor__media" aria-label="动态配图">
       <h2>配图（0 / 9）</h2><button type="button">选择或上传图片</button>
       <!--v-if-->

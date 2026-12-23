@@ -62,10 +62,8 @@ function button(wrapper: Wrapper, text: string) {
   return wrapper.findAll('button').find((item) => item.text() === text)!
 }
 function inputByLabel(wrapper: Wrapper, text: string) {
-  return wrapper
-    .findAll('label')
-    .find((item) => item.text() === text)!
-    .get('input')
+  const label = wrapper.findAll('label').find((item) => item.text() === text)!
+  return wrapper.get(`#${label.attributes('for')}`)
 }
 function currentValue(patch: Partial<MomentEditable> = {}): MomentEditable {
   return { ...momentForm(), content: '晚风吹过河岸', ...patch }
@@ -105,15 +103,23 @@ describe('动态表单', () => {
     const before = structuredClone(value)
     const wrapper = await setup({ value })
     await wrapper.get('[aria-label="动态正文"]').setValue('记录一段新的散步路线')
-    await wrapper.get('[aria-label="动态话题"]').setValue(' #散步， ##摄影, , 日常 ')
-    await inputByLabel(wrapper, '地点').setValue('河岸')
-    await inputByLabel(wrapper, '设备').setValue('随身相机')
-    await inputByLabel(wrapper, '心情').setValue('轻松')
+    const topics = wrapper.get('[aria-label="动态话题"]')
+    await topics.setValue('摄影')
+    await topics.trigger('keydown', { key: 'Enter' })
+    const location = inputByLabel(wrapper, '地点')
+    await location.setValue('河岸')
+    await location.trigger('keydown', { key: 'Enter' })
+    const device = inputByLabel(wrapper, '设备')
+    await device.setValue('随身相机')
+    await device.trigger('keydown', { key: 'Enter' })
+    const mood = inputByLabel(wrapper, '心情')
+    await mood.setValue('轻松')
+    await mood.trigger('keydown', { key: 'Enter' })
     await wrapper.get('input[type="checkbox"]').setValue(true)
     await wrapper.get('[aria-label="动态保存状态"]').setValue('archived')
     expect(wrapper.emitted('change')).toEqual([
       [{ content: '记录一段新的散步路线' }],
-      [{ topics: ['散步', '摄影', '日常'] }],
+      [{ topics: ['散步', '摄影'] }],
       [{ location: '河岸' }],
       [{ device: '随身相机' }],
       [{ mood: '轻松' }],
@@ -124,7 +130,7 @@ describe('动态表单', () => {
     expect(wrapper.emitted('save')).toBeUndefined()
   })
 
-  it('历史候选按字段提供给下拉，话题排除已选项并支持回车添加', async () => {
+  it('历史候选按字段提供给下拉，话题支持多选与回车添加', async () => {
     const wrapper = await setup({
       value: currentValue({ topics: ['散步'] }),
       suggestions: {
@@ -134,16 +140,18 @@ describe('动态表单', () => {
         moods: ['轻松'],
       },
     })
-    expect(wrapper.findAll('datalist').map((list) => list.findAll('option').map((item) => item.attributes('value')))).toEqual([
-      ['摄影'],
-      ['河岸'],
-      ['随身相机'],
-      ['轻松'],
-    ])
+    const location = wrapper.get('[aria-label="地点"]')
+    await location.trigger('click')
+    expect(wrapper.findAll('[role="option"]').map((item) => item.text())).toEqual(['河岸'])
+    await wrapper.findAll('[role="option"]')[0]!.trigger('click')
+    expect(wrapper.emitted('change')).toEqual([[{ location: '河岸' }]])
+
     const topic = wrapper.get('[aria-label="动态话题"]')
+    await topic.trigger('click')
+    expect(wrapper.findAll('[role="option"]').map((item) => item.text())).toEqual(['#散步', '#摄影'])
     await topic.setValue('旅行')
     await topic.trigger('keydown', { key: 'Enter' })
-    expect(wrapper.emitted('change')).toEqual([[{ topics: ['散步', '旅行'] }]])
+    expect(wrapper.emitted('change')?.at(-1)).toEqual([{ topics: ['散步', '旅行'] }])
   })
 
   it.each(['draft', 'published', 'archived'] as const)('主提交保留 %s 状态，显式按钮仅发出目标状态', async (status) => {
