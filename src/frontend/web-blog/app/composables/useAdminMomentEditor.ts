@@ -18,8 +18,9 @@ export function useAdminMomentEditor(initialId: string | null) {
   const { suggestions, load: loadSuggestions } = useMomentFieldSuggestions()
   // 保存成功后刷新候选，刚用过的话题、地点、设备与心情立即可再次选择
   async function saveWithSuggestions(status: Parameters<typeof save>[0]) {
-    await save(status)
+    const saved = await save(status)
     void loadSuggestions()
+    return saved
   }
   const { change, reload, restoreRecovery, discardRecovery } = createMomentActions(session, load)
   useMomentEditorLifecycle(session, load, articles.dispose)

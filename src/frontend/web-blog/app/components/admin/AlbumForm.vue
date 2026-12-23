@@ -1,9 +1,9 @@
 <!-- @file AlbumForm.vue @description 相册字段表单：标题、描述、封面、状态与排序；封面从媒体库挑选 -->
 <template>
-  <form class="admin-card album-form" @submit.prevent="$emit('save')">
+  <form :id="formId" class="album-form" :class="{ 'album-form--embedded': embedded }" @submit.prevent="$emit('save')">
     <label>
       {{ $t('admin-media.albumEditor.title') }}
-      <input v-model="form.title" maxlength="160" required :disabled="disabled" />
+      <input id="album-form-title" v-model="form.title" maxlength="160" required :disabled="disabled" />
     </label>
     <label>
       {{ $t('admin-media.albumEditor.description') }}
@@ -27,7 +27,7 @@
       <span class="album-form__label">{{ $t('admin-media.albumEditor.cover') }}</span>
       <div class="album-form__cover-body">
         <div v-if="form.coverMediaId" class="album-form__cover-preview">
-          <CommonImageFrame :src="coverSrc" alt="" fit="cover" sizes="160px" />
+          <CommonImageFrame :src="coverSrc ?? ''" alt="" fit="cover" sizes="160px" />
           <button type="button" class="admin-btn admin-btn--ghost" :disabled="disabled" @click="form.coverMediaId = null">
             {{ $t('admin-media.albumEditor.coverClear') }}
           </button>
@@ -39,7 +39,7 @@
       </div>
     </div>
     <AdminMediaPicker v-model:open="pickerOpen" @selected="selectCover" />
-    <div class="album-form__actions">
+    <div v-if="!embedded" class="album-form__actions">
       <button type="submit" class="admin-btn admin-btn--primary" :disabled="disabled">{{ $t('admin-media.albumEditor.save') }}</button>
       <slot name="actions" />
     </div>
@@ -50,7 +50,15 @@ import type { AlbumEditable } from '~/features/album/types'
 import type { MediaAsset } from '~/features/media/types'
 
 const form = defineModel<AlbumEditable>({ required: true })
-defineProps<{ disabled?: boolean; coverSrc?: string | null }>()
+withDefaults(
+  defineProps<{ disabled?: boolean; coverSrc?: string | null; formId?: string; embedded?: boolean }>(),
+  {
+    disabled: false,
+    coverSrc: null,
+    formId: undefined,
+    embedded: false,
+  },
+)
 defineEmits<{ save: [] }>()
 const pickerOpen = ref(false)
 function selectCover(asset: MediaAsset) {
@@ -62,6 +70,9 @@ function selectCover(asset: MediaAsset) {
   display: grid;
   gap: 1rem;
   padding: 1.25rem;
+}
+.album-form--embedded {
+  padding: 0;
 }
 .album-form label {
   display: grid;

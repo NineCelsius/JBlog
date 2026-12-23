@@ -35,6 +35,11 @@ function focusables(root: HTMLElement) {
     (element) => element.tabIndex >= 0 && !element.matches(':disabled') && visible(element),
   )
 }
+/** 媒体选择等原生 dialog 位于顶层，焦点与 Esc 应交给它而不是外层动画弹窗 */
+function topNativeDialog(root: HTMLElement) {
+  const dialogs = [...root.querySelectorAll<HTMLDialogElement>('dialog[open]')]
+  return dialogs.at(-1) ?? null
+}
 function refreshBackground(doc: Document, state: DocumentLayers) {
   for (const [element, original] of state.previous) {
     element.inert = original.inert
@@ -105,28 +110,37 @@ export function useModalFocus(
           : (focusables(element)[0] ?? element)
       target.focus({ preventScroll: true })
     }
+    function trapFocus(container: HTMLElement, event: KeyboardEvent) {
+      const items = focusables(container)
+      const first = items[0]
+      const last = items.at(-1)
+      if (!first) {
+        event.preventDefault()
+        container.focus()
+        return
+      }
+      if (event.shiftKey && (doc.activeElement === first || !container.contains(doc.activeElement))) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && (doc.activeElement === last || !container.contains(doc.activeElement))) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
     function keydown(event: KeyboardEvent) {
       if (!top()) return
+      const dialog = topNativeDialog(element)
+      if (dialog) {
+        if (event.key === 'Escape') return
+        if (event.key === 'Tab') trapFocus(dialog, event)
+        return
+      }
       if (event.key === 'Escape') {
         event.preventDefault()
         event.stopImmediatePropagation()
         layer.close()
       } else if (event.key === 'Tab') {
-        const items = focusables(element)
-        const first = items[0]
-        const last = items.at(-1)
-        if (!first) {
-          event.preventDefault()
-          element.focus()
-          return
-        }
-        if (event.shiftKey && (doc.activeElement === first || !element.contains(doc.activeElement))) {
-          event.preventDefault()
-          last?.focus()
-        } else if (!event.shiftKey && (doc.activeElement === last || !element.contains(doc.activeElement))) {
-          event.preventDefault()
-          first.focus()
-        }
+        trapFocus(element, event)
       }
     }
     function focusin(event: FocusEvent) {

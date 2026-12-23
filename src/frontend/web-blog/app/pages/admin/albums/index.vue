@@ -3,9 +3,9 @@
   <section class="admin-albums">
     <AdminPageHeader :title="$t('admin-media.albumList.title')" :intro="$t('admin-media.albumList.intro')">
       <template #actions>
-        <NuxtLink class="admin-btn admin-btn--primary" to="/admin/albums/new">{{
+        <button type="button" class="admin-btn admin-btn--primary" @click="openCreate">{{
           $t('admin-media.albumList.create')
-        }}</NuxtLink>
+        }}</button>
         <NuxtLink class="admin-btn admin-btn--ghost" to="/albums">{{ $t('admin-media.albumList.viewPublic') }}</NuxtLink>
       </template>
     </AdminPageHeader>
@@ -38,7 +38,7 @@
         <p v-if="notice" class="admin-albums__notice" role="status">{{ notice }}</p>
         <p v-if="error" class="admin-albums__error" role="alert">{{ error }}</p>
         <p v-if="stale" class="admin-albums__notice">{{ $t('admin-media.albumList.stale') }}</p>
-        <AdminListSkeleton v-if="pending && !data" :rows="4" />
+        <AdminListSkeleton v-if="pending && !data" :label="$t('admin-media.albumList.loading')" :rows="4" />
         <AdminEmptyState
           v-else-if="data && !data.items.length"
           icon="lucide:images"
@@ -63,9 +63,13 @@
               <p v-if="album.description" class="admin-albums__description">{{ album.description }}</p>
             </div>
             <div class="admin-albums__actions">
-              <NuxtLink class="admin-btn admin-btn--ghost" :to="`/admin/albums/${album.id}`">{{
-                $t('admin-media.albumList.edit')
-              }}</NuxtLink>
+              <button
+                type="button"
+                class="admin-btn admin-btn--ghost"
+                :disabled="busy.includes(album.id)"
+                @click="openEdit(album)"
+                >{{ $t('admin-media.albumList.edit') }}</button
+              >
               <button
                 v-if="album.status === 'published'"
                 type="button"
@@ -114,23 +118,55 @@
         <AdminCollectionPagination
           v-if="data"
           :page="data.page"
-          :page-size="data.pageSize"
           :total="data.total"
+          :disabled="pending"
           :label="$t('admin-media.albumList.pagination')"
-          @change="filter({ page: $event })"
+          :prev-label="$t('admin-media.albumList.previous')"
+          :next-label="$t('admin-media.albumList.next')"
+          :summary="
+            $t('admin-media.albumList.pageSummary', {
+              page: data.page,
+              pages: Math.max(1, Math.ceil(data.total / data.pageSize)),
+              total: data.total,
+            })
+          "
+          @go="filter({ page: $event })"
         />
       </template>
       <template v-else>
         <p class="admin-albums__notice">{{ $t('admin-media.albumList.loginRequired') }}</p>
       </template>
     </ClientOnly>
+    <AdminAlbumEditorModal
+      v-if="albumModalOpen"
+      :open="albumModalOpen"
+      :album-id="editingAlbumId"
+      @close="closeAlbumModal"
+      @saved="load"
+    />
   </section>
 </template>
 <script setup lang="ts">
+import type { ManagedAlbum } from '~/features/album/types'
+
 definePageMeta({ layout: 'admin' })
 const { t } = useI18n()
 useSeoMeta({ title: () => t('admin-media.albumList.title'), robots: 'noindex, nofollow' })
-const { data, pending, error, notice, busy, query, filter, mutate, isLoggedIn, stale } = useAdminAlbums()
+const { data, pending, error, notice, busy, query, filter, mutate, load, isLoggedIn, stale } = useAdminAlbums()
+const albumModalOpen = ref(false)
+const editingAlbumId = ref<number | null>(null)
+function openCreate() {
+  editingAlbumId.value = null
+  albumModalOpen.value = true
+}
+function openEdit(album: ManagedAlbum) {
+  editingAlbumId.value = album.id
+  albumModalOpen.value = true
+}
+function closeAlbumModal() {
+  albumModalOpen.value = false
+  editingAlbumId.value = null
+}
 </script>
 <style scoped lang="scss">
 .admin-albums {

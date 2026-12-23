@@ -122,6 +122,7 @@ const edited = ref(false)
 const text = computed(() => {
   if (focused.value && !props.withTime) return draft.value
   const raw = props.modelValue ?? ''
+  // utc-day-ok：只取用户输入的日期段，时间部分由 withTime 分支单独处理
   const date = parseIsoDate(raw.slice(0, 10))
   if (!date) return ''
   const local = new Date(date.year, date.month, date.day)

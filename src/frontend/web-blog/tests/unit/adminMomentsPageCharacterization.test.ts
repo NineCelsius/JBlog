@@ -107,6 +107,10 @@ async function mountPage() {
           props: ['pending', 'compact', 'title'],
           template: '<p class="feedback">{{ title }}</p>',
         },
+        AdminMomentEditModal: {
+          props: ['open', 'momentId', 'kind'],
+          template: '<div class="moment-edit-modal" :data-id="momentId"></div>',
+        },
       },
     },
   })
@@ -155,7 +159,11 @@ it('筛选、卡片操作、分页与评论操作的调用参数', async () => {
   await wrapper.get('[aria-label="搜索动态"]').setValue('河')
   await wrapper.get('form').trigger('submit')
   const card = (index: number) => wrapper.findAll('.admin-moments__list > li')[index]!
-  for (const index of [0, 1, 2]) for (const button of card(index).findAll('button')) await button.trigger('click')
+  for (const index of [0, 1, 2])
+    for (const button of card(index)
+      .findAll('button')
+      .filter((item) => item.text() !== '编辑动态'))
+      await button.trigger('click')
   for (const button of wrapper.findAll('nav button')) await button.trigger('click')
   state().commentNote.value = state().items.value[0]!
   state().replyDraft.value = '谢谢'

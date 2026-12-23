@@ -665,6 +665,8 @@
       "locatingComments": "正在定位动态评论",
       "pinned": "已置顶",
       "edit": "编辑动态",
+      "momentEditTitle": "编辑朋友圈",
+      "dreamEditTitle": "编辑忆梦",
       "viewPublic": "查看公开动态",
       "pin": "置顶",
       "unpin": "取消置顶",
@@ -744,6 +746,7 @@
     "momentForm": {
       "editTitle": "编辑动态",
       "createTitle": "发布动态",
+      "close": "关闭",
       "back": "返回动态管理",
       "viewPublic": "查看公开动态",
       "reload": "重新读取",

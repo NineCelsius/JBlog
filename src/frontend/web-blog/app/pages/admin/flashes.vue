@@ -36,28 +36,33 @@
         </button>
       </p>
       <AdminListSkeleton v-if="pending" :label="$t('admin-content.flashes.loading')" :rows="items.length ? 0 : 4" />
-      <section
-        v-if="editorOpen"
-        ref="editorPanel"
-        tabindex="-1"
-        class="admin-flashes__panel"
-        :aria-label="$t('admin-content.flashes.editorLabel')"
+      <AdminAnimatedModal
+        :open="editorOpen"
+        :title="displayedEditing ? $t('admin-content.flashes.editTitle') : $t('admin-content.flashes.create')"
+        :description="displayedEditing?.isArchived ? $t('admin-content.flashes.archivedHint') : ''"
+        :close-label="$t('admin-content.flashes.cancelEdit')"
+        :close-disabled="working"
+        size="lg"
+        initial-focus=".fed__textarea"
+        @close="closeEditor"
       >
-        <h2>{{ editing ? $t('admin-content.flashes.editTitle') : $t('admin-content.flashes.create') }}</h2>
-        <p v-if="editing?.isArchived">{{ $t('admin-content.flashes.archivedHint') }}</p>
-        <p v-if="editorError" role="alert">{{ editorError }}</p>
-        <FlashEditor
-          :key="editorKey"
-          :initial="editing"
-          :submitting="working"
-          :max-length="50000"
-          @submit="save"
-          @dirty="dirty = $event"
-        />
-        <button type="button" :disabled="working" @click="closeEditor">
-          {{ $t('admin-content.flashes.cancelEdit') }}
-        </button>
-      </section>
+        <div class="admin-flashes__editor-modal">
+          <p v-if="editorError" role="alert">{{ editorError }}</p>
+          <FlashEditor
+            :key="editorKey"
+            :initial="displayedEditing"
+            :submitting="working"
+            :max-length="50000"
+            @submit="save"
+            @dirty="dirty = $event"
+          />
+        </div>
+        <template #footer>
+          <button type="button" class="admin-btn" :disabled="working" @click="closeEditor">
+            {{ $t('admin-content.flashes.cancelEdit') }}
+          </button>
+        </template>
+      </AdminAnimatedModal>
       <section
         v-if="commentNote"
         ref="commentsPanel"
@@ -156,6 +161,8 @@
   </section>
 </template>
 <script setup lang="ts">
+import type { FlashNote } from '~/features/flash/types'
+
 definePageMeta({ layout: 'admin' })
 // 归档优先于草稿，与筛选项一致
 const flashStatus = (note: { isArchived?: boolean; isDraft?: boolean }) =>
@@ -190,11 +197,10 @@ const {
   showComments,
   removeComment,
 } = useAdminFlashes()
-const editorPanel = ref<HTMLElement | null>(null)
+const displayedEditing = shallowRef<FlashNote | null>(null)
 const commentsPanel = ref<HTMLElement | null>(null)
-watch([editorOpen, editorKey], async () => {
-  await nextTick()
-  editorPanel.value?.focus()
+watch([editorOpen, editing], ([open, note]) => {
+  if (open) displayedEditing.value = note
 })
 watch(commentNote, async () => {
   await nextTick()
@@ -264,6 +270,13 @@ time {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 1rem 0;
+}
+.admin-flashes__editor-modal :deep(.fed) {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .admin-flashes__list .admin-flashes__content {
   max-height: 14rem;

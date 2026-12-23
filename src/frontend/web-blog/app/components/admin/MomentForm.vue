@@ -1,7 +1,12 @@
 <!-- @file MomentForm.vue @description 动态编辑展示表单，数据与保存事件由页面提供 -->
 <template>
-  <form ref="editorForm" class="moment-editor" @submit.prevent="$emit('save', value.status)">
-    <header class="moment-editor__heading">
+  <form
+    ref="editorForm"
+    class="moment-editor"
+    :class="{ 'moment-editor--embedded': embedded }"
+    @submit.prevent="$emit('save', value.status)"
+  >
+    <header v-if="!embedded" class="moment-editor__heading">
       <h1>{{ id ? $t('admin-content.momentForm.editTitle') : $t('admin-content.momentForm.createTitle') }}</h1>
       <AdminBackLink :to="adminBase">{{ $t('admin-content.momentForm.back') }}</AdminBackLink>
       <NuxtLink v-if="id && saved?.status === 'published'" :to="`${base}/${id}`">{{
@@ -32,6 +37,7 @@
       <label
         >{{ $t('admin-content.momentForm.content')
         }}<textarea
+          id="moment-editor-content"
           :value="value.content"
           :aria-label="$t('admin-content.momentForm.content')"
           rows="8"
@@ -157,6 +163,8 @@ const props = defineProps<{
   articleChoices: { id: number; title: string }[]
   articlesPending: boolean
   articlesError: string
+  /** 嵌入弹窗时隐藏页级标题与返回链接，由弹窗标题承担 */
+  embedded?: boolean
 }>()
 const emit = defineEmits<{
   change: [value: Partial<MomentEditable>]
@@ -197,4 +205,15 @@ function selectMedia(asset: MediaAsset) {
 @use '~/assets/styles/moment-editor' as moment;
 
 @include moment.form;
+
+.moment-editor--embedded {
+  max-width: none;
+}
+.moment-editor--embedded .moment-editor__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 0.75rem 0;
+  background: var(--surface-1);
+}
 </style>

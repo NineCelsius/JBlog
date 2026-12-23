@@ -139,6 +139,7 @@ const todayIso = toIsoDate(today)
 
 const pad = (value: number) => String(value).padStart(2, '0')
 const raw = computed(() => props.value ?? '')
+// utc-day-ok：只取用户输入的日期段，时间部分由 timePart 单独处理
 const datePart = computed(() => raw.value.slice(0, 10))
 const selected = computed(() => parseIsoDate(datePart.value))
 const selectedIso = computed(() => (selected.value ? toIsoDate(selected.value) : ''))

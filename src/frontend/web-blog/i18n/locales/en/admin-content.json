@@ -665,6 +665,8 @@
       "locatingComments": "Locating moment comments",
       "pinned": "Pinned",
       "edit": "Edit moment",
+      "momentEditTitle": "Edit moment",
+      "dreamEditTitle": "Edit dream",
       "viewPublic": "View public moment",
       "pin": "Pin",
       "unpin": "Unpin",
@@ -744,6 +746,7 @@
     "momentForm": {
       "editTitle": "Edit moment",
       "createTitle": "New moment",
+      "close": "Close",
       "back": "Back to moments",
       "viewPublic": "View public moment",
       "reload": "Reload",

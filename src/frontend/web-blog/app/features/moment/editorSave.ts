@@ -81,7 +81,7 @@ export function createMomentSave(s: MomentEditorSession) {
   }
   const canSave = () => !s.saving.value && !s.loading.value && s.ready.value && !!form.content.trim()
   async function save(status: MomentStatus) {
-    if (!canSave()) return
+    if (!canSave()) return false
     s.saving.value = true
     s.error.value = ''
     s.notice.value = ''
@@ -90,19 +90,22 @@ export function createMomentSave(s: MomentEditorSession) {
     const body = { ...(JSON.parse(capture) as MomentEditable), status }
     s.persistLocal()
     let redirect: string | null = null
+    let succeeded = false
     try {
       const note = await s.repo.save(body, session.requestId, s.id.value ?? undefined, s.revision.value ?? undefined)
-      if (!ownsMoment(s, user)) return
+      if (!ownsMoment(s, user)) return false
       redirect = applySavedMoment(s, effects, { note, capture, status })
+      succeeded = !s.dirty.value
     } catch (cause) {
-      if (!ownsMoment(s, user)) return
+      if (!ownsMoment(s, user)) return false
       s.error.value = cause instanceof Error ? cause.message : t('admin-content.momentEditor.saveFailed')
-      if (requestStatusCode(cause) === 409 && !(await readMomentConflict(s, user))) return
+      if (requestStatusCode(cause) === 409 && !(await readMomentConflict(s, user))) return false
       s.persistLocal()
     } finally {
       if (session.alive) s.saving.value = false
     }
     if (redirect) await router.replace(redirect)
+    return succeeded
   }
   return { save }
 }

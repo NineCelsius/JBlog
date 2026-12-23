@@ -68,6 +68,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{ change: [value: Partial<MomentEditable>] }>()
 
+const MAX_TOPICS = 10
 const uid = useId()
 const topicsInputId = `moment-topics-${uid}`
 const locationInputId = `moment-location-${uid}`
@@ -81,7 +82,7 @@ function scalar(value: string | string[]) {
   return Array.isArray(value) ? (value[0] ?? '') : value
 }
 function updateTopics(value: string | string[]) {
-  change('topics', (Array.isArray(value) ? value : [value]).slice(0, 10))
+  change('topics', (Array.isArray(value) ? value : [value]).slice(0, MAX_TOPICS))
 }
 function updateLocation(value: string | string[]) {
   change('location', scalar(value))

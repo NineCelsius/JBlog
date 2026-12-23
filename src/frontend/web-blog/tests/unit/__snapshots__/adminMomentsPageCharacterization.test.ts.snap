@@ -32,7 +32,7 @@ exports[`列表、分页与评论面板（已发布与未发布）的结构，�
         <p class="admin-moments__content">动态 a
           第二行</p>
         <p>#散步 #夜跑</p>
-        <div class="admin-moments__actions"><a href="/admin/moments/a">编辑动态</a><button type="button">取消置顶</button><button type="button">管理评论</button>
+        <div class="admin-moments__actions"><button type="button">编辑动态</button><button type="button">取消置顶</button><button type="button">管理评论</button>
           <details class="admin-more">
             <summary class="admin-btn"><span class="iconify i-lucide:ellipsis" aria-hidden="true"></span>更多</summary>
             <div class="admin-more__menu"><a href="/moments/a">查看公开动态</a><button type="button">转为草稿</button><button type="button">归档</button><button type="button" class="admin-more__danger">删除动态</button></div>
@@ -46,7 +46,7 @@ exports[`列表、分页与评论面板（已发布与未发布）的结构，�
         <p class="admin-moments__content">动态 b
           第二行</p>
         <p></p>
-        <div class="admin-moments__actions"><a href="/admin/moments/b">编辑动态</a><button type="button">置顶</button><button type="button">管理评论</button>
+        <div class="admin-moments__actions"><button type="button">编辑动态</button><button type="button">置顶</button><button type="button">管理评论</button>
           <details class="admin-more">
             <summary class="admin-btn"><span class="iconify i-lucide:ellipsis" aria-hidden="true"></span>更多</summary>
             <div class="admin-more__menu">
@@ -62,7 +62,7 @@ exports[`列表、分页与评论面板（已发布与未发布）的结构，�
         <p class="admin-moments__content">动态 c
           第二行</p>
         <p>#散步 #夜跑</p>
-        <div class="admin-moments__actions"><a href="/admin/moments/c">编辑动态</a><button type="button" disabled="">置顶</button><button type="button" disabled="">管理评论</button>
+        <div class="admin-moments__actions"><button type="button" disabled="">编辑动态</button><button type="button" disabled="">置顶</button><button type="button" disabled="">管理评论</button>
           <details class="admin-more">
             <summary class="admin-btn"><span class="iconify i-lucide:ellipsis" aria-hidden="true"></span>更多</summary>
             <div class="admin-more__menu">
@@ -75,6 +75,7 @@ exports[`列表、分页与评论面板（已发布与未发布）的结构，�
     <nav class="admin-moments__actions" aria-label="管理动态分页"><button type="button">上一页</button><span>2 / 3，共 40 条</span><button type="button">下一页</button></nav>
     <!--v-if-->
   </div>
+  <!--v-if-->
 </section>",
   "<section tabindex="-1" class="admin-moments__comments" aria-label="动态评论管理">
   <h2>动态评论</h2>
@@ -197,6 +198,7 @@ exports[`列表、分页与评论面板（已发布与未发布）的结构，�
     <!--v-if-->
     <!--v-if-->
   </div>
+  <!--v-if-->
 </section>",
   "<section class="admin-moments">
   <header class="admin-page-header">
@@ -230,6 +232,7 @@ exports[`列表、分页与评论面板（已发布与未发布）的结构，�
     <!--v-if-->
     <!--v-if-->
   </div>
+  <!--v-if-->
 </section>",
   "<section class="admin-moments">
   <header class="admin-page-header">
@@ -242,6 +245,7 @@ exports[`列表、分页与评论面板（已发布与未发布）的结构，�
   <div>
     <p>请先登录博主账号。</p>
   </div>
+  <!--v-if-->
 </section>",
 ]
 `;
@@ -267,15 +271,18 @@ exports[`筛选、卡片操作、分页与评论操作的调用参数 1`] = `
       false,
       false,
       false,
-    ],
-    [
-      false,
-      false,
-      false,
-      false,
       false,
     ],
     [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+    [
+      true,
       true,
       true,
       true,

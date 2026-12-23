@@ -45,6 +45,7 @@
             :busy="busyIds.includes(note.id)"
             :pending="pending"
             @update="update(note, $event)"
+            @edit="openMomentEditor(note)"
             @comments="showComments(note, $event)"
             @remove="remove(note)"
           />
@@ -141,6 +142,14 @@
       </template>
       <p v-else-if="!restoringPending">{{ $t('admin-content.moments.loginRequired') }}</p>
     </ClientOnly>
+    <AdminMomentEditModal
+      v-if="editingMomentId"
+      :open="!!editingMomentId"
+      :moment-id="editingMomentId"
+      :kind="kind"
+      @close="editingMomentId = null"
+      @saved="load"
+    />
   </section>
 </template>
 <script setup lang="ts">
@@ -194,6 +203,10 @@ const {
   reply,
 } = useAdminMoments()
 const commentsPanel = ref<HTMLElement | null>(null)
+const editingMomentId = ref<string | null>(null)
+function openMomentEditor(note: ManagedMoment) {
+  editingMomentId.value = note.id
+}
 watch(commentsFocusVersion, async () => {
   await nextTick()
   const target =
