@@ -10,28 +10,28 @@ import type {
 } from '~/features/album/types'
 import { albumPayload, albumPhotoPayload } from '~/features/album/editor'
 
-export function useAlbumRepository() {
-  const base = String(useRuntimeConfig().public.apiBaseUrl).replace(/\/$/, '')
-  const admin = useAdminApi()
-  // 在创建时取翻译函数：失败处理发生在 await 之后，已脱离 Nuxt 上下文
-  const t = currentTranslate()
-  function failure(value: unknown) {
-    const cause = value as { statusCode?: number; status?: number; data?: { message?: unknown } }
-    const statusCode = cause?.statusCode ?? cause?.status
-    const message =
-      !statusCode || statusCode >= 500
-        ? t('misc.album.repository.unavailable')
-        : typeof cause.data?.message === 'string'
-          ? cause.data.message
-          : statusCode === 404
-            ? t('misc.album.repository.notFound')
-            : t('misc.shared.requestRejected')
-    return Object.assign(new Error(message, { cause: value }), { statusCode })
-  }
-  async function read<T>(path: string, query?: AlbumQuery, signal?: AbortSignal): Promise<T> {
+type Translate = ReturnType<typeof currentTranslate>
+
+function albumFailure(value: unknown, t: Translate): Error {
+  const cause = value as { statusCode?: number; status?: number; data?: { message?: unknown } }
+  const statusCode = cause?.statusCode ?? cause?.status
+  const message =
+    !statusCode || statusCode >= 500
+      ? t('misc.album.repository.unavailable')
+      : typeof cause.data?.message === 'string'
+        ? cause.data.message
+        : statusCode === 404
+          ? t('misc.album.repository.notFound')
+          : t('misc.shared.requestRejected')
+  return Object.assign(new Error(message, { cause: value }), { statusCode })
+}
+
+function albumReader(base: string, t: Translate, token: () => string | null) {
+  return async function read<T>(path: string, query?: AlbumQuery, signal?: AbortSignal): Promise<T> {
     try {
       const result = await $fetch<{ code: number; data: T }>(base + path, {
         query: query ? { ...query } : undefined,
+        headers: token() ? { Authorization: `Bearer ${token()}` } : undefined,
         signal,
         timeout: 10000,
         retry: 0,
@@ -39,14 +39,23 @@ export function useAlbumRepository() {
       if (result.code !== 0) throw new Error(t('misc.album.repository.incomplete'))
       return result.data
     } catch (cause) {
-      throw failure(cause)
+      throw albumFailure(cause, t)
     }
   }
+}
+
+export function useAlbumRepository() {
+  const base = String(useRuntimeConfig().public.apiBaseUrl).replace(/\/$/, '')
+  const admin = useAdminApi()
+  const auth = useCurrentUser()
+  // 在创建时取翻译函数：失败处理发生在 await 之后，已脱离 Nuxt 上下文
+  const t = currentTranslate()
+  const read = albumReader(base, t, () => auth.accessToken.value)
   async function manage<T>(path: string, options?: Parameters<typeof admin>[1]): Promise<T> {
     try {
       return await admin<T>(path, options)
     } catch (cause) {
-      throw failure(cause)
+      throw albumFailure(cause, t)
     }
   }
   return {

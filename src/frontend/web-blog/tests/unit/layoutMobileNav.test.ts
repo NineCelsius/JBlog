@@ -98,10 +98,10 @@ async function mountMobile(theme: string, route = '/archive') {
 
 describe.each(['nexus', 'aurora'])('%s 共享移动导航', (theme) => {
   it.each([
-    ['/archive?page=2', '/archive'],
-    ['/archive/', '/archive'],
-    ['/moments', '/'],
-    ['/moments/', '/'],
+    ['/moments?page=2', '/moments'],
+    ['/moments/', '/moments'],
+    ['/albums/', '/albums'],
+    ['/flash', '/flash'],
   ])('路由 %s 在快捷入口及全部页面中都标记唯一的当前页面', async (route, currentHref) => {
     const { wrapper } = await mountMobile(theme, route)
     expect(wrapper.get('nav').attributes('aria-label')).toBe('移动导航')

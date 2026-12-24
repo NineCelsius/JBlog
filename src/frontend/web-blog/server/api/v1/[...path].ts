@@ -7,7 +7,8 @@ import { clientIpForUpstream } from '../../utils/requestIdentity'
 import { localeForUpstream } from '../../utils/requestLocale'
 
 // 网关只转发已知业务前缀，其他路径在本地按不存在处理，避免把任意地址透传给后端。
-const ALLOWED_PREFIX = /^(?:posts|comments|auth|admin|flashes|moments|dreams|guestbook|gallery|albums|prompts|projects|subscriptions|links|media|og|site|tabs|client-errors|setup|presence)(?:\/|$)/
+const ALLOWED_PREFIX =
+  /^(?:posts|comments|auth|admin|flashes|moments|dreams|dynamic-access|guestbook|gallery|albums|prompts|projects|subscriptions|links|media|og|site|tabs|client-errors|setup|presence)(?:\/|$)/
 
 /** 判断请求路径是否属于允许转发的业务前缀，并拒绝路径穿越片段。 */
 function isForwardablePath(path: string): boolean {

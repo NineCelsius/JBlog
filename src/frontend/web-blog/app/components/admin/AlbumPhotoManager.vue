@@ -59,6 +59,7 @@
 import type { AlbumPhotoEditable, ManagedAlbumPhoto } from '~/features/album/types'
 import { emptyAlbumPhoto } from '~/features/album/editor'
 import type { MediaAsset } from '~/features/media/types'
+import { siteDayKey } from '~/features/site/timeZone'
 
 const photos = defineModel<ManagedAlbumPhoto[]>('photos', { required: true })
 const props = defineProps<{ busy?: boolean }>()

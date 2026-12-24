@@ -83,7 +83,11 @@ describe('站点资料导航与页脚字段', () => {
         copyright: '版权所有',
       }),
     )
-    expect(settings.values.navigation?.[1]).toEqual({ type: 'route', key: 'subscriptions', visible: false })
+    expect(settings.values.navigation).toContainEqual({
+      type: 'route',
+      key: 'subscriptions',
+      visible: false,
+    })
     expect(settings.values.quotes).toEqual(['新一言'])
     expect(settings.values.copyright).toBe('版权所有')
     expect(created[0]?.data.values).toBe(settings.values)
@@ -130,5 +134,50 @@ describe('站点搜索引擎收录开关', () => {
     const { service, settings } = setup({ ...base })
     await service.save(input())
     expect(settings.values.searchIndexing).toBe(true)
+  })
+})
+
+describe('关于页自定义栏目保存校验', () => {
+  const about: NonNullable<SaveSiteSettingsDto['about']> = {
+    visible: true,
+    introduction: '',
+    sections: [],
+    customSections: [
+      {
+        id: 'travel-2026',
+        title: '旅行',
+        layout: 'list',
+        visible: true,
+        items: [
+          { title: '京都', detail: '', period: '', visible: true, startDate: '2026-04-01', endDate: '2026-04-05' },
+        ],
+      },
+    ],
+  }
+  it('接受合法的自定义栏目', async () => {
+    const { service, settings } = setup({ ...base })
+    await service.save(input({ about }))
+    expect(settings.values.about?.customSections?.[0]?.id).toBe('travel-2026')
+  })
+  it('拒绝重复 id 与结束早于开始', async () => {
+    const { service } = setup({ ...base })
+    await expect(
+      service.save(input({ about: { ...about, customSections: [about.customSections![0]!, about.customSections![0]!] } })),
+    ).rejects.toThrow('关于页栏目不能重复')
+    await expect(
+      service.save(
+        input({
+          about: {
+            ...about,
+            customSections: [
+              {
+                ...about.customSections![0]!,
+                items: [{ ...about.customSections![0]!.items[0]!, endDate: '2026-03-01' }],
+              },
+            ],
+          },
+        }),
+      ),
+    ).rejects.toThrow('关于页自定义条目的结束日期不能早于开始日期')
   })
 })

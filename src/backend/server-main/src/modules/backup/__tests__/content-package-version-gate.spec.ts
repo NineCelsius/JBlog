@@ -6,6 +6,7 @@
  */
 import 'reflect-metadata'
 import { parseContentPackage } from '../content-package'
+import { SITE_NAV_KEYS } from '../../site/site-navigation'
 
 const guestbookMessage = () => ({
   sourceId: 1,
@@ -38,12 +39,13 @@ const flashNote = () => ({
 
 const base = () => ({
   format: 'tixxin-content',
-  version: 22,
+  version: 24,
   omittedRelations: 0,
   exportedAt: '2026-10-16T12:00:00.000Z',
   mediaIncluded: false,
   posts: [],
   flashes: [flashNote()],
+  flashTypes: [],
   moments: [],
   guestbook: [guestbookMessage()],
   gallery: [],
@@ -155,6 +157,7 @@ function legacy(version: number) {
   const input = base() as unknown as Record<string, unknown>
   const site = input.site as Record<string, unknown>
   input.version = version
+  if (version < 24) delete input.flashTypes
   if (version >= 17) return input
   site.about = stripV17About(site.about as ReturnType<typeof v17About>)
   if (version >= 16) return input
@@ -208,7 +211,7 @@ describe('内容包版本门禁', () => {
 
   it('v10 不带 v11 字段仍可导入', async () => {
     const parsed = await parse(legacy(10))
-    expect(parsed.version).toBe(22)
+    expect(parsed.version).toBe(24)
     expect(parsed.site.presenceLabel).toBeUndefined()
     expect(parsed.guestbook[0]?.browser).toBeUndefined()
   })
@@ -235,17 +238,19 @@ describe('内容包 v12 站点导航与页脚门禁', () => {
 
   it('v11 不带 v12 字段仍可导入，新字段留空由目标站沿用现值', async () => {
     const parsed = await parse(legacy(11))
-    expect(parsed.version).toBe(22)
+    expect(parsed.version).toBe(24)
     expect(parsed.site.navigation).toBeUndefined()
     expect(parsed.site.quotes).toBeUndefined()
     expect(parsed.subscriptions).toEqual([])
   })
 
-  it('v12 接受并规范化这些字段，缺失的内置模块按显示追加', async () => {
+  it('v12 接受并规范化这些字段，缺失的内置模块按相邻位置补齐', async () => {
     const parsed = await parse(base())
-    expect(parsed.site.navigation).toHaveLength(13)
-    expect(parsed.site.navigation?.[1]).toEqual({ type: 'route', key: 'subscriptions', visible: false })
-    expect(parsed.site.navigation?.[2]).toMatchObject({ type: 'external', url: 'https://old.example.com/' })
+    expect(parsed.site.navigation).toHaveLength(SITE_NAV_KEYS.length + 1)
+    expect(parsed.site.navigation).toContainEqual({ type: 'route', key: 'subscriptions', visible: false })
+    expect(parsed.site.navigation).toContainEqual(
+      expect.objectContaining({ type: 'external', url: 'https://old.example.com/' }),
+    )
     expect(parsed.site.navigation?.at(-1)).toEqual({ type: 'route', key: 'tabs', visible: true })
     expect(parsed.site).toMatchObject({
       quotes: ['一句话'],
@@ -294,7 +299,7 @@ describe('内容包 v13 闪念评论审核状态门禁', () => {
 
   it.each(versions)('v%i 不带 status 仍可导入，闪念评论按已发布处理', async (version) => {
     const parsed = await parse(legacy(version))
-    expect(parsed.version).toBe(22)
+    expect(parsed.version).toBe(24)
     expect(parsed.flashes[0]?.comments).toEqual([
       { author: '小林', avatar: '', content: '待审的评论', status: 'published', createdAt: '2026-10-10T09:00:00.000Z' },
     ])
@@ -323,13 +328,43 @@ describe('内容包 v22 标签页图标门禁', () => {
   })
 
   it('v22 接受站点标签页图标，非法地址仍拒绝', async () => {
-    const input = base()
+    const input = legacy(22)
     ;(input.site as Record<string, unknown>).tabIcon = '/icon-192.png'
     const parsed = await parse(input)
     expect(parsed.site.tabIcon).toBe('/icon-192.png')
-    const bad = base()
+    const bad = legacy(22)
     ;(bad.site as Record<string, unknown>).tabIcon = 'javascript:alert(1)'
     await expect(parse(bad)).rejects.toThrow('内容包字段不合法')
+  })
+})
+
+describe('内容包 v23 自定义栏目门禁', () => {
+  const versions = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+  const custom = {
+    id: 'travel-2026',
+    title: '旅行',
+    titleEn: 'Travel',
+    layout: 'list',
+    visible: true,
+    items: [
+      { title: '京都', detail: '', period: '', visible: true, startDate: '2026-04-01', endDate: '2026-04-05' },
+    ],
+  }
+  it.each(versions)('v%i 拒绝夹带自定义栏目', async (version) => {
+    const input = legacy(version)
+    const about = (input.site as { about: Record<string, unknown> }).about
+    about.customSections = [custom]
+    await expect(parse(input)).rejects.toThrow('内容包字段不合法')
+  })
+
+  it('v23 保留自定义栏目与日期范围，重复 id 仍拒绝', async () => {
+    const input = base()
+    ;(input.site as { about: Record<string, unknown> }).about.customSections = [custom]
+    const about = (await parse(input)).site.about!
+    expect(about.customSections?.[0]?.items[0]?.startDate).toBe('2026-04-01')
+    const duplicate = base()
+    ;(duplicate.site as { about: Record<string, unknown> }).about.customSections = [custom, custom]
+    await expect(parse(duplicate)).rejects.toThrow('内容包字段不合法')
   })
 })
 
@@ -343,7 +378,7 @@ describe('内容包 v14 搜索引擎收录开关门禁', () => {
 
   it.each(versions)('v%i 不带收录开关仍可导入，字段保持缺省以沿用目标站现值', async (version) => {
     const parsed = await parse(legacy(version))
-    expect(parsed.version).toBe(22)
+    expect(parsed.version).toBe(24)
     expect(parsed.site.searchIndexing).toBeUndefined()
   })
 
@@ -374,7 +409,7 @@ describe('内容包 v15 手动状态到期时间门禁', () => {
 
   it.each(versions)('v%i 不带到期时间仍可导入，字段保持缺省以沿用目标站现值', async (version) => {
     const parsed = await parse(legacy(version))
-    expect(parsed.version).toBe(22)
+    expect(parsed.version).toBe(24)
     expect(parsed.site.presenceExpiresAt).toBeUndefined()
   })
 
@@ -405,7 +440,7 @@ describe('内容包 v16 站点时区门禁', () => {
 
   it.each(versions)('v%i 不带时区仍可导入，字段保持缺省以沿用目标站现值', async (version) => {
     const parsed = await parse(legacy(version))
-    expect(parsed.version).toBe(22)
+    expect(parsed.version).toBe(24)
     expect(parsed.site.timeZone).toBeUndefined()
   })
 

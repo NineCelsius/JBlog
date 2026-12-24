@@ -14,7 +14,7 @@ export function auditDescriptor(path: string, method: string) {
   let resourceType: string
   let resourceId: string | undefined
   if (parts[0] === 'auth') {
-    if (['login', 'logout', 'password'].includes(parts[1] ?? '')) {
+    if (['login', 'logout', 'password', 'dynamic-password'].includes(parts[1] ?? '')) {
       action = `auth.${parts[1]}`
       resourceType = parts[1] === 'logout' ? 'session' : 'account'
     } else if (parts[1] === 'sessions') {

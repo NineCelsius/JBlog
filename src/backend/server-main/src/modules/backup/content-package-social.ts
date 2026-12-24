@@ -18,11 +18,38 @@ import type { ContentRelation } from '../../common/types/content-relation'
 import { array, boolean, date, dto, fail, number, packageImageUrl, record, text } from './content-package-helpers'
 import type {
   PackageComment,
+  PackageFlashType,
   PackageFlash,
   PackageGuestbook,
   PackageMoment,
   PackagePost,
 } from './content-package.types'
+
+/** v24 起自定义闪念类型随包迁移；v1–v23 携带该字段按未知字段拒绝。 */
+export function parsePackageFlashTypes(raw: unknown, version: number): PackageFlashType[] {
+  if (version < 24) {
+    if (raw !== undefined) fail('package.fieldV23FlashTypes')
+    return []
+  }
+  const seenValues = new Set<string>()
+  return array(raw, 'flashTypes', 200).map((value, index): PackageFlashType => {
+    const row = record(value, `flashTypes[${index}]`, ['value', 'label'])
+    const typeValue = text(row.value, 'package.fieldFlashType', 64, 1)
+    const label = text(row.label, 'package.fieldFlashType', 20, 1)
+    if (!typeValue.startsWith('custom-') || seenValues.has(typeValue)) fail('package.fieldFlashType')
+    seenValues.add(typeValue)
+    return { value: typeValue, label }
+  })
+}
+
+/** 闪念引用的自定义类型必须在包内声明，内置三类由系统保底。 */
+export function assertFlashTypeReferences(flashes: PackageFlash[], flashTypes: PackageFlashType[]): void {
+  const declared = new Set(flashTypes.map((item) => item.value))
+  for (const flash of flashes) {
+    const type = flash.values.type
+    if (type && !['idea', 'todo', 'memo'].includes(type) && !declared.has(type)) fail('package.fieldFlashType')
+  }
+}
 
 export function parsePackagePosts(
   rawPosts: unknown,

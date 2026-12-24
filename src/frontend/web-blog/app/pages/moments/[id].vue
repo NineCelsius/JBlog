@@ -1,6 +1,6 @@
 <!--
   @file [id].vue
-  @description 朋友圈单条动态详情页：独立 URL、OG 卡、上一条/下一条导航
+  @description 朋友圈详情页；与忆梦各自独立文件，页面内容按 content kind 读取
   @author TixXin
   @since 2026-04-17
 -->
@@ -133,7 +133,6 @@
 <script setup lang="ts">
 import { useMomentDetailSeo } from '~/features/moment/useMomentDetailSeo'
 
-definePageMeta({ alias: ['/dreams/:id'] })
 const pageScope = usePageRequestScope()
 const route = useRoute()
 const { base } = useTimeline()

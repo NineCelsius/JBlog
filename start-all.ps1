@@ -35,9 +35,16 @@ function Stop-DevStack {
   Start-Sleep -Seconds 4
 }
 
-function Test-ApiReady {
+function Test-ApiReady([int]$TimeoutSec = 8) {
   try {
-    $r = Invoke-WebRequest $apiReady -TimeoutSec 8 -UseBasicParsing
+    $r = Invoke-WebRequest $apiReady -TimeoutSec $TimeoutSec -UseBasicParsing
+    return ($r.StatusCode -eq 200)
+  } catch { return $false }
+}
+
+function Test-SiteReady([int]$TimeoutSec = 3) {
+  try {
+    $r = Invoke-WebRequest $siteUrl -TimeoutSec $TimeoutSec -UseBasicParsing
     return ($r.StatusCode -eq 200)
   } catch { return $false }
 }
@@ -84,27 +91,60 @@ if ($Stop) {
 if (-not (Ensure-Docker)) { return }
 if (-not (Ensure-Database)) { return }
 
-if (Test-ApiReady) {
+$apiOk = Test-ApiReady
+$siteOk = $false
+if ($apiOk) {
   Say 'backend already ready, skip start'
 } else {
-  Say 'starting dev stack (nuxt first compile takes minutes on this disk)'
+  Say 'starting dev stack in background (first compile can take minutes on this USB disk)'
+  Say 'live progress every 5s; detailed logs: .artifacts\dev'
   Stop-DevStack
   Start-Process powershell -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $startDev -WindowStyle Hidden
-  $ok = $false
-  for ($i = 0; $i -lt 90; $i++) {
-    Start-Sleep -Seconds 10
-    if (Test-ApiReady) { $ok = $true; break }
+  $startedAt = Get-Date
+  $deadline = $startedAt.AddMinutes(15)
+  $lastNotice = $startedAt
+  $apiReadyAt = $null
+  while ((Get-Date) -lt $deadline) {
+    Start-Sleep -Seconds 2
+    $elapsed = [int]((Get-Date) - $startedAt).TotalSeconds
+    $apiOk = Test-ApiReady -TimeoutSec 2
+    if (-not $apiOk) {
+      if (((Get-Date) - $lastNotice).TotalSeconds -ge 5) {
+        Say ("waiting {0}s | API starting | frontend queued" -f $elapsed)
+        $lastNotice = Get-Date
+      }
+      continue
+    }
+    if (-not $apiReadyAt) {
+      $apiReadyAt = Get-Date
+      Say ("API ready in {0}s; waiting for frontend" -f $elapsed)
+      $lastNotice = Get-Date
+    }
+    $siteOk = Test-SiteReady
+    if ($siteOk) { break }
+    if (((Get-Date) - $lastNotice).TotalSeconds -ge 5) {
+      Say ("waiting {0}s | API ready | site starting" -f $elapsed)
+      $lastNotice = Get-Date
+    }
+    if (((Get-Date) - $apiReadyAt).TotalSeconds -ge 180) {
+      Say 'site still not ready 3 min after API; check .artifacts\dev logs'
+      break
+    }
   }
-  if ($ok) { Say 'backend ready' } else { Say 'backend still not ready after 15 min, check .artifacts\dev logs' }
+  if ($apiOk -and $siteOk) {
+    Say ("dev stack ready in {0}s" -f $elapsed)
+  } elseif ($apiOk) {
+    Say ("API is ready after {0}s; site may still be compiling" -f $elapsed)
+  } else {
+    Say 'API still not ready after 15 min; check .artifacts\dev logs'
+  }
 }
 
-try {
-  $r = Invoke-WebRequest $siteUrl -TimeoutSec 60 -UseBasicParsing
-  Say ("site {0} -> {1}" -f $siteUrl, $r.StatusCode)
-} catch {
-  $code = 'n/a'
-  if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
-  Say ("site {0} -> {1} (nuxt may still be compiling, retry in a minute)" -f $siteUrl, $code)
+if (-not $siteOk) { $siteOk = Test-SiteReady -TimeoutSec 10 }
+if ($siteOk) {
+  Say ("site {0} -> 200" -f $siteUrl)
+} else {
+  Say ("site {0} -> not ready yet (nuxt may still be compiling)" -f $siteUrl)
 }
 Say 'admin: http://192.168.31.168:3456/admin/login  (user admin)'
 

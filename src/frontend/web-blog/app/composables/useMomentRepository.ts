@@ -7,6 +7,7 @@ export function useMomentRepository(): MomentRepository {
   const base = String(useRuntimeConfig().public.apiBaseUrl).replace(/\/$/, '')
   // 忆梦与朋友圈共用同一套接口实现，仅基址与缓存域不同
   const { base: publicBase, adminBase } = useTimeline()
+  const auth = useCurrentUser()
   const admin = useAdminApi()
   const pageContext = useState<string>('page-content-context', () => '')
   // 在 Nuxt 上下文内取得翻译函数，异步请求失败时仍按当前界面语言生成提示
@@ -42,6 +43,7 @@ export function useMomentRepository(): MomentRepository {
         headers: {
           ...(visitor ? { 'X-Visitor-Id': visitor } : {}),
           ...(pageContext.value ? { 'X-Content-Context': pageContext.value } : {}),
+          ...(auth.accessToken.value ? { Authorization: `Bearer ${auth.accessToken.value}` } : {}),
         },
         retry: 0,
         timeout: 10000,

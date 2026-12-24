@@ -34,7 +34,7 @@
             })
           }}{{ dirty ? t('admin-system.site.page.dirtySuffix') : '' }}
         </p>
-        <form ref="editorForm" novalidate @submit.prevent="submit">
+        <form ref="editorForm" novalidate @submit.prevent="submit" @input="clearNativeError">
           <AdminSiteProfileFields v-model="draft" :disabled="pending || !ready" @pick="openPicker" />
           <AdminSiteSocialFields v-model="draft.socials" :disabled="pending || !ready" />
           <AdminSiteSeoFields v-model="draft" :disabled="pending || !ready" />
@@ -56,6 +56,21 @@
               keyshortcuts="Control+S Meta+S"
               :disabled="pending || !ready || !dirty || !!submission || !!conflict"
             />
+            <div v-if="error || submission || conflict" class="site-save-dock__notice">
+              <p v-if="error" role="alert">{{ error }}</p>
+              <p v-if="submission" role="status">
+                {{ t('admin-system.site.page.submissionPending') }}
+                <button type="button" :disabled="pending || !ready" @click="checkSubmission">
+                  {{ t('admin-system.site.page.checkSubmission') }}
+                </button>
+              </p>
+              <p v-if="conflict" role="alert">
+                {{ t('admin-system.site.page.conflictLabel') }}
+                <button type="button" :disabled="pending || !ready || !!submission" @click="mergeConflict">
+                  {{ t('admin-system.site.page.mergeConflict') }}
+                </button>
+              </p>
+            </div>
           </div>
         </form>
         <AdminPresenceSettings />
@@ -162,7 +177,8 @@ async function persist() {
   morphState.value = 'loading'
   try {
     await save()
-  } catch {
+  } catch (cause) {
+    error.value = apiErrorMessage(cause, 'admin-system.site.page.saveFailed', { t })
     settleMorph('error')
     return
   }
@@ -190,10 +206,18 @@ function submit() {
   // 收起分组里的必填项也要能被看到：先展开，等 DOM 更新后再让浏览器提示并聚焦
   if (form && nativeInvalid) {
     revealSection(nativeInvalid)
+    error.value = t('admin-system.site.page.nativeInvalid')
     nextTick(() => form.reportValidity())
     return
   }
   void persist()
+}
+/** 修正必填或格式问题后收起提示，避免保存成功仍显示旧错误 */
+function clearNativeError() {
+  if (error.value !== t('admin-system.site.page.nativeInvalid')) return
+  nextTick(() => {
+    if (!editorForm.value?.querySelector(':invalid')) error.value = ''
+  })
 }
 /** 图标只取地址：标签页图标没有替代文本，头像同时回填替代文本 */
 function selectMedia(asset: MediaAsset) {
@@ -228,6 +252,24 @@ function selectMedia(asset: MediaAsset) {
     right: 1rem;
     // 让开移动端底部标签栏与安全区
     bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}
+.site-save-dock__notice {
+  display: grid;
+  gap: 0.5rem;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface-1);
+  box-shadow: var(--shadow-card-hover);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  p {
+    margin: 0;
+  }
+  button {
+    margin-left: 0.375rem;
   }
 }
 </style>

@@ -7,6 +7,8 @@
       "gallery": "画廊",
       "albums": "相册",
       "flash": "闪念",
+      "moments": "动态",
+      "dreams": "忆梦",
       "links": "友链",
       "guestbook": "留言",
       "subscriptions": "平台订阅费",
@@ -186,6 +188,18 @@
         "blur": {
           "label": "模糊深度",
           "description": "切换瞬间整页模糊过渡"
+        },
+        "droplet": {
+          "label": "Droplet 水滴",
+          "description": "一滴新主题落在切换点，溅起涟漪后从落点铺满页面"
+        },
+        "rain": {
+          "label": "Rain 雨滴",
+          "description": "雨滴落下积成水洼，水洼扩散合并后覆盖整页"
+        },
+        "diwali": {
+          "label": "Diwali 烟花",
+          "description": "烟花从切换点升空绽放，火星铺开后带出新主题"
         },
         "none": {
           "label": "无动画",

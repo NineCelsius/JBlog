@@ -1,6 +1,6 @@
 <!--
   @file moment-comments.vue
-  @description 跨动态审核评论，复用现有审核冲突保护和删除接口
+  @description 朋友圈评论审核页；与忆梦评论各自独立文件，路由决定内容种类
   @author TixXin
   @since 2026-10-21
 -->
@@ -98,9 +98,9 @@
 <script setup lang="ts">
 import { siteDateTime } from '~/features/site/timeZone'
 import type { ManagedMomentComment } from '~/features/moment/types'
+definePageMeta({ layout: 'admin' })
 // 时间按站点时区显示
 const timeZone = useSiteTimeZone()
-definePageMeta({ layout: 'admin', alias: ['/admin/dream-comments'] })
 const { t } = useI18n()
 const { kind, adminBase } = useTimeline()
 const commentsPath = computed(() => (kind.value === 'dream' ? '/admin/dream-comments' : '/admin/moment-comments'))

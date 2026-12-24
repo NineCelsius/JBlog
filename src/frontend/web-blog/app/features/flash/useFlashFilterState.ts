@@ -9,6 +9,7 @@ import type { ComputedRef, Ref } from 'vue'
 import type { FlashNote, FlashType } from '~/features/flash/types'
 import type { FlashPublicFilter } from '~/features/flash/publicFilter'
 import { siteDayKey } from '~/features/site/timeZone'
+import { useFlashTypes } from '~/features/flash/useFlashTypes'
 
 export interface FlashFilterStateOptions {
   notes: Ref<FlashNote[]>
@@ -23,6 +24,7 @@ export function useFlashFilterState(options: FlashFilterStateOptions) {
   const { notes, archivedNotes, showArchive, pagedPublic, total, setPublicFilter } = options
   const { t } = useI18n()
   const timeZone = useSiteTimeZone()
+  const flashTypes = useFlashTypes()
 
   const activeTag = ref<string | null>(null)
   const selectedDate = ref<string | null>(null)
@@ -39,11 +41,13 @@ export function useFlashFilterState(options: FlashFilterStateOptions) {
     }, 300)
   })
 
-  const typeTabs = computed<{ id: FlashType; icon: string; label: string }[]>(() => [
-    { id: 'idea', icon: 'lucide:lightbulb', label: t('flash-moment.flashType.idea') },
-    { id: 'todo', icon: 'lucide:check-square', label: t('flash-moment.flashType.todo') },
-    { id: 'memo', icon: 'lucide:file-text', label: t('flash-moment.flashType.memo') },
-  ])
+  const typeTabs = computed<{ id: FlashType; icon: string; label: string }[]>(() =>
+    flashTypes.items.value.map((item) => ({
+      id: item.value,
+      icon: flashTypes.icon(item.value),
+      label: flashTypes.label(item.value),
+    })),
+  )
 
   /** 筛选条摘要：类型 · 标签 · 日期 · 关键词 */
   const filterSummary = computed(() =>

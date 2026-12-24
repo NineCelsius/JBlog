@@ -13,6 +13,7 @@ import { AuthController } from './auth.controller'
 import { REFRESH_VERSION_COOKIE_NAME } from './auth-cookies'
 import type { AuthService, LoginResult } from './auth.service'
 import type { AuthSessionsService } from './auth-sessions.service'
+import type { DynamicAccessService } from '../dynamic-access/dynamic-access.service'
 
 const admin = {
   id: 'ae876a78-28d1-4216-af2c-e5e725a729e8',
@@ -43,13 +44,22 @@ function setup() {
     revoke: jest.fn().mockResolvedValue({ ok: true, revoked: 1 }),
     revokeOthers: jest.fn().mockResolvedValue({ ok: true, revoked: 2 }),
   }
+  const dynamicAccess: jest.Mocked<Pick<DynamicAccessService, 'getSettings' | 'saveSettings'>> = {
+    getSettings: jest.fn().mockResolvedValue({ configured: false, protectedScopes: [] }),
+    saveSettings: jest.fn().mockResolvedValue({ configured: true, protectedScopes: ['moments'] }),
+  }
   const response = { cookie: jest.fn(), clearCookie: jest.fn() }
   return {
     auth,
     sessions,
+    dynamicAccess,
     response,
     res: response as unknown as Response,
-    controller: new AuthController(auth as unknown as AuthService, sessions as unknown as AuthSessionsService),
+    controller: new AuthController(
+      auth as unknown as AuthService,
+      sessions as unknown as AuthSessionsService,
+      dynamicAccess as unknown as DynamicAccessService,
+    ),
   }
 }
 
@@ -239,6 +249,28 @@ describe('AuthController', () => {
       expect(response.clearCookie).not.toHaveBeenCalled()
     },
   )
+
+  it('读取动态访问密码设置状态', async () => {
+    const { controller, dynamicAccess } = setup()
+    dynamicAccess.getSettings.mockResolvedValue({ configured: true, protectedScopes: ['moments'] })
+
+    await expect(controller.dynamicPasswordStatus()).resolves.toEqual({
+      configured: true,
+      protectedScopes: ['moments'],
+    })
+
+    expect(dynamicAccess.getSettings).toHaveBeenCalledTimes(1)
+  })
+
+  it('修改动态访问密码并返回已设置状态', async () => {
+    const { controller, dynamicAccess } = setup()
+
+    await expect(
+      controller.setDynamicPassword({ password: 'privacy-password', protectedScopes: ['moments'] }),
+    ).resolves.toEqual({ configured: true, protectedScopes: ['moments'] })
+
+    expect(dynamicAccess.saveSettings).toHaveBeenCalledWith('privacy-password', ['moments'])
+  })
 
   it('会话列表转交当前管理员、当前会话与请求页码', async () => {
     const { controller, sessions } = setup()

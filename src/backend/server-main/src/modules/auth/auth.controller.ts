@@ -30,6 +30,8 @@ import { clearRefreshCookie, settleRefreshCookie, writeRefreshCookie } from './a
 import { AuthService, LoginResult } from './auth.service'
 import { LoginDto } from './dto/login.dto'
 import { ChangePasswordDto } from './dto/change-password.dto'
+import { SaveDynamicAccessSettingsDto } from '../dynamic-access/dynamic-access.dto'
+import { DynamicAccessService } from '../dynamic-access/dynamic-access.service'
 import { getTraceId } from '../../common/utils/trace-id'
 import { AuthOriginGuard } from '../../common/guards/auth-origin.guard'
 import { AuthSessionsService, localizeDeviceLabel } from './auth-sessions.service'
@@ -57,6 +59,7 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly sessions: AuthSessionsService,
+    private readonly dynamicAccess: DynamicAccessService,
   ) {}
 
   @Get('sessions')
@@ -161,5 +164,18 @@ export class AuthController {
     )
     clearRefreshCookie(res)
     return result
+  }
+
+  @Get('dynamic-password')
+  @UseGuards(AdminAuthGuard)
+  dynamicPasswordStatus() {
+    return this.dynamicAccess.getSettings()
+  }
+
+  @Post('dynamic-password')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(AdminAuthGuard)
+  setDynamicPassword(@Body() body: SaveDynamicAccessSettingsDto) {
+    return this.dynamicAccess.saveSettings(body.password?.trim() || null, body.protectedScopes)
   }
 }

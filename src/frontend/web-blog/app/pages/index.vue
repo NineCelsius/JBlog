@@ -1,6 +1,6 @@
 <!--
   @file index.vue
-  @description 文章发现页：URL控制分页和筛选，朋友圈使用统一的独立入口
+  @description 文章发现页：URL控制分页和筛选，动态内容使用主导航的独立入口
   @author TixXin
   @since 2025-03-17
 -->
@@ -90,7 +90,7 @@
   </CommonPageFrame>
 </template>
 <script setup lang="ts">
-import { mockPostTabs } from '~/features/post/mock'
+import { homePostTabs } from '~/features/post/mock'
 import { isCanonicalPageParam } from '~/features/post/listQuery'
 import { useHomeSeo } from '~/features/post/useHomeSeo'
 
@@ -101,7 +101,7 @@ useRelMeLinks()
 const postSummary = shallowRef<{ tags: Array<{ label: string; slug: string }> } | null>(null)
 const { siteSettings } = useHomeSeo({ postSummary })
 
-const tabs = mockPostTabs
+const tabs = homePostTabs
 const {
   page: postPage,
   selectedTag,

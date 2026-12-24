@@ -22,6 +22,9 @@
       "now": {
         "updated": "Updated {date}"
       },
+      "custom": {
+        "present": "Present"
+      },
       "hero": {
         "profiles": "Profiles"
       },

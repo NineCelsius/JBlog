@@ -9,6 +9,7 @@ import { FlashNote } from '../../entities/flash-note.entity'
 import { FlashComment } from '../../entities/flash-comment.entity'
 import { SITE_OWNER_ID } from '../../common/constants/site'
 import { FlashService } from './flash.service'
+import { FlashTypeService } from './flash-type.service'
 import type { SaveFlashDto } from './admin-flash.controller'
 import { lockMedia, synchronizeMediaReferences } from '../media/media-references'
 import { msg } from '../../common/i18n'
@@ -18,6 +19,7 @@ export class AdminFlashService {
   constructor(
     private readonly em: EntityManager,
     private readonly publicFlashes: FlashService,
+    private readonly types: FlashTypeService,
   ) {}
   async list(
     query: { page: number; pageSize: number; archived: boolean; search?: string; status?: string },
@@ -52,6 +54,7 @@ export class AdminFlashService {
   async save(id: string | null, input: SaveFlashDto) {
     if (!id && !input.content) throw new BadRequestException(msg('flash.contentRequired'))
     return this.em.transactional(async (em) => {
+      if (input.type) await this.types.assertValue(input.type, em)
       await lockMedia(em)
       const note = id
         ? await em.findOne(FlashNote, { id, userId: SITE_OWNER_ID }, { lockMode: LockMode.PESSIMISTIC_WRITE })

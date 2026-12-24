@@ -7,6 +7,8 @@
       "gallery": "Gallery",
       "albums": "Albums",
       "flash": "Flashes",
+      "moments": "Activity",
+      "dreams": "Dreams",
       "links": "Links",
       "guestbook": "Guestbook",
       "subscriptions": "Subscriptions",
@@ -186,6 +188,18 @@
         "blur": {
           "label": "Depth blur",
           "description": "Briefly blurs the whole page while switching"
+        },
+        "droplet": {
+          "label": "Droplet",
+          "description": "A drop of the next theme lands on the switch and floods out from the splash"
+        },
+        "rain": {
+          "label": "Rain",
+          "description": "Rain builds puddles that spread, merge and cover the page"
+        },
+        "diwali": {
+          "label": "Diwali",
+          "description": "Fireworks launch from the switch, burst and bloom into the next theme"
         },
         "none": {
           "label": "No animation",

@@ -1,7 +1,9 @@
 /** @file moment.controller.ts @description 朋友圈公开入口；仅返回已发布内容，访客写入采用现有身份与限流规范 */
-import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common'
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common'
 import { VisitorIdHash } from '../../common/decorators/visitor-id.decorator'
 import { validateVisitorSubmission } from '../../common/validation/visitor-submission'
+import { DynamicAccessGuard } from '../dynamic-access/dynamic-access.guard'
+import { PrivacyScope } from '../dynamic-access/privacy-scope.decorator'
 import {
   CreateMomentCommentDto,
   MomentPageQuery,
@@ -13,6 +15,8 @@ import { MomentReadService } from './moment-read.service'
 import { MomentInteractionService } from './moment-interaction.service'
 
 @Controller('moments')
+@UseGuards(DynamicAccessGuard)
+@PrivacyScope('moments')
 export class MomentController {
   constructor(
     private readonly read: MomentReadService,

@@ -1,6 +1,6 @@
 <!--
-  @file [name].vue
-  @description 朋友圈话题聚合页：单一话题下的全部动态时间线
+  @file topic/[name].vue
+  @description 朋友圈话题聚合页；与忆梦各自独立文件，页面内容按 content kind 读取
   @author TixXin
   @since 2026-04-17
 -->
@@ -113,7 +113,6 @@
 
 <script setup lang="ts">
 import { findMomentTopic } from '~/features/moment/topics'
-definePageMeta({ alias: ['/dreams/topic/:name'] })
 const { t } = useI18n()
 const pageScope = usePageRequestScope()
 const route = useRoute()

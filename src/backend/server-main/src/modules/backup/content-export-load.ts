@@ -9,6 +9,7 @@ import { Post } from '../../entities/post.entity'
 import { Comment } from '../../entities/comment.entity'
 import { FlashNote } from '../../entities/flash-note.entity'
 import { FlashComment } from '../../entities/flash-comment.entity'
+import { FlashTypeDefinition } from '../../entities/flash-type-definition.entity'
 import { Moment } from '../../entities/moment.entity'
 import { MomentComment } from '../../entities/moment-comment.entity'
 import { GuestbookMessage } from '../../entities/guestbook-message.entity'
@@ -77,6 +78,7 @@ export async function loadExportRows(em: EntityManager): Promise<ExportRows> {
     { flashNote: { userId: SITE_OWNER_ID } },
     { orderBy: { createdAt: 'asc', id: 'asc' } },
   )
+  const flashTypes = await em.find(FlashTypeDefinition, {}, { orderBy: { sortOrder: 'asc', createdAt: 'asc' } })
   const assets = await em.find(MediaAsset, {}, { orderBy: { id: 'asc' } })
   // 忆梦与朋友圈共用 moment 表，但内容包只承载朋友圈；
   const moments = await em.find(Moment, { kind: 'moment' }, { orderBy: { id: 'asc' } })
@@ -98,6 +100,7 @@ export async function loadExportRows(em: EntityManager): Promise<ExportRows> {
     comments,
     flashes,
     flashComments,
+    flashTypes,
     assets,
     moments,
     guestbook,

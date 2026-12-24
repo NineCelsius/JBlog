@@ -15,6 +15,8 @@ export const flashMessages = defineMessages({
   },
   'flash.ownerOnly': { zh: '此接口只提供本站公开闪念', en: "This endpoint only serves this site's public flash notes" },
   'flash.contentRequired': { zh: '闪念内容不能为空', en: 'The flash note content cannot be empty' },
+  'flash.typeUnknown': { zh: '闪念类型不存在，请刷新后重试', en: 'That flash type no longer exists. Reload and try again.' },
+  'flash.typeDuplicate': { zh: '同名闪念类型已存在', en: 'A flash type with that name already exists' },
   'flash.imageUrlInvalid': {
     zh: '图片只允许媒体资源链接或完整 HTTP(S) 地址',
     en: 'Images must be media library links or full HTTP(S) URLs',

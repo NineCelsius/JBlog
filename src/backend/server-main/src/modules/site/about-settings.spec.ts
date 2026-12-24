@@ -2,7 +2,15 @@
 import 'reflect-metadata'
 import { plainToInstance } from 'class-transformer'
 import { validateSync } from 'class-validator'
-import { AboutSettingsDto, aboutUsesV17Fields, emptyAbout, publicAbout, siteImageValues } from './about-settings'
+import {
+  AboutSettingsDto,
+  type AboutCustomSectionDto,
+  aboutUsesV17Fields,
+  aboutUsesV23Fields,
+  emptyAbout,
+  publicAbout,
+  siteImageValues,
+} from './about-settings'
 
 describe('关于页公开边界', () => {
   const value: AboutSettingsDto = {
@@ -124,5 +132,82 @@ describe('关于页 v17 字段', () => {
       aboutUsesV17Fields({ visible: true, introduction: '', sections: [{ kind: 'uses', visible: true, items: [] }] }),
     ).toBe(true)
     expect(aboutUsesV17Fields(null)).toBe(false)
+  })
+})
+
+describe('关于页 v23 自定义栏目', () => {
+  const item = {
+    title: '京都',
+    detail: '看寺庙和吃早饭',
+    period: '',
+    visible: true,
+    startDate: '2026-04-01',
+    endDate: '2026-04-05',
+  }
+  const section: AboutCustomSectionDto = {
+    id: 'travel-2026',
+    title: '旅行',
+    titleEn: 'Travel',
+    layout: 'list',
+    visible: true,
+    items: [item],
+  }
+  const value: AboutSettingsDto = { visible: true, introduction: '', sections: [], customSections: [section] }
+  it('公开读取按栏目与条目显隐过滤，保留日期范围', () => {
+    const hidden = { ...section, id: 'hidden', visible: false }
+    const hiddenItem = { ...item, title: '未确认', visible: false }
+    const result = publicAbout({
+      ...value,
+      customSections: [section, hidden, { ...section, id: 'empty', items: [hiddenItem] }],
+    })
+    expect(result.customSections).toEqual([section])
+    expect(result.customSections?.[0]?.items[0]?.startDate).toBe('2026-04-01')
+    expect(publicAbout({ ...value, visible: false }).customSections).toBeUndefined()
+  })
+  it('校验栏目 id、布局、日期格式与数量上限', () => {
+    expect(validateSync(plainToInstance(AboutSettingsDto, value))).toHaveLength(0)
+    // 空日期表示未填写，允许保存；非法格式仍然拒绝
+    expect(
+      validateSync(
+        plainToInstance(AboutSettingsDto, {
+          ...value,
+          customSections: [{ ...section, items: [{ ...item, startDate: '', endDate: '' }] }],
+        }),
+      ),
+    ).toHaveLength(0)
+    for (const bad of [
+      { ...value, customSections: [{ ...section, id: 'Travel' }] },
+      { ...value, customSections: [{ ...section, layout: 'timeline' }] },
+      { ...value, customSections: [{ ...section, title: '' }] },
+      { ...value, customSections: [{ ...section, items: [{ ...item, startDate: '2026/04/01' }] }] },
+      { ...value, customSections: Array(7).fill(section) },
+      { ...value, customSections: [{ ...section, items: Array(31).fill(item) }] },
+    ])
+      expect(
+        validateSync(plainToInstance(AboutSettingsDto, bad), { whitelist: true, forbidNonWhitelisted: true }).length,
+      ).toBeGreaterThan(0)
+  })
+  it('保留字段显示顺序并拒绝重复或未知字段', () => {
+    const ordered: AboutCustomSectionDto = { ...section, fieldOrder: ['detail', 'title'] }
+    expect(validateSync(plainToInstance(AboutSettingsDto, { ...value, customSections: [ordered] }))).toHaveLength(0)
+    expect(
+      publicAbout({ ...value, customSections: [ordered] }).customSections?.[0]?.fieldOrder,
+    ).toEqual(['detail', 'title'])
+    for (const fieldOrder of [
+      ['title', 'title'],
+      ['title', 'unknown'],
+      ['title', 'period', 'detail', 'title'],
+    ])
+      expect(
+        validateSync(
+          plainToInstance(AboutSettingsDto, { ...value, customSections: [{ ...section, fieldOrder }] }),
+          { whitelist: true, forbidNonWhitelisted: true },
+        ).length,
+      ).toBeGreaterThan(0)
+  })
+  it('识别 v23 才有的自定义栏目字段', () => {
+    expect(aboutUsesV23Fields(value)).toBe(true)
+    expect(aboutUsesV23Fields(emptyAbout())).toBe(false)
+    expect(aboutUsesV23Fields(null)).toBe(false)
   })
 })

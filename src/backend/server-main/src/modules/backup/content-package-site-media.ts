@@ -8,15 +8,25 @@ import { createHash } from 'node:crypto'
 import sharp from 'sharp'
 import { SaveSiteSettingsDto } from '../site/site-settings.dto'
 import { normalizeSiteExtrasInput, SiteExtrasError } from '../site/site-navigation'
-import { aboutUsesV17Fields, aboutUsesV21Fields } from '../site/about-settings'
+import { aboutUsesV17Fields, aboutUsesV21Fields, aboutUsesV23Fields } from '../site/about-settings'
 import { POST_TAG_COLORS } from '../../entities/post-tag.entity'
 import type { PostTagColor } from '../../entities/post-tag.entity'
 import { msg } from '../../common/i18n'
 import { array, boolean, date, dto, fail, number, packageImageUrl, record, text } from './content-package-helpers'
 import { MAX_PACKAGE_BYTES, type ContentPackage, type PackageMedia } from './content-package.types'
 
-/** v12 引入的站点字段 */
-const SITE_EXTRA_KEYS = ['navigation', 'footerLinks', 'quotes', 'icpNumber', 'icpUrl', 'copyright']
+/** v12 引入的站点字段；一言来源与外部接口随后加字段一起随站点配置迁移 */
+const SITE_EXTRA_KEYS = [
+  'navigation',
+  'footerLinks',
+  'quotes',
+  'quoteSource',
+  'quoteApiUrl',
+  'quoteApiField',
+  'icpNumber',
+  'icpUrl',
+  'copyright',
+]
 
 export function parsePackageTaxonomies(
   rawFolders: unknown,
@@ -62,9 +72,29 @@ function assertAboutWorkVersion(rawSite: unknown, version: number) {
     fail('package.fieldSite')
 }
 
+/** v23 起关于页可携带自定义栏目；v1–v22 出现即按未知字段拒绝。 */
+function assertAboutCustomVersion(rawSite: unknown, version: number) {
+  if (
+    version < 23 &&
+    rawSite &&
+    typeof rawSite === 'object' &&
+    aboutUsesV23Fields((rawSite as { about?: unknown }).about)
+  )
+    fail('package.fieldSite')
+}
+
+/** 固定栏目按 kind、自定义栏目按 id 去重，避免同一栏目重复出现。 */
+function assertAboutSectionKeys(about: ContentPackage['site']['about']) {
+  if (!about) return
+  if (new Set(about.sections.map((section) => section.kind)).size !== about.sections.length)
+    fail('package.fieldAboutSectionDuplicate')
+  const custom = about.customSections ?? []
+  if (new Set(custom.map((section) => section.id)).size !== custom.length) fail('package.fieldAboutSectionDuplicate')
+}
 export function parsePackageSiteSettings(rawSite: unknown, version: number): ContentPackage['site'] {
   assertAboutVersion(rawSite, version)
   assertAboutWorkVersion(rawSite, version)
+  assertAboutCustomVersion(rawSite, version)
   const siteData = dto(
     SaveSiteSettingsDto,
     {
@@ -104,8 +134,7 @@ export function parsePackageSiteSettings(rawSite: unknown, version: number): Con
     if (error instanceof SiteExtrasError) fail('package.fieldSiteNavigation')
     throw error
   }
-  if (site.about && new Set(site.about.sections.map((section) => section.kind)).size !== site.about.sections.length)
-    fail('package.fieldAboutSectionDuplicate')
+  assertAboutSectionKeys(site.about)
   if (ignoredRevision !== 0 || !packageImageUrl(site.avatar)) fail('package.fieldSiteAvatar')
   if (site.tabIcon && !packageImageUrl(site.tabIcon)) fail('package.fieldSite')
   if (site.about?.support?.methods.some((method) => !packageImageUrl(method.image))) fail('package.fieldSite')

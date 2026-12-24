@@ -54,6 +54,14 @@ export const packageContentMessages = defineMessages({
     en: 'Invalid content package field: duplicate post ID',
   },
   'package.fieldFlashValues': { zh: '内容包字段不合法：闪念字段', en: 'Invalid content package field: flash fields' },
+  'package.fieldFlashType': {
+    zh: '内容包字段不合法：自定义闪念类型',
+    en: 'Invalid content package field: custom flash type',
+  },
+  'package.fieldV23FlashTypes': {
+    zh: '旧版内容包不能携带自定义闪念类型',
+    en: 'Older content packages cannot carry custom flash types',
+  },
   'package.fieldFlashContent': {
     zh: '内容包字段不合法：闪念内容、标签或图片',
     en: 'Invalid content package field: flash content, tags or images',

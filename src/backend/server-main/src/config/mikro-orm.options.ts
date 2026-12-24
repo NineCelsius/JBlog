@@ -21,9 +21,11 @@ import { CommentSubmission } from '../entities/comment-submission.entity'
 import { CommentLike } from '../entities/comment-like.entity'
 import { CommentPolicy } from '../entities/comment-policy.entity'
 import { SiteSettings, SiteSettingsRevision } from '../entities/site-settings.entity'
+import { SitePrivacy } from '../entities/site-privacy.entity'
 import { FlashComment } from '../entities/flash-comment.entity'
 import { FlashLike } from '../entities/flash-like.entity'
 import { FlashNote } from '../entities/flash-note.entity'
+import { FlashTypeDefinition } from '../entities/flash-type-definition.entity'
 import { Moment } from '../entities/moment.entity'
 import { MomentComment } from '../entities/moment-comment.entity'
 import { MomentLike } from '../entities/moment-like.entity'
@@ -91,6 +93,7 @@ const ORM_ENTITIES = [
   CommentPolicy,
   SiteSettings,
   SiteSettingsRevision,
+  SitePrivacy,
   AdminUser,
   AdminSession,
   AuditEntry,
@@ -100,6 +103,7 @@ const ORM_ENTITIES = [
   FlashNote,
   FlashComment,
   FlashLike,
+  FlashTypeDefinition,
   Moment,
   MomentComment,
   MomentLike,

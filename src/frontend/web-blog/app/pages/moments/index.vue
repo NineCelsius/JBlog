@@ -1,6 +1,6 @@
 <!--
   @file index.vue
-  @description 朋友圈列表页（原 moments.vue，为支持子路由 /moments/:id 迁移为目录式）
+  @description 朋友圈列表页；与忆梦各自独立文件，页面内容按 content kind 读取
   @author TixXin
   @since 2026-04-07
 -->
@@ -9,9 +9,15 @@
   <CommonPageFrame class="main-inner moments-page" header-key="feed">
     <template #header>
       <div class="main-content__header">
-        <!-- 页签是视觉标题，读屏与大纲需要一个页面级 h1 -->
-        <h1 class="sr-only">{{ $t(pageTitleKey) }}</h1>
-        <BlogPostTabs :tabs="tabs" :model-value="activeTab" />
+        <div class="page-title moments-header__lead">
+          <div class="page-title__icon-wrap" aria-hidden="true">
+            <Icon name="lucide:activity" size="18" />
+          </div>
+          <div class="page-title__text">
+            <h1 class="page-title__heading">{{ pageTitle }}</h1>
+          </div>
+          <MomentTimelineTabs />
+        </div>
         <div class="page-actions">
           <CommonSearchBox
             v-model="searchKeyword"
@@ -132,15 +138,11 @@
 
 <script setup lang="ts">
 import { momentFeedPages } from '~/features/moment/feed'
-import { mockPostTabs } from '~/features/post/mock'
 
-definePageMeta({ alias: ['/dreams'] })
 const pageScope = usePageRequestScope()
 const { kind, base, adminBase } = useTimeline()
-const activeTab = computed(() => (kind.value === 'dream' ? 'dreams' : 'moments'))
-const pageTitleKey = computed(() =>
-  kind.value === 'dream' ? 'flash-moment.dreams.title' : 'flash-moment.moments.title',
-)
+const { t } = useI18n()
+const pageTitle = computed(() => t('layout.nav.moments'))
 const { searchKeyword, selectedTopic, selectedDate, selectedLocation, page, setPage, filterQuery, clearFilters } =
   useMomentFilters()
 const hasFilters = computed(
@@ -175,8 +177,6 @@ const {
 const { moments, total, pending: feedPending, error: feedError, refresh: refreshFeed } = feed
 const { rightInfo, drawerInfo, drawerOpen } = useMomentSidebarPlacement()
 const { isLoggedIn: isOwner } = useCurrentUser()
-const tabs = mockPostTabs
-const { t } = useI18n()
 const hasMore = computed(() => moments.value.length < total.value)
 const advancing = ref(false)
 watch(moments, interactions.seed, { immediate: true })
@@ -229,6 +229,10 @@ usePageSeo({
 </script>
 
 <style lang="scss" scoped>
+.moments-header__lead {
+  flex-wrap: wrap;
+}
+
 .filter-clear {
   min-height: 44px;
   padding: 0.5rem;

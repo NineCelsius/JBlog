@@ -10,7 +10,6 @@ import { Transform, Type } from 'class-transformer'
 import {
   IsBoolean,
   IsDateString,
-  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -20,7 +19,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator'
-import { FLASH_TYPES, type FlashType } from '../../../entities/flash-note.entity'
+import type { FlashType } from '../../../entities/flash-note.entity'
 
 /** 站点时区的日:只接受 YYYY-MM-DD 且必须是真实存在的公历日 */
 const SITE_DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -49,7 +48,8 @@ export class QueryFlashDto {
   @IsOptional()
   tag?: string
 
-  @IsIn(FLASH_TYPES)
+  @IsString()
+  @MaxLength(64)
   @IsOptional()
   type?: FlashType
 

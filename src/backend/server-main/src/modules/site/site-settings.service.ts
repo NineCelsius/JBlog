@@ -146,6 +146,15 @@ export class SiteSettingsService {
       new Set(input.about.sections.map((section) => section.kind)).size !== input.about.sections.length
     )
       throw new BadRequestException(msg('site.aboutSectionDuplicate'))
+    const customSections = input.about?.customSections ?? []
+    if (new Set(customSections.map((section) => section.id)).size !== customSections.length)
+      throw new BadRequestException(msg('site.aboutSectionDuplicate'))
+    if (
+      customSections.some((section) =>
+        section.items.some((item) => item.startDate && item.endDate && item.endDate < item.startDate),
+      )
+    )
+      throw new BadRequestException(msg('site.aboutSectionDateInvalid'))
     return this.em.transactional(async (em) => {
       await lockMedia(em)
       const settings = await em.findOneOrFail(

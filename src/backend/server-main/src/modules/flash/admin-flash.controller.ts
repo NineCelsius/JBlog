@@ -20,10 +20,9 @@ import {
 } from 'class-validator'
 import { AdminAuthGuard } from '../../common/guards/admin-auth.guard'
 import { VisitorIdHash } from '../../common/decorators/visitor-id.decorator'
-import { FLASH_TYPES } from '../../entities/flash-note.entity'
-import type { FlashType } from '../../entities/flash-note.entity'
 import { AdminFlashService } from './admin-flash.service'
 import { AdminFlashCommentService } from './admin-flash-comment.service'
+import { FlashTypeService } from './flash-type.service'
 import {
   BatchFlashCommentDeleteDto,
   BatchFlashCommentModerationDto,
@@ -50,10 +49,22 @@ export class SaveFlashDto {
   @IsString({ each: true })
   @MaxLength(2048, { each: true })
   images?: string[]
-  @ValidateIf((_object, value) => value !== undefined) @IsIn(FLASH_TYPES) type?: FlashType
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(64)
+  type?: string
   @ValidateIf((_object, value) => value !== undefined) @IsBoolean() isPinned?: boolean
   @ValidateIf((_object, value) => value !== undefined) @IsBoolean() isArchived?: boolean
   @ValidateIf((_object, value) => value !== undefined) @IsBoolean() isDraft?: boolean
+}
+
+export class CreateFlashTypeDto {
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  @IsString()
+  @MinLength(1)
+  @MaxLength(20)
+  name!: string
 }
 class QueryAdminFlashesDto {
   @IsOptional() @IsIn(['all', 'draft', 'published', 'archived']) status?: 'all' | 'draft' | 'published' | 'archived'
@@ -71,8 +82,17 @@ export class AdminFlashController {
   constructor(
     private readonly flashes: AdminFlashService,
     private readonly comments: AdminFlashCommentService,
+    private readonly types: FlashTypeService,
   ) {}
-  // 评论静态路由须先于 :id 声明，避免 comments 被当作闪念编号。
+  // 评论与类型静态路由须先于 :id 声明，避免被当作闪念编号。
+  @Get('types')
+  listTypes() {
+    return this.types.list()
+  }
+  @Post('types')
+  createType(@Body() body: CreateFlashTypeDto) {
+    return this.types.create(body.name)
+  }
   @Get('comments')
   listComments(@Query() query: QueryAdminFlashCommentsDto) {
     return this.comments.list(query)

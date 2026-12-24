@@ -47,6 +47,7 @@
 | `GET /auth/sessions`                                             | 当前账号会话列表                      |
 | `DELETE /auth/sessions/:id`、`POST /auth/sessions/revoke-others` | 撤销指定或其他会话                    |
 | `POST /auth/password`                                            | 修改密码，沿用账号与会话版本保护      |
+| `GET/POST /auth/dynamic-password`                                | 读取或设置动态页访客访问密码          |
 
 认证实现见[auth](../src/backend/server-main/src/modules/auth/)。审计保留操作者、动作、字段摘要和结果，不复制敏感正文或凭据；写入结果不确定时保留相应状态。
 
@@ -194,9 +195,11 @@
 | `DELETE /admin/comments/:id`                                                                 | 校验影响范围指纹后的单条及级联回复删除     |
 | `POST /admin/comments/batch/moderation`、`POST /admin/comments/batch/delete`                 | 按版本逐条校验的批量审核与删除             |
 | `GET /flashes`、`GET /flashes/search`、`GET /flashes/:id`                                    | 公开闪念列表、筛选、搜索及详情             |
+| `GET /flashes/types`                                                                         | 公开闪念类型字典（含自定义类型）           |
 | `GET /flashes/overview`                                                                      | 侧栏聚合与访客已赞，私有不缓存             |
 | `POST /flashes/:id/like`、`POST /flashes/:id/comments`                                       | 闪念互动                                   |
 | `GET/POST /admin/flashes`、`GET/PATCH/DELETE /admin/flashes/:id`                             | 博主闪念管理                               |
+| `GET/POST /admin/flashes/types`                                                              | 后台读取类型字典与新建自定义类型           |
 | `DELETE /admin/flashes/:id/comments/:commentId`                                              | 删除指定闪念评论                           |
 | `GET /admin/flashes/comments`、`PATCH /admin/flashes/:id/comments/:commentId`                | 跨闪念评论审核列表与单条通过/隐藏          |
 | `POST /admin/flashes/comments/batch/moderation`、`POST /admin/flashes/comments/batch/delete` | 按提交状态逐条校验的闪念评论批量审核与删除 |
@@ -225,7 +228,7 @@
 
 批量任务绑定具体 ID、版本和影响范围，有执行期限及逐项结果；重复执行查询原结果。单次预览和执行最多 50 个编号。管理列表没有按筛选条件批量的接口，选择全部筛选结果由前端分页读取（单页最多 100、合计最多 500 篇）后按上述上限分批提交。软删除与发布状态分开，永久删除需确认关联集合。媒体不会因删除文章而直接从磁盘移除。
 
-`GET /flashes` 接受 `page`（默认 1）、`pageSize`（默认 20，最大 100）及可任意组合的筛选：`tag`（标签精确匹配）、`type`（`idea`/`todo`/`memo`）、`date`（`YYYY-MM-DD`，按站点时区的日）、`from`/`to`（`YYYY-MM-DD`，含首尾的站点时区日范围，与 `date` 同时出现取交集）；日期须为真实存在的公历日，非法参数返回 400。`GET /flashes/search` 另需 `q`（1–200 字），匹配正文或任一标签包含关键词（不区分大小写，`%`/`_` 按字面处理），并可与上述筛选组合。列表与搜索只返回本站已发布、未归档的闪念，均按置顶优先、`createdAt` 倒序、编号倒序稳定分页，响应为 `{ items, total, page, pageSize }`，`total` 为筛选后的总数；带 `X-Visitor-Id` 时 `items[].liked` 反映该访客的点赞状态。
+`GET /flashes` 接受 `page`（默认 1）、`pageSize`（默认 20，最大 100）及可任意组合的筛选：`tag`（标签精确匹配）、`type`（类型值，内置为 `idea`/`todo`/`memo`，自定义类型以 `GET /flashes/types` 返回的 `value` 为准）、`date`（`YYYY-MM-DD`，按站点时区的日）、`from`/`to`（`YYYY-MM-DD`，含首尾的站点时区日范围，与 `date` 同时出现取交集）；日期须为真实存在的公历日，非法参数返回 400。`GET /flashes/search` 另需 `q`（1–200 字），匹配正文或任一标签包含关键词（不区分大小写，`%`/`_` 按字面处理），并可与上述筛选组合。列表与搜索只返回本站已发布、未归档的闪念，均按置顶优先、`createdAt` 倒序、编号倒序稳定分页，响应为 `{ items, total, page, pageSize }`，`total` 为筛选后的总数；带 `X-Visitor-Id` 时 `items[].liked` 反映该访客的点赞状态。
 
 `GET /flashes/overview` 一次返回闪念页侧栏所需的聚合，全部由数据库聚合或限量查询得到、只读：`total`（公开总数）、`monthCount`（当前站点时区自然月新增）、`dates`（有闪念的站点时区日期 `{ date, count }`，日期倒序，覆盖全部历史以支持日历翻月与连续天数）、`tags`（`{ name, count }`，次数倒序、同次数按名称）、`onThisDay`（站点时区月日与今天相同且年份更早的最近一条，无则 `null`）、`recollections`（随机抽取的最多 12 条回顾）与 `likedIds`（当前访客已点赞的公开闪念编号，未带 `X-Visitor-Id` 时为空数组）。`onThisDay` 与 `recollections` 只含 `{ id, content, createdAt }`，`content` 截取前 300 字。响应按访客区分，`Cache-Control: private, no-store`；限流与其他公开读取接口相同。公开闪念页 SSR 直出第一页列表，挂载后读取概览补齐侧栏与首屏个人点赞状态，类型、日期、标签与关键词筛选均走后端分页。
 
@@ -263,7 +266,7 @@
 
 ## 忆梦
 
-忆梦与朋友圈共用存储和交互实现，以 `moment.kind` 区分（朋友圈 `moment`、忆梦 `dream`）；两套内容的列表、详情、点赞、表情回应与评论互不关联，公开读取只返回对应 `kind`。
+忆梦与朋友圈共用存储和交互实现，以 `moment.kind` 区分（朋友圈 `moment`、忆梦 `dream`）；两套内容的列表、详情、点赞、表情回应与评论互不关联，公开读取只返回对应 `kind`。前台主导航只保留「动态」一项，朋友圈与忆梦是动态内的两个页签，页面文件独立，导航 key 只有 `moments`。
 
 | 方法与路径                                                       | 作用                                                                            |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -281,6 +284,21 @@
 | `PATCH/DELETE /admin/dreams/:id/comments/:commentId`             | 审核与删除；审核使用目标和 `expectedStatus` 比较                                |
 
 字段、分页、筛选、评论策略与朋友圈一致，源码入口相同；公开入口不返回 `kind` 之外的跨内容流数据。
+
+## 隐私内容访问保护
+
+朋友圈、忆梦、相册等主导航共用同一个访客访问密码，由后台「账号安全 → 隐私内容访问密码」选择需要保护的栏目。未设置密码时所有公开读取保持开放；设置密码后，只有被选中的栏目会对匿名请求返回 401（`moment.accessPasswordRequired`），未选中的栏目继续公开。已登录博主携带 `Authorization: Bearer <accessToken>` 可直接读取受保护栏目。
+
+栏目 key 与前台主导航一致：`home`、`archive`、`projects`、`gallery`、`albums`、`flash`、`moments`、`links`、`guestbook`、`subscriptions`、`about`、`prompts`、`tabs`。朋友圈与忆梦共用 `moments`，相册使用 `albums`；栏目集合保存在 `site_privacy.protected_scopes`，旧库升级时默认保护 `moments` 与 `albums`。
+
+| 方法与路径                        | 行为                                                                                  |
+| --------------------------------- | ------------------------------------------------------------------------------------- |
+| `GET /dynamic-access`             | 返回 `{ configured, unlocked, protectedScopes }`；未设置密码时 `unlocked` 为 true      |
+| `POST /dynamic-access`            | 正文 `{ password }`；成功后写入 HttpOnly Cookie `tixxin_dynamic_access`                 |
+| `GET /auth/dynamic-password`      | 后台读取 `{ configured, protectedScopes }`，需要博主令牌                               |
+| `POST /auth/dynamic-password`     | 正文 `{ password?, protectedScopes }`；密码长度 6–128，已设置密码时可留空只更新栏目    |
+
+访问 Cookie 路径为 `/`，有效期 7 天，内容是指向站点而不是某个管理员账号的签名凭据；修改密码或改变受保护栏目会递增站点隐私版本，旧 Cookie 立即失效，栏目未变化时只更新密码不会额外递增。`POST /dynamic-access` 与登录共用每分钟 5 次的限流配额，避免暴力尝试。密码使用与管理员账号相同的 argon2id 配置哈希后存入 `site_privacy`，不写入内容包。源码见 [dynamic-access](../src/backend/server-main/src/modules/dynamic-access/)。
 
 ## 留言
 
@@ -399,7 +417,7 @@
 
 站点资料另含可选的 `timeZone`（站点时区，IANA 名：`UTC` 或“地区/城市”，缩写与偏移量返回 400），公开 `GET /site` 一并返回，从未设置过的站点按 `Asia/Shanghai` 读取。全站分日都按它计算：闪念、朋友圈与留言的日期筛选和日历、往年今日、今日留言、文章归档年月与热力图、建站天数、后台概览趋势、后台评论与审计的日期范围、订阅统计的当天，以及访问统计的今日浏览、每日汇总与保留期清理。接口里的 `YYYY-MM-DD` 都是站点时区下的日期；时刻字段仍为 ISO UTC。修改时区只影响之后的日期，已按日汇总的访问统计不重算。
 
-站点资料还包含 `navigation`（`{ type: 'route', key, visible }` 或 `{ type: 'external', label, url, newTab, visible }`，`key` 限内置模块白名单且不重复，`home` 不可隐藏，外链 ≤4 个且仅 http(s)，缺失的内置模块按显示追加）、`footerLinks`（≤8 个 `{ label, url, newTab }`，`url` 为站内路径或 http(s)，不重复）、`quotes`（≤30 条、每条 1–120 字、去首尾空白后不重复）、`icpNumber`（≤40）、`icpUrl`（空或 http(s)，≤300）与 `copyright`（≤200，不含换行）。这些字段同样可选：未提交时沿用当前值，历史记录缺失时读取按缺省值补齐（缺省等于此前前端内置的导航、页脚链接与一言）。导航隐藏只影响展示，不做访问控制；公开 `GET /site` 不返回隐藏的外链，隐藏的内置模块仍保留条目以维持显隐与顺序。
+站点资料还包含 `navigation`（`{ type: 'route', key, visible }` 或 `{ type: 'external', label, url, newTab, visible }`，`key` 限内置模块白名单且不重复，白名单为 `home`、`archive`、`projects`、`gallery`、`albums`、`flash`、`moments`、`links`、`guestbook`、`subscriptions`、`about`、`prompts`、`tabs`，`home` 不可隐藏，外链 ≤4 个且仅 http(s)，缺失的内置模块按默认相邻位置补齐）、`footerLinks`（≤8 个 `{ label, url, newTab }`，`url` 为站内路径或 http(s)，不重复）、`quotes`（≤30 条、每条 1–120 字、去首尾空白后不重复）、`quoteSource`（`manual` 或 `api`）、`quoteApiUrl`、`quoteApiField`、`icpNumber`（≤40）、`icpUrl`（空或 http(s)，≤300）与 `copyright`（≤200，不含换行）。这些字段同样可选：未提交时沿用当前值，历史记录缺失时读取按缺省值补齐（缺省等于此前前端内置的导航、页脚链接与一言）。导航隐藏只影响展示，不做访问控制；公开 `GET /site` 不返回隐藏的外链，隐藏的内置模块仍保留条目以维持显隐与顺序。
 
 | 入口                                                                                 | 契约                                                                                                                        |
 | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |

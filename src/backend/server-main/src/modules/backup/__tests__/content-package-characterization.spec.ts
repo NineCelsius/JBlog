@@ -633,6 +633,8 @@ async function exportPackage(mediaIncluded: boolean, calls?: Calls) {
 }
 const legacyV13 = (value: ContentPackage) => {
   const copy = structuredClone(value) as unknown as Record<string, unknown> & { site: Record<string, unknown> }
+  // v24 才有的自定义闪念类型
+  delete copy.flashTypes
   delete copy.site.searchIndexing
   delete copy.site.presenceExpiresAt
   delete copy.site.timeZone
@@ -779,6 +781,7 @@ describe('内容包迁入服务特征', () => {
       flashes: { name: 'flashes' },
       sites: { name: 'sites' },
       comments: { name: 'comments' },
+      flashTypes: { name: 'flashTypes' },
     }
     const service = new ContentImportService(
       em as never,
@@ -786,6 +789,7 @@ describe('内容包迁入服务特征', () => {
       exporter,
       writers.posts as never,
       writers.flashes as never,
+      writers.flashTypes as never,
       writers.sites as never,
       writers.comments as never,
     )
@@ -865,6 +869,7 @@ describe('内容包迁入服务特征', () => {
       'storage',
       'posts',
       'flashes',
+      'flashTypes',
       'sites',
       'comments',
       'current',
@@ -873,6 +878,7 @@ describe('内容包迁入服务特征', () => {
       'includeSettings',
     ])
     expect(params.posts).toBe(writers.posts)
+    expect(params.flashTypes).toBe(writers.flashTypes)
     expect(params.comments).toBe(writers.comments)
     expect(params.written).toEqual(['new-file.webp'])
     expect(job.payload).toBeUndefined()

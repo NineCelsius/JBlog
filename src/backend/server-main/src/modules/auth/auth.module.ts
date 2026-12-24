@@ -18,10 +18,12 @@ import { ACCESS_TOKEN_TTL_SECONDS, getAccessSecret } from './auth.constants'
 import { AuthController } from './auth.controller'
 import { AuthService } from './auth.service'
 import { AuthOriginGuard } from '../../common/guards/auth-origin.guard'
+import { DynamicAccessModule } from '../dynamic-access/dynamic-access.module'
 
 @Module({
   imports: [
     MikroOrmModule.forFeature([AdminUser, RefreshToken, AdminSession]),
+    DynamicAccessModule,
     JwtModule.registerAsync({
       global: true,
       imports: [ConfigModule],

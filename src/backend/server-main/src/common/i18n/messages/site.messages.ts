@@ -29,6 +29,10 @@ export const siteMessages = defineMessages({
     en: 'Social links only support HTTP(S) or mailto addresses',
   },
   'site.aboutSectionDuplicate': { zh: '关于页栏目不能重复', en: 'About page sections cannot be duplicated' },
+  'site.aboutSectionDateInvalid': {
+    zh: '关于页自定义条目的结束日期不能早于开始日期',
+    en: 'An About page entry cannot end before it starts',
+  },
   'site.revisionConflict': {
     zh: '站点资料已更新，请读取最新版本并比较；当前输入未保存',
     en: 'Site settings have been updated. Load the latest version and compare; your input has not been saved.',

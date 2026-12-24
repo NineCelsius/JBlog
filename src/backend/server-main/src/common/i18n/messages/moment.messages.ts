@@ -77,4 +77,16 @@ export const momentMessages = defineMessages({
     zh: '只能引用已公开的站内文章',
     en: 'Only published site posts can be referenced',
   },
+  'moment.accessPasswordRequired': {
+    zh: '请输入访问密码',
+    en: 'Enter the access password',
+  },
+  'moment.accessPasswordIncorrect': {
+    zh: '访问密码不正确',
+    en: 'The access password is incorrect',
+  },
+  'moment.accessNotConfigured': {
+    zh: '博主尚未设置访问密码',
+    en: 'The site owner has not set an access password yet',
+  },
 })

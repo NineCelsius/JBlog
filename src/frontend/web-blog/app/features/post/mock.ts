@@ -1,17 +1,13 @@
 /**
  * @file mock.ts
- * @description 文章模块 mock 数据，提供文章列表和分类 Tab 数据
+ * @description 文章模块 mock 数据，提供文章列表数据
  * @author TixXin
  * @since 2025-03-17
  */
 
 import type { ArticleDetail, CommentItem, PostItem, PostTab, PostTag, RelatedPost, TocItem } from './types'
 
-export const mockPostTabs: PostTab[] = [
-  { label: '全部文章', value: 'all' },
-  { label: '朋友圈', value: 'moments' },
-  { label: '忆梦', value: 'dreams' },
-]
+export const homePostTabs: PostTab[] = [{ label: '全部文章', value: 'all' }]
 
 const handwrittenPosts: PostItem[] = [
   {

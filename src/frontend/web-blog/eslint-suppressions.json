@@ -731,6 +731,11 @@
       "count": 1
     }
   },
+  "app/pages/admin/dream-comments.vue": {
+    "complexity": {
+      "count": 1
+    }
+  },
   "app/pages/admin/notifications.vue": {
     "complexity": {
       "count": 1

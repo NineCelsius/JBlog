@@ -25,6 +25,7 @@ export type SiteNavKey =
   | 'gallery'
   | 'albums'
   | 'flash'
+  | 'moments'
   | 'links'
   | 'guestbook'
   | 'subscriptions'

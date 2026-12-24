@@ -186,15 +186,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -341,15 +332,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -635,15 +617,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -1007,15 +980,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -1304,15 +1268,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -1631,15 +1586,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -1919,15 +1865,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -2057,15 +1994,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -2170,15 +2098,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -2297,15 +2216,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -2394,15 +2304,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -2687,15 +2588,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -2842,15 +2734,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -3055,15 +2938,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -3193,15 +3067,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -3306,7 +3171,7 @@
         },
         "type": {
           "name": "type",
-          "type": "flash_type",
+          "type": "text",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -3317,13 +3182,8 @@
           "scale": null,
           "default": "'memo'",
           "comment": null,
-          "enumItems": [
-            "idea",
-            "todo",
-            "memo"
-          ],
-          "mappedType": "unknown",
-          "nativeEnumName": "flash_type"
+          "enumItems": [],
+          "mappedType": "text"
         },
         "likes": {
           "name": "likes",
@@ -3469,15 +3329,126 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
+        "post_category": {
+          "name": "post_category",
           "schema": "public",
           "items": [
-            "idea",
-            "todo",
-            "memo"
+            "tech",
+            "life"
           ]
         },
+        "post_status": {
+          "name": "post_status",
+          "schema": "public",
+          "items": [
+            "draft",
+            "published",
+            "archived"
+          ]
+        }
+      },
+      "comment": null
+    },
+    {
+      "columns": {
+        "value": {
+          "name": "value",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "builtin": {
+          "name": "builtin",
+          "type": "bool",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "false",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "int4",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 32,
+          "scale": 0,
+          "default": "0",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "name": "flash_type_definition",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": [
+            "value"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "flash_type_definition_pkey",
+          "unique": true,
+          "primary": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {},
+      "nativeEnums": {
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -3823,15 +3794,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -4070,15 +4032,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -4467,15 +4420,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -4580,15 +4524,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -4960,15 +4895,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -5115,15 +5041,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -5497,15 +5414,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -5626,15 +5534,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -5867,15 +5766,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -6538,15 +6428,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -6946,15 +6827,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -7265,15 +7137,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -7403,15 +7266,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -7569,15 +7423,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -7746,15 +7591,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -7928,15 +7764,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -8456,15 +8283,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -8551,15 +8369,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -8796,15 +8605,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -8887,15 +8687,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -9025,15 +8816,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -9195,15 +8977,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -9344,15 +9117,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -9453,15 +9217,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -9592,15 +9347,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -9950,15 +9696,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -10200,15 +9937,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -10323,15 +10051,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -10484,15 +10203,126 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
+        "post_category": {
+          "name": "post_category",
           "schema": "public",
           "items": [
-            "idea",
-            "todo",
-            "memo"
+            "tech",
+            "life"
           ]
         },
+        "post_status": {
+          "name": "post_status",
+          "schema": "public",
+          "items": [
+            "draft",
+            "published",
+            "archived"
+          ]
+        }
+      },
+      "comment": null
+    },
+    {
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "version": {
+          "name": "version",
+          "type": "int4",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": 32,
+          "scale": 0,
+          "default": "0",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "protected_scopes": {
+          "name": "protected_scopes",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'[]'",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
+        }
+      },
+      "name": "site_privacy",
+      "schema": "public",
+      "indexes": [
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "site_privacy_pkey",
+          "unique": true,
+          "primary": true
+        }
+      ],
+      "checks": [],
+      "foreignKeys": {},
+      "nativeEnums": {
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -10687,15 +10517,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -10800,15 +10621,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -10913,15 +10725,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -11054,15 +10857,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -11151,15 +10945,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -11737,15 +11522,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -11898,15 +11674,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -12191,15 +11958,6 @@
         }
       },
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -12395,15 +12153,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -12519,15 +12268,6 @@
       "checks": [],
       "foreignKeys": {},
       "nativeEnums": {
-        "flash_type": {
-          "name": "flash_type",
-          "schema": "public",
-          "items": [
-            "idea",
-            "todo",
-            "memo"
-          ]
-        },
         "post_category": {
           "name": "post_category",
           "schema": "public",
@@ -12550,15 +12290,6 @@
     }
   ],
   "nativeEnums": {
-    "flash_type": {
-      "name": "flash_type",
-      "schema": "public",
-      "items": [
-        "idea",
-        "todo",
-        "memo"
-      ]
-    },
     "post_category": {
       "name": "post_category",
       "schema": "public",

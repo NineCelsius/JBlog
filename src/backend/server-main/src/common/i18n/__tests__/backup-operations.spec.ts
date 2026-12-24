@@ -169,7 +169,7 @@ describe('内容包导入英文文案', () => {
     const em = { execute: jest.fn(async () => []), findOne: jest.fn(async () => job) }
     const service = new ContentImportService(
       em as unknown as EntityManager,
-      ...([{}, {}, {}, {}, {}, {}] as [never, never, never, never, never, never]),
+      ...([{}, {}, {}, {}, {}, {}, {}] as [never, never, never, never, never, never, never]),
     )
     const admin = { id: 'admin', sessionVersion: 1, sessionId: 'session' }
 
@@ -198,7 +198,7 @@ describe('内容包导入英文文案', () => {
     }
     const service = new ContentImportService(
       em as unknown as EntityManager,
-      ...([{}, {}, {}, {}, {}, {}] as [never, never, never, never, never, never]),
+      ...([{}, {}, {}, {}, {}, {}, {}] as [never, never, never, never, never, never, never]),
     )
     const error = await caught(() =>
       service.preview(

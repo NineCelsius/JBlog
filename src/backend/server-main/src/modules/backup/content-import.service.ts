@@ -13,6 +13,7 @@ import { lockMedia } from '../media/media-references'
 import { lockTaxonomy } from '../post/taxonomy-lock'
 import { AdminPostService } from '../post/admin-post.service'
 import { AdminFlashService } from '../flash/admin-flash.service'
+import { FlashTypeService } from '../flash/flash-type.service'
 import { SiteSettingsService } from '../site/site-settings.service'
 import { CommentModerationService } from '../comment/comment-moderation.service'
 import { ContentExportService } from './content-export.service'
@@ -42,6 +43,7 @@ export class ContentImportService {
     private readonly exporter: ContentExportService,
     private readonly posts: AdminPostService,
     private readonly flashes: AdminFlashService,
+    private readonly flashTypes: FlashTypeService,
     private readonly sites: SiteSettingsService,
     private readonly comments: CommentModerationService,
   ) {}
@@ -260,6 +262,7 @@ export class ContentImportService {
         storage: this.storage,
         posts: this.posts,
         flashes: this.flashes,
+        flashTypes: this.flashTypes,
         sites: this.sites,
         comments: this.comments,
         current,

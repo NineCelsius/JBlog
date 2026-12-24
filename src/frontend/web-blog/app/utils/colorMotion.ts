@@ -24,7 +24,7 @@ export function settleColorMotion(doc: Document) {
 
 export function runColorMotion(options: {
   doc: Document
-  preset: 'instant' | 'fade' | 'blur' | 'circle'
+  preset: 'instant' | 'fade' | 'blur' | 'circle' | 'droplet' | 'rain' | 'diwali'
   direction?: 'expand' | 'retract'
   apply: () => void
   animate?: () => Animation

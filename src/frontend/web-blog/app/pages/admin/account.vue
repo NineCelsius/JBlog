@@ -49,6 +49,56 @@
           </button>
         </fieldset>
       </form>
+      <form class="account__password" @submit.prevent="saveDynamicPassword">
+        <h2>{{ t('admin-system.account.dynamicPasswordTitle') }}</h2>
+        <p>{{ t('admin-system.account.dynamicPasswordHint') }}</p>
+        <p aria-live="polite">
+          {{
+            privacy?.configured
+              ? t('admin-system.account.dynamicPasswordStatusSet')
+              : t('admin-system.account.dynamicPasswordStatusUnset')
+          }}
+        </p>
+        <fieldset :disabled="privacyPending || !privacy || !profile || !isLoggedIn">
+          <legend>{{ t('admin-system.account.privacyScopesTitle') }}</legend>
+          <p class="account__scope-hint">{{ t('admin-system.account.privacyScopesHint') }}</p>
+          <AdminMultiSelect
+            v-model="privacyScopes"
+            :options="privacyOptions"
+            :placeholder="t('admin-system.account.privacyScopesPlaceholder')"
+          />
+          <label
+            >{{ t('admin-system.account.dynamicPasswordNew')
+            }}<input
+              v-model="privacyPassword"
+              type="password"
+              autocomplete="new-password"
+              minlength="6"
+              maxlength="128"
+              :required="!privacy?.configured"
+              :placeholder="privacy?.configured ? t('admin-system.account.dynamicPasswordOptional') : ''"
+          /></label>
+          <label
+            >{{ t('admin-system.account.dynamicPasswordConfirm')
+            }}<input
+              v-model="privacyConfirmation"
+              type="password"
+              autocomplete="new-password"
+              minlength="6"
+              maxlength="128"
+              :required="!privacy?.configured"
+              :placeholder="privacy?.configured ? t('admin-system.account.dynamicPasswordOptional') : ''"
+          /></label>
+          <p v-if="privacyError" role="alert">{{ privacyError }}</p>
+          <button type="submit">
+            {{
+              privacyPending
+                ? t('admin-system.account.dynamicPasswordSubmitting')
+                : t('admin-system.account.dynamicPasswordSubmit')
+            }}
+          </button>
+        </fieldset>
+      </form>
       <AdminActiveSessions
         :items="sessions.items.value"
         :total="sessions.total.value"
@@ -64,6 +114,8 @@
   </section>
 </template>
 <script setup lang="ts">
+import { privacyScopeOptions } from '~/features/privacy/scopes'
+
 definePageMeta({ layout: 'admin' })
 const { t } = useI18n()
 useSeoMeta({ title: () => t('admin-system.account.title'), robots: 'noindex, nofollow' })
@@ -73,16 +125,31 @@ const api = useAdminApi()
 const sessions = useAdminSessions()
 const { success } = useToast()
 const profile = ref<{ username: string; lastLoginAt?: string } | null>(null)
+const privacy = ref<{ configured: boolean; protectedScopes: string[] } | null>(null)
 const pending = ref(false)
 const error = ref('')
 const loadError = ref('')
 const currentPassword = ref('')
 const newPassword = ref('')
 const confirmation = ref('')
+const privacyPassword = ref('')
+const privacyConfirmation = ref('')
+const privacyScopes = ref<string[]>([])
+const privacyOptions = computed(() =>
+  privacyScopeOptions.map((scope) => ({ value: scope.value, label: t(scope.labelKey) })),
+)
+const privacyPending = ref(false)
+const privacyError = ref('')
 async function load() {
   loadError.value = ''
   try {
-    profile.value = await api('/auth/me')
+    const [me, dynamic] = await Promise.all([
+      api<{ username: string; lastLoginAt?: string }>('/auth/me'),
+      api<{ configured: boolean; protectedScopes: string[] }>('/auth/dynamic-password'),
+    ])
+    profile.value = me
+    privacy.value = dynamic
+    privacyScopes.value = [...dynamic.protectedScopes]
   } catch {
     loadError.value = t('admin-system.account.loadFailed')
   }
@@ -114,12 +181,45 @@ async function changePassword() {
     pending.value = false
   }
 }
+async function saveDynamicPassword() {
+  if (privacyPending.value) return
+  privacyError.value = ''
+  if (!privacy.value?.configured && !privacyPassword.value) {
+    privacyError.value = t('admin-system.account.dynamicPasswordRequired')
+    return
+  }
+  if (privacyPassword.value !== privacyConfirmation.value) {
+    privacyError.value = t('admin-system.account.dynamicPasswordMismatch')
+    return
+  }
+  privacyPending.value = true
+  try {
+    privacy.value = await api<{ configured: boolean; protectedScopes: string[] }>(
+      '/auth/dynamic-password',
+      {
+        method: 'POST',
+        body: {
+          password: privacyPassword.value || undefined,
+          protectedScopes: privacyScopes.value,
+        },
+      },
+    )
+    privacyScopes.value = [...privacy.value.protectedScopes]
+    privacyPassword.value = privacyConfirmation.value = ''
+    success(t('admin-system.account.dynamicPasswordSaved'))
+  } catch (cause) {
+    privacyError.value = apiErrorMessage(cause, 'admin-system.account.dynamicPasswordSaveFailed')
+  } finally {
+    privacyPending.value = false
+  }
+}
 onMounted(async () => {
   if (await auth.restore()) await Promise.all([load(), sessions.load()])
   else await navigateTo({ path: '/admin/login', query: { next: '/admin/account' } })
 })
 onBeforeUnmount(() => {
   currentPassword.value = newPassword.value = confirmation.value = ''
+  privacyPassword.value = privacyConfirmation.value = ''
 })
 </script>
 <style scoped lang="scss">
@@ -154,6 +254,12 @@ label {
   display: grid;
   min-width: 0;
   gap: 0.5rem;
+}
+.account__password legend {
+  font-weight: 600;
+}
+.account__scope-hint {
+  font-size: 0.9rem;
 }
 
 fieldset:disabled {

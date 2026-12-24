@@ -29,6 +29,7 @@ const previousNav = [
   ['lucide:image', '画廊', '/gallery'],
   ['lucide:images', '相册', '/albums'],
   ['lucide:zap', '闪念', '/flash'],
+  ['lucide:activity', '动态', '/moments'],
   ['lucide:link', '友链', '/links'],
   ['lucide:message-circle', '留言', '/guestbook'],
   ['lucide:credit-card', '平台订阅费', '/subscriptions'],
@@ -37,7 +38,7 @@ const previousNav = [
   ['lucide:layout-grid', '标签页', '/tabs'],
 ]
 
-it('缺省导航与此前写死的 11 项加相册共 12 项一致，友链仍仅桌面显示', () => {
+it('缺省导航与此前写死的 11 项加相册、动态共 13 项一致，友链仍仅桌面显示', () => {
   for (const items of [buildNavItems(undefined), buildNavItems(defaultNavigation())]) {
     expect(items.map((item) => [item.icon, item.label, item.to])).toEqual(previousNav)
     expect(items.filter((item) => item.desktopOnly).map((item) => item.to)).toEqual(['/links'])
@@ -149,7 +150,7 @@ it('即时校验与服务端规则一致：外链协议、页脚路径、重复�
   }
   const errors = siteExtrasErrors(value)
   expect(Object.keys(errors).sort()).toEqual(
-    ['nav-12-label', 'nav-12-url', 'nav-14-url', 'footer-0-url', 'footer-2-url', 'quote-1', 'quote-2', 'icpUrl'].sort(),
+    ['nav-13-label', 'nav-13-url', 'nav-15-url', 'footer-0-url', 'footer-2-url', 'quote-1', 'quote-2', 'icpUrl'].sort(),
   )
   expect(siteExtrasErrors(defaultSiteSettings)).toEqual({})
   const tooMany = {

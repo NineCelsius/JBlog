@@ -36,8 +36,15 @@ export interface ManagedFlashComment extends FlashComment {
   flashStatus: 'draft' | 'published' | 'archived'
 }
 
-/** 闪念类型：灵感 / 待办 / 随记 —— 与 FlashEditor 顶部 mood 切换一致 */
-export type FlashType = 'idea' | 'todo' | 'memo'
+/** 闪念类型字典项：内置灵感 / 待办 / 随记，以及后台追加的自定义类型 */
+export interface FlashTypeOption {
+  value: string
+  label: string
+  builtin: boolean
+}
+
+/** 闪念类型值；内置值固定，自定义值为服务端生成的 custom-* */
+export type FlashType = string
 
 /** 单条闪念笔记 */
 export interface FlashNote {

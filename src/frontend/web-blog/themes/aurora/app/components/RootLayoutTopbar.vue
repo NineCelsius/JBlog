@@ -62,6 +62,8 @@
 </template>
 
 <script setup lang="ts">
+import { isNavItemActive } from '~/features/nav/routes'
+
 defineProps<{
   isScrolled: boolean
   isHeroVisible: boolean
@@ -80,10 +82,7 @@ const { navItems } = useNavItems()
 const { open: openLogin } = useLoginDrawer()
 
 function isActive(to: string) {
-  const path = route.path.replace(/\/$/, '') || '/'
-  if (path === to) return true
-  if (to === '/' && path === '/moments') return true
-  return false
+  return isNavItemActive(route.path, to)
 }
 </script>
 

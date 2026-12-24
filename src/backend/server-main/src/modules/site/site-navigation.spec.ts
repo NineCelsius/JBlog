@@ -81,7 +81,7 @@ describe('站点导航与页脚语义校验', () => {
     expect(normalizeSiteExtrasInput({})).toEqual({})
   })
 
-  it('保留顺序与显隐，缺失的内置模块按显示追加，外链去首尾空白', () => {
+  it('保留已有条目的相对顺序与显隐，缺失的内置模块按相邻位置补齐，外链去首尾空白', () => {
     const result = normalizeSiteExtrasInput({
       navigation: [
         { type: 'route', key: 'about', visible: true },
@@ -90,12 +90,20 @@ describe('站点导航与页脚语义校验', () => {
         { type: 'route', key: 'prompts', visible: false },
       ],
     })
-    expect(result.navigation?.slice(0, 4)).toEqual([
-      { type: 'route', key: 'about', visible: true },
-      { type: 'external', label: '旧站', url: 'https://old.example.com/', newTab: false, visible: true },
-      { type: 'route', key: 'home', visible: true },
-      { type: 'route', key: 'prompts', visible: false },
-    ])
+    expect(result.navigation).toContainEqual({
+      type: 'external',
+      label: '旧站',
+      url: 'https://old.example.com/',
+      newTab: false,
+      visible: true,
+    })
+    const order = (result.navigation ?? []).map((item) =>
+      item.type === 'route' ? `route:${item.key}` : `external:${item.url}`,
+    )
+    expect(order.indexOf('route:about')).toBeLessThan(order.indexOf('external:https://old.example.com/'))
+    expect(order.indexOf('external:https://old.example.com/')).toBeLessThan(order.indexOf('route:home'))
+    expect(order.indexOf('route:home')).toBeLessThan(order.indexOf('route:prompts'))
+    expect(result.navigation).toContainEqual({ type: 'route', key: 'prompts', visible: false })
     expect(result.navigation).toHaveLength(SITE_NAV_KEYS.length + 1)
     expect(
       result.navigation
@@ -250,6 +258,17 @@ describe('站点导航与页脚缺省补齐', () => {
     expect(values.footerLinks.map((link) => link.url)).toEqual(['/about', '/rss.xml', '/sitemap.xml'])
     expect(values.quotes).toHaveLength(5)
     expect(values).toMatchObject({ icpNumber: '', icpUrl: '', copyright: '' })
+  })
+
+  it('缺失的新内置模块插到下一个相邻模块之前，不打乱已保存的顺序', () => {
+    const values = withSiteExtrasDefaults({
+      navigation: [
+        { type: 'route', key: 'home', visible: true },
+        { type: 'route', key: 'links', visible: true },
+      ],
+    })
+    const keys: string[] = values.navigation.flatMap((item) => (item.type === 'route' ? [item.key] : []))
+    expect(keys.indexOf('moments')).toBe(keys.indexOf('links') - 1)
   })
 
   it('缺省值不含博主身份信息，每次返回独立副本', () => {

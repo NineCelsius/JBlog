@@ -17,12 +17,13 @@ const timestamp = '2026-10-01T12:00:00.000Z'
 const mediaId = 'bb2a48c1-d233-4c45-9c1e-a21e9a56fd20'
 const bundle = (): ContentPackage => ({
   format: 'tixxin-content',
-  version: 22,
+  version: 24,
   omittedRelations: 0,
   exportedAt: timestamp,
   mediaIncluded: false,
   posts: [],
   flashes: [],
+  flashTypes: [],
   moments: [],
   guestbook: [],
   gallery: [],
@@ -153,21 +154,42 @@ describe('内容包输入与限额', () => {
 
   it('仍接受上一导出版本 v11 的内容包，解析结果升级为当前版本', async () => {
     // v11 不含 v12 新增的站点导航与页脚字段，其余结构一致；缺失字段由读取时补默认值。
-    const input = bundle()
-    expect(await parse({ ...input, version: 11 })).toEqual(indexed(input))
+    const { flashTypes: _flashTypes, ...input } = bundle()
+    expect(await parse({ ...input, version: 11 })).toEqual(indexed(bundle()))
   })
 
   it('仍接受上一导出版本 v12 的内容包，解析结果升级为当前版本', async () => {
-    const input = bundle()
-    expect(await parse({ ...input, version: 12 })).toEqual(indexed(input))
+    const { flashTypes: _flashTypes, ...input } = bundle()
+    expect(await parse({ ...input, version: 12 })).toEqual(indexed(bundle()))
   })
 
   it('仍接受上一导出版本 v13 的内容包，缺失的收录开关保持缺省', async () => {
-    const input = bundle()
-    expect(await parse({ ...input, version: 13 })).toEqual(indexed(input))
+    const { flashTypes: _flashTypes, ...input } = bundle()
+    expect(await parse({ ...input, version: 13 })).toEqual(indexed(bundle()))
   })
 
-  it.each([0, 23, -1, 12.5, '21', null])('拒绝不支持或错误类型的版本：%j', async (version) => {
+  it('接受声明过的自定义闪念类型并拒绝未声明引用', async () => {
+    const flash = {
+      sourceId: 'f1111111-1111-4111-8111-111111111111',
+      createdAt: timestamp,
+      values: { content: '书摘', tags: [], images: [], type: 'custom-aaaaaaaaaa', isPinned: false, isDraft: false, isArchived: false },
+      comments: [],
+    }
+    const typed = {
+      ...bundle(),
+      flashTypes: [{ value: 'custom-aaaaaaaaaa', label: '书摘' }],
+      flashes: [flash],
+    }
+    expect((await parse(typed)).flashTypes).toEqual([{ value: 'custom-aaaaaaaaaa', label: '书摘' }])
+    await expect(parse({ ...typed, flashTypes: [] })).rejects.toThrow('自定义闪念类型')
+  })
+
+  it('旧版本内容包不允许携带自定义闪念类型', async () => {
+    const { flashTypes: _flashTypes, ...legacy } = bundle()
+    await expect(parse({ ...legacy, version: 23, flashTypes: [] })).rejects.toThrow('旧版内容包不能携带自定义闪念类型')
+  })
+
+  it.each([0, 25, -1, 12.5, '23', null])('拒绝不支持或错误类型的版本：%j', async (version) => {
     await expect(parse({ ...bundle(), version })).rejects.toThrow('不支持的内容包格式或版本')
   })
 

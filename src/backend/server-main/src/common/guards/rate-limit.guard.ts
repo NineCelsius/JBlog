@@ -112,7 +112,10 @@ export class RateLimitGuard implements CanActivate {
     // 实时在线心跳与离开上报：每个标签页约 30 秒一次，加上站内跳转与关闭；与评论等普通写入分开计数，避免同一出口 IP 的多位访客互相挤占。
     if (request.method === 'POST' && /^\/api\/v1\/presence(?:\/leave)?\/?$/.test(request.path))
       return this.consumeScoped(context, request, { scope: 'presence', limit: PRESENCE_RATE_LIMIT, windowMs: 60000 })
-    const login = request.path.endsWith('/auth/login') || request.path.endsWith('/auth/password')
+    const login =
+      request.path.endsWith('/auth/login') ||
+      request.path.endsWith('/auth/password') ||
+      (request.method === 'POST' && request.path.endsWith('/dynamic-access'))
     const refresh = request.path.endsWith('/auth/refresh')
     const view = request.path.endsWith('/view')
     const upload = request.path === '/api/v1/admin/media' && request.method === 'POST'

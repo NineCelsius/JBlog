@@ -40,59 +40,74 @@
       </div>
       <Icon class="option-select__chevron" name="lucide:chevrons-up-down" size="16" />
     </div>
-    <div v-if="open" :id="panelId" class="option-select__panel" :class="{ 'is-up': openUp }">
-      <ul
-        :id="listId"
-        class="option-select__list"
-        role="listbox"
-        :aria-label="inputLabel"
-        :aria-multiselectable="multiple ? 'true' : undefined"
+    <AnimatePresence>
+      <motion.div
+        v-if="open"
+        :id="panelId"
+        :key="panelId"
+        class="option-select__panel"
+        :class="{ 'is-up': openUp }"
+        :initial="panelMotion.initial"
+        :animate="panelMotion.animate"
+        :exit="panelMotion.exit"
+        :transition="panelMotion.transition"
       >
-        <li
-          v-for="(option, index) in filteredOptions"
-          :id="optionId(index)"
-          :key="option"
-          class="option-select__option"
-          :class="{
-            'is-active': index === activeIndex,
-            'is-selected': isSelected(option),
-            'is-disabled': !canPick(option),
-          }"
-          role="option"
-          :aria-selected="isSelected(option)"
-          :aria-disabled="!canPick(option)"
-          @pointerdown.prevent
-          @mouseenter="activeIndex = index"
-          @click="pick(option)"
+        <ul
+          :id="listId"
+          class="option-select__list"
+          role="listbox"
+          :aria-label="inputLabel"
+          :aria-multiselectable="multiple ? 'true' : undefined"
         >
-          <span class="option-select__check">
-            <Icon v-if="isSelected(option)" name="lucide:check" size="14" />
-          </span>
-          <span class="option-select__label">{{ displayValue(option) }}</span>
-        </li>
-        <li
-          v-if="createCandidate"
-          :id="createId"
-          class="option-select__option option-select__option--create"
-          :class="{ 'is-active': activeIndex === filteredOptions.length }"
-          role="option"
-          aria-selected="false"
-          @pointerdown.prevent
-          @mouseenter="activeIndex = filteredOptions.length"
-          @click="pick(query)"
-        >
-          <Icon name="lucide:plus" size="14" />
-          <span class="option-select__label">{{ createLabel }}</span>
-        </li>
-        <li v-if="!filteredOptions.length && !createCandidate" class="option-select__empty" role="status">
-          {{ emptyLabel || $t('admin-content.momentForm.selectEmpty') }}
-        </li>
-      </ul>
-    </div>
+          <li
+            v-for="(option, index) in filteredOptions"
+            :id="optionId(index)"
+            :key="option"
+            class="option-select__option"
+            :class="{
+              'is-active': index === activeIndex,
+              'is-selected': isSelected(option),
+              'is-disabled': !canPick(option),
+            }"
+            role="option"
+            :aria-selected="isSelected(option)"
+            :aria-disabled="!canPick(option)"
+            @pointerdown.prevent
+            @mouseenter="activeIndex = index"
+            @click="pick(option)"
+          >
+            <span class="option-select__check">
+              <Icon v-if="isSelected(option)" name="lucide:check" size="14" />
+            </span>
+            <span class="option-select__label">{{ displayValue(option) }}</span>
+          </li>
+          <li
+            v-if="createCandidate"
+            :id="createId"
+            class="option-select__option option-select__option--create"
+            :class="{ 'is-active': activeIndex === filteredOptions.length }"
+            role="option"
+            aria-selected="false"
+            @pointerdown.prevent
+            @mouseenter="activeIndex = filteredOptions.length"
+            @click="pick(query)"
+          >
+            <Icon name="lucide:plus" size="14" />
+            <span class="option-select__label">{{ createLabel }}</span>
+          </li>
+          <li v-if="!filteredOptions.length && !createCandidate" class="option-select__empty" role="status">
+            {{ emptyLabel || $t('admin-content.momentForm.selectEmpty') }}
+          </li>
+        </ul>
+      </motion.div>
+    </AnimatePresence>
   </div>
 </template>
 
 <script setup lang="ts">
+import { usePreferredReducedMotion } from '@vueuse/core'
+import { AnimatePresence, motion } from 'motion-v'
+
 const props = withDefaults(
   defineProps<{
     modelValue: string | string[]
@@ -130,6 +145,29 @@ const rootEl = ref<HTMLElement | null>(null)
 const inputEl = ref<HTMLInputElement | null>(null)
 const open = ref(false)
 const openUp = ref(false)
+const reduceMotion = usePreferredReducedMotion()
+const panelMotion = computed(() => {
+  const up = openUp.value
+  if (reduceMotion.value === 'reduce') {
+    return {
+      initial: false as const,
+      animate: { opacity: 1 },
+      exit: { opacity: 0, transition: { duration: 0 } },
+      transition: { duration: 0 },
+    }
+  }
+  return {
+    initial: { opacity: 0, y: up ? 8 : -8, scale: 0.96 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    exit: {
+      opacity: 0,
+      y: up ? 4 : -4,
+      scale: 0.98,
+      transition: { duration: 0.12, ease: 'easeIn' as const },
+    },
+    transition: { type: 'spring' as const, stiffness: 520, damping: 36, mass: 0.7 },
+  }
+})
 const query = ref('')
 const activeIndex = ref(0)
 

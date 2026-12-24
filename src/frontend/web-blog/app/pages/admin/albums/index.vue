@@ -3,9 +3,9 @@
   <section class="admin-albums">
     <AdminPageHeader :title="$t('admin-media.albumList.title')" :intro="$t('admin-media.albumList.intro')">
       <template #actions>
-        <button type="button" class="admin-btn admin-btn--primary" @click="openCreate">{{
+        <NuxtLink class="admin-btn admin-btn--primary" to="/admin/albums/new">{{
           $t('admin-media.albumList.create')
-        }}</button>
+        }}</NuxtLink>
         <NuxtLink class="admin-btn admin-btn--ghost" to="/albums">{{ $t('admin-media.albumList.viewPublic') }}</NuxtLink>
       </template>
     </AdminPageHeader>
@@ -63,13 +63,9 @@
               <p v-if="album.description" class="admin-albums__description">{{ album.description }}</p>
             </div>
             <div class="admin-albums__actions">
-              <button
-                type="button"
-                class="admin-btn admin-btn--ghost"
-                :disabled="busy.includes(album.id)"
-                @click="openEdit(album)"
-                >{{ $t('admin-media.albumList.edit') }}</button
-              >
+              <NuxtLink class="admin-btn admin-btn--ghost" :to="`/admin/albums/${album.id}`">{{
+                $t('admin-media.albumList.edit')
+              }}</NuxtLink>
               <button
                 v-if="album.status === 'published'"
                 type="button"
@@ -137,36 +133,13 @@
         <p class="admin-albums__notice">{{ $t('admin-media.albumList.loginRequired') }}</p>
       </template>
     </ClientOnly>
-    <AdminAlbumEditorModal
-      v-if="albumModalOpen"
-      :open="albumModalOpen"
-      :album-id="editingAlbumId"
-      @close="closeAlbumModal"
-      @saved="load"
-    />
   </section>
 </template>
 <script setup lang="ts">
-import type { ManagedAlbum } from '~/features/album/types'
-
 definePageMeta({ layout: 'admin' })
 const { t } = useI18n()
 useSeoMeta({ title: () => t('admin-media.albumList.title'), robots: 'noindex, nofollow' })
-const { data, pending, error, notice, busy, query, filter, mutate, load, isLoggedIn, stale } = useAdminAlbums()
-const albumModalOpen = ref(false)
-const editingAlbumId = ref<number | null>(null)
-function openCreate() {
-  editingAlbumId.value = null
-  albumModalOpen.value = true
-}
-function openEdit(album: ManagedAlbum) {
-  editingAlbumId.value = album.id
-  albumModalOpen.value = true
-}
-function closeAlbumModal() {
-  albumModalOpen.value = false
-  editingAlbumId.value = null
-}
+const { data, pending, error, notice, busy, query, filter, mutate, isLoggedIn, stale } = useAdminAlbums()
 </script>
 <style scoped lang="scss">
 .admin-albums {

@@ -67,11 +67,13 @@
         </li>
       </ul>
     </section>
+    <AboutCustomSection v-for="section in visible.customSections" :key="section.id" :section="section" />
   </div>
 </template>
 <script setup lang="ts">
 import type { AboutSettings } from '~/features/about/types'
 import { aboutSectionLabel, localizeAbout, publicAbout } from '~/features/about/settings'
+import AboutCustomSection from './AboutCustomSection.vue'
 import { renderFlashMarkdown } from '~/utils/flashMarkdown'
 const { t, locale } = useI18n()
 const siteUrl = useSiteUrl()

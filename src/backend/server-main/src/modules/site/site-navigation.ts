@@ -7,6 +7,7 @@
 import { IsBoolean, IsIn, IsString, MaxLength, MinLength, ValidateIf } from 'class-validator'
 import { msg, siteDefaultLocale, type ApiLocale, type LocalizedMessage } from '../../common/i18n'
 import { defaultQuoteSettings, normalizeQuoteApi, normalizeQuotes, withQuoteDefaults, type QuoteSource } from './site-quote-settings'
+import { insertMissingRouteNavItem } from './site-navigation-merge'
 
 /** 内置路由模块清单；导航只控制展示与顺序，路由本身始终可访问 */
 export const SITE_NAV_KEYS = [
@@ -16,6 +17,7 @@ export const SITE_NAV_KEYS = [
   'gallery',
   'albums',
   'flash',
+  'moments',
   'links',
   'guestbook',
   'subscriptions',
@@ -189,7 +191,7 @@ function normalizeNavItem(item: unknown, keys: Set<string>, urls: Set<string>): 
   return fail(msg('site.navItemTypeInvalid'))
 }
 
-/** 导航：外链数量受限，缺失的内置模块按显示追加到末尾 */
+/** 导航：外链数量受限，缺失的内置模块按默认相邻位置补齐 */
 function normalizeNavigation(value: unknown): SiteNavItem[] {
   if (!Array.isArray(value)) fail(msg('site.navFormatInvalid'))
   const keys = new Set<string>()
@@ -197,7 +199,7 @@ function normalizeNavigation(value: unknown): SiteNavItem[] {
   const navigation: SiteNavItem[] = []
   for (const item of value as unknown[]) navigation.push(normalizeNavItem(item, keys, urls))
   if (urls.size > SITE_LIMITS.externalNav) fail(msg('site.navExternalTooMany', { max: SITE_LIMITS.externalNav }))
-  for (const key of SITE_NAV_KEYS) if (!keys.has(key)) navigation.push({ type: 'route', key, visible: true })
+  for (const key of SITE_NAV_KEYS) if (!keys.has(key)) insertMissingRouteNavItem(navigation, SITE_NAV_KEYS, key)
   return navigation
 }
 
@@ -246,7 +248,7 @@ function normalizeFilingFields(
 
 /**
  * 校验并规范化调用方提供的新字段；未提供的字段保持 undefined，由调用方决定沿用当前值。
- * 只保留每种条目允许的键，内置模块缺失时按显示追加到末尾，首页不能隐藏。
+ * 只保留每种条目允许的键，内置模块缺失时按默认相邻位置补齐，首页不能隐藏。
  */
 export function normalizeSiteExtrasInput(input: Partial<Record<keyof SiteExtrasValues, unknown>>) {
   const result: Partial<SiteExtrasValues> = {}
@@ -259,7 +261,7 @@ export function normalizeSiteExtrasInput(input: Partial<Record<keyof SiteExtrasV
   return result
 }
 
-/** 读取时补齐缺失字段；历史上已经校验过的值原样保留，未知模块剔除、缺失模块追加 */
+/** 读取时补齐缺失字段；历史上已经校验过的值原样保留，未知模块剔除、缺失模块按相邻位置补齐 */
 export function withSiteExtrasDefaults<T extends Partial<SiteExtrasValues>>(values: T): T & SiteExtrasValues {
   const defaults = defaultSiteExtras()
   const navigation = Array.isArray(values.navigation)
@@ -269,7 +271,7 @@ export function withSiteExtrasDefaults<T extends Partial<SiteExtrasValues>>(valu
     : defaults.navigation
   for (const key of SITE_NAV_KEYS)
     if (!navigation.some((item) => item.type === 'route' && item.key === key))
-      navigation.push({ type: 'route', key, visible: true })
+      insertMissingRouteNavItem(navigation, SITE_NAV_KEYS, key)
   return {
     ...values,
     navigation,

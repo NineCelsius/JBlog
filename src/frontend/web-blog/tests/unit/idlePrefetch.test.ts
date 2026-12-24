@@ -25,15 +25,19 @@ describe('是否空闲预取', () => {
 })
 
 describe('预取目标', () => {
-  const allVisible = ['/', '/archive', '/projects', '/flash', '/guestbook', '/about']
+  const allVisible = ['/', '/archive', '/projects', '/moments', '/albums', '/flash', '/guestbook', '/about']
 
   it('取主入口并排除当前页，保持主入口顺序', () => {
-    expect(idlePrefetchTargets(MOBILE_PRIMARY_PATHS, allVisible, '/')).toEqual(['/archive', '/flash', '/guestbook'])
-    expect(idlePrefetchTargets(MOBILE_PRIMARY_PATHS, allVisible, '/archive/')).toEqual(['/', '/flash', '/guestbook'])
+    expect(idlePrefetchTargets(MOBILE_PRIMARY_PATHS, allVisible, '/')).toEqual(['/moments', '/albums', '/flash'])
+    expect(idlePrefetchTargets(MOBILE_PRIMARY_PATHS, allVisible, '/moments')).toEqual(['/', '/albums', '/flash'])
   })
 
   it('站点导航隐藏的栏目不预取', () => {
-    expect(idlePrefetchTargets(MOBILE_PRIMARY_PATHS, ['/', '/archive', '/about'], '/about')).toEqual(['/', '/archive'])
+    expect(idlePrefetchTargets(MOBILE_PRIMARY_PATHS, ['/', '/moments', '/albums'], '/about')).toEqual([
+      '/',
+      '/moments',
+      '/albums',
+    ])
   })
 
   it('非主入口页面停留时照常预取全部可见主入口，路径规范化后去重', () => {

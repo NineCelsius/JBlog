@@ -17,10 +17,17 @@ export async function importFlashes(
   current: ContentImportPlan,
   payload: ContentPackage,
   result: ContentImportResult,
+  typeMap: Map<string, string>,
 ): Promise<void> {
   for (const source of payload.flashes) {
     if (current.flashes.find((flash) => flash.sourceId === source.sourceId)!.skip) continue
-    const saved = await flashes.save(null, { ...source.values, isDraft: true, isArchived: false })
+    const mappedType = source.values.type ? (typeMap.get(source.values.type) ?? source.values.type) : undefined
+    const saved = await flashes.save(null, {
+      ...source.values,
+      ...(mappedType ? { type: mappedType } : {}),
+      isDraft: true,
+      isArchived: false,
+    })
     const note = await em.findOneOrFail(FlashNote, { id: saved.id })
     note.createdAt = new Date(source.createdAt)
     for (const comment of source.comments) {

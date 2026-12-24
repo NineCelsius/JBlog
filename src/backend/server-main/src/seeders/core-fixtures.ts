@@ -12,6 +12,7 @@ import { PostRevisionsService } from '../modules/post/post-revisions.service'
 import { SavePostDto } from '../modules/post/dto/save-post.dto'
 import { AdminFlashService } from '../modules/flash/admin-flash.service'
 import { FlashService } from '../modules/flash/flash.service'
+import { FlashTypeService } from '../modules/flash/flash-type.service'
 import { MomentWriteService } from '../modules/moment/moment-write.service'
 import { MomentReadService } from '../modules/moment/moment-read.service'
 import { Post } from '../entities/post.entity'
@@ -487,7 +488,7 @@ export async function seedCoreFixtures(
   const sceneImages = (names: readonly string[]) =>
     names.map((name) => assets.get(name)).filter((url): url is string => !!url)
   const posts = new AdminPostService(em, new PostRevisionsService(em))
-  const flashes = new AdminFlashService(em, new FlashService(em))
+  const flashes = new AdminFlashService(em, new FlashService(em), new FlashTypeService(em))
   const moments = new MomentWriteService(em, new MomentReadService(em))
   let primaryPost: string | null = null,
     primaryFlash: string | null = null,

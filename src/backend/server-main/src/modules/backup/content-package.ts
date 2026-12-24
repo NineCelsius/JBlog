@@ -15,7 +15,9 @@ import {
   parsePackageRoot,
 } from './content-package-version-gate'
 import {
+  assertFlashTypeReferences,
   parsePackageFlashes,
+  parsePackageFlashTypes,
   parsePackageGuestbook,
   parsePackageMoments,
   parsePackagePosts,
@@ -28,6 +30,7 @@ import {
   type ContentPackage,
   type PackageComment,
   type PackageFlash,
+  type PackageFlashType,
   type PackageGalleryPhoto,
   type PackageGuestbook,
   type PackageImagePrompt,
@@ -44,6 +47,7 @@ export type {
   ContentPackage,
   PackageComment,
   PackageFlash,
+  PackageFlashType,
   PackageGalleryPhoto,
   PackageGuestbook,
   PackageImagePrompt,
@@ -76,6 +80,8 @@ export async function parseContentPackage(buffer: Buffer): Promise<ContentPackag
 
   const { posts, commentsCount: postComments } = parsePackagePosts(source.posts, relations)
   const { flashes, commentsCount: flashComments } = parsePackageFlashes(source.flashes, version)
+  const flashTypes = parsePackageFlashTypes(source.flashTypes, version)
+  assertFlashTypeReferences(flashes, flashTypes)
   const { moments, commentsCount: momentComments } = parsePackageMoments(source.moments, version, posts)
   const guestbook = parsePackageGuestbook(source.guestbook, version)
 
@@ -96,12 +102,13 @@ export async function parseContentPackage(buffer: Buffer): Promise<ContentPackag
 
   return {
     format: 'tixxin-content',
-    version: 22,
+    version: 24,
     omittedRelations,
     exportedAt: date(source.exportedAt, 'package.fieldExportedAt'),
     mediaIncluded,
     posts,
     flashes,
+    flashTypes,
     moments,
     guestbook,
     gallery,

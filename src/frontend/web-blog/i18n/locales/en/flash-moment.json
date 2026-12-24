@@ -249,6 +249,18 @@
       "owner": "Author",
       "homepage": "Homepage"
     },
+    "dynamic": {
+      "tabsLabel": "Activity sections"
+    },
+    "access": {
+      "title": "Updates",
+      "seoTitle": "Updates",
+      "passwordPlaceholder": "Enter password",
+      "submit": "Submit",
+      "submitting": "Checking…",
+      "required": "Enter the password",
+      "failed": "Couldn't verify the password. Try again."
+    },
     "dreams": {
       "title": "Dreams",
       "seoTitle": "Dreams",

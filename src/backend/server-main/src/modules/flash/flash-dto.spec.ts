@@ -40,7 +40,7 @@ describe('后台闪念 DTO', () => {
     ['content', 'isString'],
     ['tags', 'isArray'],
     ['images', 'isArray'],
-    ['type', 'isIn'],
+    ['type', 'isString'],
     ['isPinned', 'isBoolean'],
     ['isArchived', 'isBoolean'],
     ['isDraft', 'isBoolean'],
@@ -71,12 +71,19 @@ describe('后台闪念 DTO', () => {
       expectDtoInvalid(SaveFlashDto, { [field]: [value] }, field, 'isString')
   })
 
-  it.each(FLASH_TYPES)('接受闪念类型 %s', (type) => {
+  it.each(FLASH_TYPES)('接受内置闪念类型 %s', (type) => {
     expectDtoValid(SaveFlashDto, { type })
   })
 
-  it('拒绝未知枚举、非布尔标记和系统字段', () => {
-    for (const type of ['draft', 'IDEA', '', 1, false, {}]) expectDtoInvalid(SaveFlashDto, { type }, 'type', 'isIn')
+  it('接受后台追加的自定义类型值，仍拒绝错误类型与超长值', () => {
+    expectDtoValid(SaveFlashDto, { type: 'custom-a1b2c3d4e5' })
+    expectDtoValid(SaveFlashDto, { type: 'a'.repeat(64) })
+    for (const type of [1, false, {}]) expectDtoInvalid(SaveFlashDto, { type }, 'type', 'isString')
+    expectDtoInvalid(SaveFlashDto, { type: '' }, 'type', 'minLength')
+    expectDtoInvalid(SaveFlashDto, { type: 'a'.repeat(65) }, 'type', 'maxLength')
+  })
+
+  it('拒绝未知标记和系统字段', () => {
     for (const field of ['isPinned', 'isArchived', 'isDraft']) {
       for (const value of [true, false]) expectDtoValid(SaveFlashDto, { [field]: value })
       for (const value of ['true', 'false', 0, 1, {}, []])

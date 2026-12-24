@@ -52,6 +52,27 @@ export interface AboutSection {
   updatedAt?: string
   items: AboutItem[]
 }
+/** 自定义栏目的展示方式：卡片、列表或标签 */
+export type AboutCustomLayout = 'card' | 'list' | 'tag'
+/** 自定义栏目可调整顺序的字段；标签式只用标题与说明 */
+export const ABOUT_CUSTOM_FIELDS = ['title', 'period', 'detail'] as const
+export type AboutCustomField = (typeof ABOUT_CUSTOM_FIELDS)[number]
+/** 自定义栏目条目在通用条目上增加起止日期，列表式按日期生成时间段 */
+export interface AboutCustomItem extends AboutItem {
+  startDate?: string
+  endDate?: string
+}
+export interface AboutCustomSection {
+  /** 稳定 id：小写字母、数字与连字符，用于标签切换与三方合并 */
+  id: string
+  title: string
+  titleEn?: string
+  layout: AboutCustomLayout
+  visible: boolean
+  /** 卡片与列表里的字段从上到下的顺序；缺省按标题、补充文字、说明 */
+  fieldOrder?: AboutCustomField[]
+  items: AboutCustomItem[]
+}
 export interface AboutSupportMethod {
   label: string
   /** 打赏或赞助页面的 http(s) 地址，空串表示没有 */
@@ -70,6 +91,8 @@ export interface AboutSettings {
   visible: boolean
   introduction: string
   sections: AboutSection[]
+  /** 固定栏目之外由博主命名的栏目；后加字段，旧数据缺失时按空数组读取 */
+  customSections?: AboutCustomSection[]
   en?: { introduction: string }
   /** 关于页展示本站信息（运行天数与内容统计） */
   showSiteInfo?: boolean

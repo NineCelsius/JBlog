@@ -100,6 +100,7 @@
 <script setup lang="ts">
 import type { FlashNoteDraft, FlashType } from '~/features/flash/types'
 import { useFlashEditorForm } from '~/features/flash/useFlashEditorForm'
+import { useFlashTypes } from '~/features/flash/useFlashTypes'
 
 const props = withDefaults(
   defineProps<{ submitting?: boolean; initial?: FlashNoteDraft | null; maxLength?: number }>(),
@@ -111,12 +112,14 @@ const emit = defineEmits<{
   dirty: [dirty: boolean]
 }>()
 
-const { t } = useI18n()
-const moods = computed<{ id: FlashType; icon: string; label: string }[]>(() => [
-  { id: 'idea', icon: 'lucide:lightbulb', label: t('flash-moment.flashType.idea') },
-  { id: 'todo', icon: 'lucide:check-circle', label: t('flash-moment.flashType.todo') },
-  { id: 'memo', icon: 'lucide:file-text', label: t('flash-moment.flashType.memo') },
-])
+const flashTypes = useFlashTypes()
+const moods = computed<{ id: FlashType; icon: string; label: string }[]>(() =>
+  flashTypes.items.value.map((item) => ({
+    id: item.value,
+    icon: flashTypes.icon(item.value),
+    label: flashTypes.label(item.value),
+  })),
+)
 
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 

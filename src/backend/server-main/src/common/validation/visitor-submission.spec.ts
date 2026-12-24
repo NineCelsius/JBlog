@@ -7,6 +7,7 @@ import type { CommentService } from '../../modules/comment/comment.service'
 import { CreateCommentDto } from '../../modules/comment/dto/create-comment.dto'
 import { FlashController } from '../../modules/flash/flash.controller'
 import type { FlashService } from '../../modules/flash/flash.service'
+import type { FlashTypeService } from '../../modules/flash/flash-type.service'
 import { CreateFlashCommentDto } from '../../modules/flash/dto/create-flash-comment.dto'
 import { AdminGuestbookController } from '../../modules/guestbook/admin-guestbook.controller'
 import type { AdminGuestbookBatchService } from '../../modules/guestbook/admin-guestbook-batch.service'
@@ -62,7 +63,10 @@ const cases = [
     body: { authorName: '远山', content: '记下这个想法', authorAvatar: '/avatar.svg' },
     setup: () => {
       const addComment = jest.fn().mockResolvedValue(saved)
-      const controller = new FlashController({ addComment } as unknown as FlashService)
+      const controller = new FlashController(
+        { addComment } as unknown as FlashService,
+        {} as unknown as FlashTypeService,
+      )
       return {
         write: addComment,
         invoke: (body: Record<string, unknown>) =>

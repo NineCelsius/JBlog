@@ -1,6 +1,14 @@
 /** @file editor.ts @description 关于页资料的三方合并与恢复副本结构校验；按栏目合并，不凭条目索引猜测身份 */
-import { ABOUT_SECTION_KINDS, aboutSectionLabelKeys, emptyAbout } from './settings'
-import type { AboutItem, AboutSection, AboutSettings, AboutSupport } from './types'
+import { ABOUT_CUSTOM_FIELDS } from './types'
+import { ABOUT_CUSTOM_LAYOUTS, ABOUT_SECTION_KINDS, aboutSectionLabelKeys, emptyAbout } from './settings'
+import type {
+  AboutCustomItem,
+  AboutCustomSection,
+  AboutItem,
+  AboutSection,
+  AboutSettings,
+  AboutSupport,
+} from './types'
 
 type Choose = <T>(before: T, input: T, latest: T, path: string) => T
 
@@ -9,6 +17,41 @@ export interface AboutMergeTools {
   choose: Choose
   equal: (left: unknown, right: unknown) => boolean
   conflicts: string[]
+}
+/** 自定义栏目按稳定 id 合并；顺序只在三方都存在的栏目之间比较，新增或删除不误判为重排 */
+function mergeCustomSections(
+  versions: { base?: AboutSettings; local?: AboutSettings; server?: AboutSettings },
+  { choose, equal, conflicts }: AboutMergeTools,
+): AboutCustomSection[] {
+  const before = versions.base?.customSections ?? []
+  const input = versions.local?.customSections ?? []
+  const latest = versions.server?.customSections ?? []
+  const ids = new Set([...before, ...input, ...latest].map((section) => section.id))
+  const merged = new Map<string, AboutCustomSection>()
+  for (const id of ids) {
+    const section = choose(
+      before.find((item) => item.id === id),
+      input.find((item) => item.id === id),
+      latest.find((item) => item.id === id),
+      `about.custom.${id}`,
+    )
+    if (section) merged.set(id, section)
+  }
+  const common = before
+    .map((section) => section.id)
+    .filter((id) => input.some((item) => item.id === id) && latest.some((item) => item.id === id))
+  const order = (items: AboutCustomSection[]) => items.map((section) => section.id).filter((id) => common.includes(id))
+  const localReordered = !equal(order(before), order(input))
+  if (
+    localReordered &&
+    !equal(order(before), order(latest)) &&
+    !equal(order(input), order(latest))
+  )
+    conflicts.push('about.customSections.order')
+  const ordered = [...(localReordered ? input : latest), ...input, ...latest]
+  return [...new Set(ordered.map((section) => section.id))].flatMap((id) =>
+    merged.has(id) ? [merged.get(id)!] : [],
+  )
 }
 export function mergeAbout(
   versions: { base?: AboutSettings; local?: AboutSettings; server?: AboutSettings },
@@ -46,12 +89,14 @@ export function mergeAbout(
   const en = choose(before.en, input.en, latest.en, 'about.en')
   const showSiteInfo = choose(before.showSiteInfo, input.showSiteInfo, latest.showSiteInfo, 'about.showSiteInfo')
   const support = choose(before.support, input.support, latest.support, 'about.support')
+  const customSections = mergeCustomSections(versions, { choose, equal, conflicts })
   return {
     visible: choose(before.visible, input.visible, latest.visible, 'about.visible'),
     introduction: choose(before.introduction, input.introduction, latest.introduction, 'about.introduction'),
     sections: [...new Set(ordered.map((section) => section.kind))].flatMap((kind) =>
       sections.has(kind) ? [sections.get(kind)!] : [],
     ),
+    ...(customSections.length ? { customSections } : {}),
     ...(en ? { en } : {}),
     ...(showSiteInfo !== undefined ? { showSiteInfo } : {}),
     ...(support ? { support } : {}),
@@ -92,6 +137,41 @@ function isSupport(support: AboutSupport) {
     )
   )
 }
+const isoDay = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+function isCustomItem(entry: AboutCustomItem | null | undefined) {
+  if (!isItem(entry)) return false
+  return (
+    optional(entry.startDate, (value) => value === '' || isoDay(value)) &&
+    optional(entry.endDate, (value) => value === '' || isoDay(value))
+  )
+}
+function isCustomSection(section: AboutCustomSection | null | undefined) {
+  return (
+    !!section &&
+    typeof section.id === 'string' &&
+    /^[a-z0-9][a-z0-9-]{0,47}$/.test(section.id) &&
+    typeof section.title === 'string' &&
+    section.title.length > 0 &&
+    section.title.length <= 40 &&
+    optional(section.titleEn, (value) => text(value, 40)) &&
+    ABOUT_CUSTOM_LAYOUTS.includes(section.layout) &&
+    typeof section.visible === 'boolean' &&
+    optional(
+      section.fieldOrder,
+      (value) =>
+        Array.isArray(value) &&
+        value.length <= 3 &&
+        new Set(value).size === value.length &&
+        value.every(
+          (field) => typeof field === 'string' && (ABOUT_CUSTOM_FIELDS as readonly string[]).includes(field),
+        ),
+    ) &&
+    Array.isArray(section.items) &&
+    section.items.length <= 30 &&
+    section.items.every(isCustomItem) &&
+    section.items.every((item) => !item.startDate || !item.endDate || item.endDate >= item.startDate)
+  )
+}
 /** 恢复副本中的关于页只做结构检查，具体规则由服务端校验 */
 export function isAboutSettings(about: AboutSettings | undefined): boolean {
   if (about === undefined) return true
@@ -114,6 +194,14 @@ export function isAboutSettings(about: AboutSettings | undefined): boolean {
         Array.isArray(section.items) &&
         section.items.length <= 30 &&
         section.items.every(isItem),
+    ) &&
+    optional(
+      about.customSections,
+      (sections) =>
+        Array.isArray(sections) &&
+        sections.length <= 6 &&
+        new Set(sections.map((section) => section?.id)).size === sections.length &&
+        sections.every(isCustomSection),
     )
   )
 }

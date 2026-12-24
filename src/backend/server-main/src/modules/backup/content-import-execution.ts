@@ -12,6 +12,7 @@ import type { MediaStorage } from '../media/media-storage'
 import { lockMedia } from '../media/media-references'
 import type { AdminPostService } from '../post/admin-post.service'
 import type { AdminFlashService } from '../flash/admin-flash.service'
+import type { FlashTypeService } from '../flash/flash-type.service'
 import type { SiteSettingsService } from '../site/site-settings.service'
 import type { CommentModerationService } from '../comment/comment-moderation.service'
 import { msg, zh, type ApiLocale } from '../../common/i18n'
@@ -44,6 +45,7 @@ export async function applyImportPayload(params: {
   storage: MediaStorage
   posts: AdminPostService
   flashes: AdminFlashService
+  flashTypes: FlashTypeService
   sites: SiteSettingsService
   comments: CommentModerationService
   current: ContentImportPlan
@@ -51,7 +53,8 @@ export async function applyImportPayload(params: {
   written: string[]
   includeSettings: boolean
 }): Promise<ContentImportResult> {
-  const { em, storage, posts, flashes, sites, comments, current, payload, written, includeSettings } = params
+  const { em, storage, posts, flashes, flashTypes, sites, comments, current, payload, written, includeSettings } =
+    params
   const result: ContentImportResult = {
     posts: [],
     flashes: [],
@@ -69,8 +72,11 @@ export async function applyImportPayload(params: {
   }
   await importMediaAssets(em, storage, current, payload, written, result)
   await importTaxonomies(em, payload)
+  // 先把自定义类型落到目标站点，闪念再按新编号写入；同名类型复用已有编号。
+  const typeMap = new Map<string, string>()
+  for (const item of payload.flashTypes) typeMap.set(item.value, await flashTypes.resolveForImport(item.label, em))
   await importPosts(em, posts, current, payload, result)
-  await importFlashes(em, flashes, current, payload, result)
+  await importFlashes(em, flashes, current, payload, result, typeMap)
   await importMoments(em, payload, current, result)
   await importGuestbook(em, payload, current, result)
   await importGallery(em, payload, current, result)

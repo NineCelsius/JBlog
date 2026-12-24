@@ -81,7 +81,8 @@
 import type { FlashNote, FlashCommentSubmission } from '~/features/flash/types'
 import { renderFlashMarkdown } from '~/utils/flashMarkdown'
 import { publishedCommentCount } from '~/features/flash/comments'
-import { FLASH_TYPE_META, formatFlashRelative } from '~/features/flash/date'
+import { formatFlashRelative } from '~/features/flash/date'
+import { useFlashTypes } from '~/features/flash/useFlashTypes'
 const staticSite = useStaticSite()
 
 const props = withDefaults(
@@ -113,6 +114,7 @@ defineEmits<{
 }>()
 
 const { t } = useI18n()
+const flashTypes = useFlashTypes()
 
 const commentOpen = ref(false)
 const liked = computed(() => !!props.note.liked)
@@ -135,8 +137,11 @@ const relativeTime = computed(() => {
 })
 
 const typeMeta = computed(() => {
-  const meta = props.note.type ? FLASH_TYPE_META[props.note.type] : undefined
-  return meta ? { icon: meta.icon, label: t(meta.labelKey) } : undefined
+  const value = props.note.type
+  // 随记是默认类型，不在卡片上重复标注；内置与自定义类型按字典展示。
+  if (!value || value === 'memo') return undefined
+  if (!flashTypes.items.value.some((item) => item.value === value)) return undefined
+  return { icon: flashTypes.icon(value), label: flashTypes.label(value) }
 })
 
 /** 轻量 markdown 渲染 —— 覆盖编辑器工具栏支持的子集 */

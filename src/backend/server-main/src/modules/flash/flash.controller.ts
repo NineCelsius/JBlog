@@ -11,10 +11,14 @@ import { validateVisitorSubmission } from '../../common/validation/visitor-submi
 import { CreateFlashCommentDto } from './dto/create-flash-comment.dto'
 import { QueryFlashDto, SearchFlashDto } from './dto/query-flash.dto'
 import { FlashListResult, FlashNoteDto, FlashOverview, FlashService } from './flash.service'
+import { FlashTypeService } from './flash-type.service'
 
 @Controller('flashes')
 export class FlashController {
-  constructor(private readonly flashService: FlashService) {}
+  constructor(
+    private readonly flashService: FlashService,
+    private readonly flashTypes: FlashTypeService,
+  ) {}
 
   @Get()
   list(@Query() query: QueryFlashDto, @VisitorIdHash({ optional: true }) visitor: string): Promise<FlashListResult> {
@@ -32,6 +36,12 @@ export class FlashController {
   @Header('Cache-Control', 'private, no-store')
   overview(@VisitorIdHash({ optional: true }) visitor: string): Promise<FlashOverview> {
     return this.flashService.overview(visitor)
+  }
+
+  /** 类型字典供编辑器、筛选和卡片展示；静态路由必须先于 :id。 */
+  @Get('types')
+  types(): Promise<{ items: { value: string; label: string; builtin: boolean }[] }> {
+    return this.flashTypes.list()
   }
 
   @Get(':id')

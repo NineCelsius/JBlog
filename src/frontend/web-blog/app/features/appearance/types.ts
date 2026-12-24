@@ -15,7 +15,7 @@ export type ContentTransitionPreset = (typeof CONTENT_TRANSITION_PRESETS)[number
 export const SIDEBAR_ANIMATION_PRESETS = ['fade-in-up', 'scale', 'fade', 'none'] as const
 export type SidebarAnimationPreset = (typeof SIDEBAR_ANIMATION_PRESETS)[number]
 
-export const COLOR_MODE_TRANSITION_PRESETS = ['fade', 'circle', 'blur', 'none'] as const
+export const COLOR_MODE_TRANSITION_PRESETS = ['fade', 'circle', 'blur', 'droplet', 'rain', 'diwali', 'none'] as const
 export type ColorModeTransitionPreset = (typeof COLOR_MODE_TRANSITION_PRESETS)[number]
 
 export interface AppearanceOption<T extends string> {
@@ -69,6 +69,9 @@ export const COLOR_MODE_TRANSITION_OPTIONS: AppearanceOption<ColorModeTransition
   appearanceOption('colorModeTransition', 'fade', 'lucide:sparkles'),
   appearanceOption('colorModeTransition', 'circle', 'lucide:circle'),
   appearanceOption('colorModeTransition', 'blur', 'lucide:aperture'),
+  appearanceOption('colorModeTransition', 'droplet', 'lucide:droplet'),
+  appearanceOption('colorModeTransition', 'rain', 'lucide:cloud-rain'),
+  appearanceOption('colorModeTransition', 'diwali', 'lucide:party-popper'),
   appearanceOption('colorModeTransition', 'none', 'lucide:slash'),
 ]
 

@@ -10,6 +10,7 @@ export const auditMessages = defineMessages({
   'audit.action.authLogin': { zh: '登录', en: 'Sign in' },
   'audit.action.authLogout': { zh: '退出会话', en: 'Sign out of session' },
   'audit.action.authPassword': { zh: '修改密码', en: 'Change password' },
+  'audit.action.authDynamicPassword': { zh: '修改动态访问密码', en: 'Change updates access password' },
   'audit.action.authPasswordReset': { zh: '命令行重置密码', en: 'Reset password from CLI' },
   'audit.action.authRefreshReuse': { zh: '刷新令牌重放并撤销会话', en: 'Refresh token replay; session revoked' },
   'audit.action.sessionRevoke': { zh: '撤销会话', en: 'Revoke session' },

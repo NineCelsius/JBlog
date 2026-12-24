@@ -12,6 +12,8 @@ import {
   UseGuards,
 } from '@nestjs/common'
 import { AdminAuthGuard } from '../../common/guards/admin-auth.guard'
+import { DynamicAccessGuard } from '../dynamic-access/dynamic-access.guard'
+import { PrivacyScope } from '../dynamic-access/privacy-scope.decorator'
 import { AlbumService } from './album.service'
 import {
   AdminAlbumQuery,
@@ -23,6 +25,8 @@ import {
 } from './album.dto'
 
 @Controller('albums')
+@UseGuards(DynamicAccessGuard)
+@PrivacyScope('albums')
 export class AlbumController {
   constructor(private readonly albums: AlbumService) {}
   @Get() list(@Query() query: AlbumQuery) {

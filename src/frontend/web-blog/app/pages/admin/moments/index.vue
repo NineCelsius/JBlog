@@ -1,4 +1,4 @@
-<!-- @file index.vue @description 朋友圈管理页面，包含状态筛选、版本化操作与评论审核 -->
+<!-- @file index.vue @description 朋友圈管理列表页；与忆梦各自独立文件，数据按 content kind 读取 -->
 <template>
   <section class="admin-moments">
     <AdminPageHeader :title="pageTitle" :intro="pageIntro">
@@ -154,7 +154,7 @@
 </template>
 <script setup lang="ts">
 import type { ManagedMoment } from '~/features/moment/types'
-definePageMeta({ layout: 'admin', alias: ['/admin/dreams'] })
+definePageMeta({ layout: 'admin' })
 const { t } = useI18n()
 const { kind, adminBase } = useTimeline()
 const pageTitle = computed(() => t(kind.value === 'dream' ? 'admin-system.nav.dreams' : 'admin-content.moments.title'))

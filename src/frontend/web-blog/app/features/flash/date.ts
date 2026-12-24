@@ -6,12 +6,6 @@
  */
 import { DEFAULT_SITE_TIME_ZONE, siteDayKey } from '~/features/site/timeZone'
 
-// 类型元信息：idea/todo 显示，memo 默认态隐藏避免冗余
-export const FLASH_TYPE_META: Record<string, { icon: string; labelKey: string } | undefined> = {
-  idea: { icon: 'lucide:lightbulb', labelKey: 'flash-moment.flashType.idea' },
-  todo: { icon: 'lucide:check-square', labelKey: 'flash-moment.flashType.todo' },
-}
-
 /** 闪念日历日期：挂载前后都按站点时区，SSR 与水合首帧一致 */
 export function formatFlashCalendarDate(
   iso: string,

@@ -54,8 +54,10 @@ defineEmits<{
 
 .fed__moods {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.125rem;
+  max-width: 100%;
   background: var(--surface-2);
   border-radius: $radius-full;
   padding: 0.1875rem;

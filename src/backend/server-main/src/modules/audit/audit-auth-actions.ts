@@ -8,6 +8,7 @@ export const authAuditActionKeys: Readonly<Record<string, MessageKey>> = {
   'auth.login': 'audit.action.authLogin',
   'auth.logout': 'audit.action.authLogout',
   'auth.password': 'audit.action.authPassword',
+  'auth.dynamic-password': 'audit.action.authDynamicPassword',
   'auth.password-reset': 'audit.action.authPasswordReset',
   'auth.refresh-reuse': 'audit.action.authRefreshReuse',
   'session.revoke': 'audit.action.sessionRevoke',

@@ -22,7 +22,14 @@
         :description="$t('layout.site.staleNotice')"
         @retry="refreshSite()"
       />
-      <NuxtPage :transition="false" />
+      <CommonPrivacyAccessGate
+        v-if="privacyGate"
+        :title-key="privacyTitleKey"
+        :header-key="privacyScope || 'privacy'"
+        :unlock="unlock"
+        @unlocked="markUnlocked"
+      />
+      <NuxtPage v-else :transition="false" />
     </div>
   </ThemeComponent>
   <ThemeComponent name="ThemeAccessory" />
@@ -32,12 +39,33 @@
 </template>
 
 <script setup lang="ts">
+import { privacyScopeForPath, privacyScopeTitleKey } from '~/features/privacy/scopes'
+
 const { error: siteError, pending: sitePending, refresh: refreshSite } = useSiteSettings()
 const pageHost = ref<HTMLElement | null>(null)
 // 切页期间旧内容保持可见、可操作，不再显示"正在加载内容"提示；加载进度由顶部进度条承担
 usePageMotion(pageHost)
 
 const route = useRoute()
+const {
+  unlocked: privacyUnlocked,
+  configured: privacyConfigured,
+  protectedScopes: privacyScopes,
+  checked: privacyChecked,
+  check: checkPrivacy,
+  unlock,
+  markUnlocked,
+} = useDynamicAccess()
+const privacyScope = computed(() => privacyScopeForPath(route.path))
+const privacyRequired = computed(
+  () => !!privacyScope.value && privacyConfigured.value && privacyScopes.value.includes(privacyScope.value),
+)
+const privacyGate = computed(() => privacyRequired.value && !privacyUnlocked.value)
+const privacyTitleKey = computed(() =>
+  privacyScope.value ? privacyScopeTitleKey(privacyScope.value) : 'layout.nav.home',
+)
+if (!privacyChecked.value || (import.meta.client && privacyConfigured.value && !privacyUnlocked.value))
+  await checkPrivacy()
 useRouteFocus()
 const { enable: enableFullbleed, disable: disableFullbleed } = useFullbleedPage()
 

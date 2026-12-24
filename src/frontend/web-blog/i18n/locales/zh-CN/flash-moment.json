@@ -249,6 +249,18 @@
       "owner": "博主",
       "homepage": "主页"
     },
+    "dynamic": {
+      "tabsLabel": "动态内容分类"
+    },
+    "access": {
+      "title": "动态",
+      "seoTitle": "动态",
+      "passwordPlaceholder": "请输入密码",
+      "submit": "提交",
+      "submitting": "正在验证…",
+      "required": "请输入密码",
+      "failed": "密码验证失败，请稍后重试"
+    },
     "dreams": {
       "title": "忆梦",
       "seoTitle": "忆梦",

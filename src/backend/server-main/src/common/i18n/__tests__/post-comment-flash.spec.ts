@@ -21,6 +21,7 @@ import type { CommentService } from '../../../modules/comment/comment.service'
 import type { CommentModerationService } from '../../../modules/comment/comment-moderation.service'
 import { AdminFlashService } from '../../../modules/flash/admin-flash.service'
 import type { FlashService } from '../../../modules/flash/flash.service'
+import type { FlashTypeService } from '../../../modules/flash/flash-type.service'
 
 async function rejected(run: () => unknown): Promise<HttpException> {
   try {
@@ -120,7 +121,7 @@ describe('文章、评论与闪念的英文异常', () => {
       message: 'The start date cannot be later than the end date',
     })
 
-    const flashes = new AdminFlashService({} as EntityManager, {} as FlashService)
+    const flashes = new AdminFlashService({} as EntityManager, {} as FlashService, {} as FlashTypeService)
     const empty = await rejected(() => flashes.save(null, { content: '' } as Parameters<AdminFlashService['save']>[1]))
     expect(empty.message).toBe('闪念内容不能为空')
     expect(english(empty)).toBe('The flash note content cannot be empty')

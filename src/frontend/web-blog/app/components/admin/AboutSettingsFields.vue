@@ -7,12 +7,22 @@
         <legend>{{ t('admin-system.siteAbout.sectionsLegend') }}</legend>
         <p>{{ t('admin-system.siteAbout.sectionsHint') }}</p>
         <AdminClipPathTabs
-          v-if="value.sections.length"
           :items="tabItems"
-          :model-value="activeKind"
+          :model-value="activeTab"
           :aria-label="t('admin-system.siteAbout.sectionsLabel')"
-          @update:model-value="activeKind = $event"
+          @update:model-value="activeTab = $event"
         >
+          <template #action>
+            <button
+              type="button"
+              class="about-fields__add"
+              :disabled="disabled || customSections.length >= 6"
+              :title="customSections.length >= 6 ? t('admin-system.siteAbout.custom.limit') : undefined"
+              @click="openCreate"
+            >
+              <Icon name="lucide:plus" size="15" aria-hidden="true" />{{ t('admin-system.siteAbout.custom.add') }}
+            </button>
+          </template>
           <div v-if="activeSection?.kind === 'now'" class="about-fields__profile">
             <p>{{ t('admin-system.siteAbout.hint') }}</p>
             <label class="about-fields__toggle"
@@ -135,8 +145,34 @@
               }}
             </button>
           </fieldset>
+          <AboutCustomSectionFields
+            v-if="activeCustom"
+            :section="activeCustom"
+            :index="activeCustomIndex"
+            :count="customSections.length"
+            @edit="openEdit(activeCustom)"
+            @move="moveCustom(activeCustom, $event)"
+            @remove="removeCustom(activeCustom)"
+          />
+          <p v-if="!activeSection && !activeCustom">{{ t('admin-system.siteAbout.noSections') }}</p>
         </AdminClipPathTabs>
-        <p v-else>{{ t('admin-system.siteAbout.noSections') }}</p>
+        <p v-if="customSections.length >= 6" class="about-fields__limit" role="status">
+          {{ t('admin-system.siteAbout.custom.limit') }}
+        </p>
+        <details v-if="hiddenEmptyItems.length" class="about-fields__hidden">
+          <summary>{{ t('admin-system.siteAbout.hiddenEmpty', { count: hiddenEmptyItems.length }) }}</summary>
+          <p>{{ t('admin-system.siteAbout.hiddenEmptyHint') }}</p>
+          <div class="about-fields__actions">
+            <button
+              v-for="item in hiddenEmptyItems"
+              :key="item.value"
+              type="button"
+              @click="revealHiddenTab(item.value)"
+            >
+              <Icon v-if="item.icon" :name="item.icon" size="15" aria-hidden="true" />{{ item.label }}
+            </button>
+          </div>
+        </details>
       </fieldset>
       <div class="about-fields__actions">
         <button v-for="kind in remaining" :key="kind" type="button" @click="addSection(kind)">
@@ -157,11 +193,20 @@
         <AboutProfileContent :value="value" />
       </section>
     </fieldset>
+    <AboutCustomSectionDialog
+      :open="dialogOpen"
+      :section="editing"
+      :disabled="disabled"
+      @close="dialogOpen = false"
+      @save="saveCustom"
+    />
   </AdminAccordionItem>
 </template>
 <script setup lang="ts">
 import type { AboutSettings, AboutSection } from '~/features/about/types'
 import { aboutSectionLabel, aboutSectionLabelKeys, emptySupport, isAlwaysPublicSection } from '~/features/about/settings'
+import AboutCustomSectionFields from './AboutCustomSectionFields.vue'
+import AboutCustomSectionDialog from './AboutCustomSectionDialog.vue'
 const { t } = useI18n()
 const value = defineModel<AboutSettings>({ required: true })
 const sectionName = (kind: AboutSection['kind']) => aboutSectionLabel(kind, t)
@@ -188,44 +233,26 @@ function today() {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
-// 每个栏目一个标签：标签按资料里的栏目顺序排列，选中项按 kind 记住。
-// 排序会先把栏目从数组里摘出来，这里只在找不到时回退到第一个，不把回退结果写回 activeKind，移动后仍停在原栏目
-const activeKind = ref<string>(value.value.sections[0]?.kind ?? '')
-const activeSection = computed(
-  () => value.value.sections.find((section) => section.kind === activeKind.value) ?? value.value.sections[0],
-)
-const activeIndex = computed(() => (activeSection.value ? value.value.sections.indexOf(activeSection.value) : -1))
-const sectionIcons: Record<AboutSection['kind'], string> = {
-  now: 'lucide:clock',
-  experience: 'lucide:route',
-  work: 'lucide:briefcase',
-  skill: 'lucide:zap',
-  uses: 'lucide:hammer',
-  interest: 'lucide:heart',
-  reading: 'lucide:book-open',
-}
-const tabItems = computed(() =>
-  value.value.sections.map((section) => {
-    const item: {
-      value: string
-      label: string
-      icon?: string
-      badge?: string
-    } = {
-      value: section.kind,
-      label: sectionName(section.kind),
-      icon: sectionIcons[section.kind],
-    }
-    // 未公开的栏目在标签上标出来，避免看不出哪些会出现在关于页；基础栏目始终公开，不标记
-    if (!section.visible && !isAlwaysPublicSection(section.kind)) item.badge = t('admin-system.siteAbout.sectionHidden')
-    return item
-  }),
-)
-function addSection(kind: AboutSection['kind']) {
-  if (value.value.sections.some((section) => section.kind === kind)) return
-  value.value.sections.push({ kind, visible: false, items: [] })
-  activeKind.value = kind
-}
+// 固定栏目与自定义栏目共用标签；自定义栏目用 custom:<id>，状态集中在 composable 里维护。
+const {
+  customSections,
+  activeTab,
+  activeSection,
+  activeIndex,
+  activeCustom,
+  activeCustomIndex,
+  tabItems,
+  hiddenEmptyItems,
+  dialogOpen,
+  editing,
+  openCreate,
+  openEdit,
+  saveCustom,
+  moveCustom,
+  removeCustom,
+  addSection,
+  revealHiddenTab,
+} = useAboutSectionTabs(value, t)
 function addItem() {
   const section = activeSection.value
   if (!section) return
@@ -327,6 +354,24 @@ details {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-block: 0.75rem;
+}
+.about-fields__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+}
+.about-fields__hidden {
+  margin-block: 0.75rem;
+  summary {
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+  .about-fields__actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
 }
 .about-fields__sections {
   margin-block-start: 1.25rem;

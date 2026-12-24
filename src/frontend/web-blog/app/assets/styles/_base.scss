@@ -18,6 +18,8 @@
 html {
   font-family: $font-family-base;
   scroll-behavior: smooth;
+  // 移动端点按按钮时浏览器默认会盖一层蓝色矩形，与本站控件反馈冲突；保留 hover / focus-visible 状态
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -212,6 +214,125 @@ html[data-color-mode-anim='blur']::view-transition-old(root) {
   animation: color-mode-blur-out 0.24s cubic-bezier(0.22, 0.68, 0.35, 1) both;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+/*
+ * droplet / rain / diwali：关闭默认交叉淡入，旧快照留在底层，新快照在上层由 JS
+ * 用 clip-path 从一个或多个落点展开；水滴、雨丝与烟花在前置覆盖层里先播放。
+ */
+html[data-color-mode-anim='droplet']::view-transition-old(root),
+html[data-color-mode-anim='droplet']::view-transition-new(root),
+html[data-color-mode-anim='rain']::view-transition-old(root),
+html[data-color-mode-anim='rain']::view-transition-new(root),
+html[data-color-mode-anim='diwali']::view-transition-old(root),
+html[data-color-mode-anim='diwali']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html[data-color-mode-anim='droplet']::view-transition-old(root),
+html[data-color-mode-anim='rain']::view-transition-old(root),
+html[data-color-mode-anim='diwali']::view-transition-old(root) {
+  z-index: 0;
+}
+
+html[data-color-mode-anim='droplet']::view-transition-new(root),
+html[data-color-mode-anim='rain']::view-transition-new(root),
+html[data-color-mode-anim='diwali']::view-transition-new(root) {
+  z-index: 1;
+}
+
+/*
+ * 前置动效层：只在 View Transition 启动前存在，覆盖页面但不接管指针。
+ * 落点与颜色跟随站点强调色，明暗主题下都不会跳出本站配色。
+ */
+.theme-transition-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.theme-transition-fx__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.theme-transition-fx__drop {
+  position: absolute;
+  width: 28px;
+  height: 38px;
+  color: var(--accent);
+  transform: translate(-50%, -115vh) scale(0.86, 1.2);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--accent) 45%, transparent));
+  will-change: transform;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.theme-transition-fx__drop.is-falling {
+  animation: theme-fx-drop-fall 420ms cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+}
+
+.theme-transition-fx__drop.is-hit {
+  animation: theme-fx-drop-hit 260ms cubic-bezier(0.22, 0.68, 0.35, 1) forwards;
+}
+
+.theme-transition-fx__ripple {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: theme-fx-ripple 560ms cubic-bezier(0.22, 0.68, 0.35, 1) forwards;
+}
+
+@keyframes theme-fx-drop-fall {
+  0% {
+    transform: translate(-50%, -115vh) scale(0.86, 1.2);
+  }
+  78% {
+    transform: translate(-50%, -50%) scale(1.02, 0.94);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.08, 0.86);
+  }
+}
+
+@keyframes theme-fx-drop-hit {
+  0% {
+    transform: translate(-50%, -50%) scale(1.08, 0.86);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.9, 0.18);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.6, 0.04);
+    opacity: 0;
+  }
+}
+
+@keyframes theme-fx-ripple {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(4.2);
+    opacity: 0;
   }
 }
 

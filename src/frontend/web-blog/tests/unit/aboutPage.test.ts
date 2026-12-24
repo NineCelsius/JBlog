@@ -4,17 +4,32 @@
  *              以及简介 Markdown、条目链接、“现在”栏目、rel="me"、联系卡片与支持方式卡片的渲染
  */
 import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { effectScope, reactive, ref, toRaw } from 'vue'
 import { describe, expect, it } from 'vitest'
+import AboutCustomSection from '../../app/components/about/AboutCustomSection.vue'
 import AboutHero from '../../app/components/about/AboutHero.vue'
 import ContactCards from '../../app/components/about/ContactCards.vue'
 import DonateCard from '../../app/components/about/DonateCard.vue'
 import ProfileContent from '../../app/components/about/ProfileContent.vue'
 import AboutItemFields from '../../app/components/admin/AboutItemFields.vue'
 import AboutSupportFields from '../../app/components/admin/AboutSupportFields.vue'
+import AdminClipPathTabs from '../../app/components/admin/ClipPathTabs.vue'
+import { useAboutSectionTabs } from '../../app/composables/useAboutSectionTabs'
 import { isAboutSettings, mergeAbout } from '../../app/features/about/editor'
 import { externalLinkAttrs } from '../../app/features/about/links'
-import { introductionSummary, localizeAbout, publicAbout, publicSupport } from '../../app/features/about/settings'
-import type { AboutItem, AboutSettings } from '../../app/features/about/types'
+import {
+  emptyCustomSection,
+  introductionSummary,
+  localizeAbout,
+  publicAbout,
+  publicSupport,
+} from '../../app/features/about/settings'
+import type {
+  AboutCustomSection as AboutCustomSectionValue,
+  AboutItem,
+  AboutSettings,
+} from '../../app/features/about/types'
+import type { Translate } from '../../app/utils/format'
 
 const about = (): AboutSettings => ({
   visible: true,
@@ -47,11 +62,54 @@ const about = (): AboutSettings => ({
     {
       kind: 'uses',
       visible: true,
-      items: [{ title: 'MacBook Air', detail: '', period: '电脑', visible: true, url: 'https://apple.com/' }],
+      items: [
+        {
+          title: 'MacBook Air',
+          detail: '',
+          period: '电脑',
+          visible: true,
+          url: 'https://apple.com/',
+        },
+      ],
     },
-    { kind: 'reading', visible: false, items: [{ title: '未公开', detail: '', period: '', visible: true }] },
+    {
+      kind: 'reading',
+      visible: false,
+      items: [{ title: '未公开', detail: '', period: '', visible: true }],
+    },
   ],
 })
+
+const custom = (layout: AboutCustomSectionValue['layout'] = 'card'): AboutCustomSectionValue => ({
+  id: 'podcast',
+  title: '播客',
+  titleEn: 'Podcast',
+  layout,
+  visible: true,
+  items: [
+    {
+      title: '第一期',
+      detail: '聊博客',
+      period: '',
+      visible: true,
+      startDate: '2024-01-01',
+      ...(layout === 'list' ? { endDate: '2024-02-01' } : {}),
+      en: { title: 'Episode one', detail: '', period: '' },
+    },
+  ],
+})
+
+const translate = ((key: string) => key) as unknown as Translate
+const mergeTools = () => {
+  const conflicts: string[] = []
+  const equal = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right)
+  const choose = <T>(before: T, input: T, latest: T, path: string): T => {
+    if (equal(input, before)) return latest
+    if (!equal(latest, before) && !equal(latest, input)) conflicts.push(path)
+    return input
+  }
+  return { conflicts, choose, equal }
+}
 
 describe('关于页纯逻辑', () => {
   it('公开过滤剔除隐藏栏目与不可用的支持方式；未公开资料时支持方式仍保留', () => {
@@ -66,7 +124,13 @@ describe('关于页纯逻辑', () => {
     )
     expect(publicAbout({ ...about(), sections }).sections.map((section) => section.kind)).toEqual(['now', 'uses'])
     expect(hidden.support?.methods).toHaveLength(1)
-    expect(publicSupport({ visible: false, message: '', methods: about().support!.methods })).toBeUndefined()
+    expect(
+      publicSupport({
+        visible: false,
+        message: '',
+        methods: about().support!.methods,
+      }),
+    ).toBeUndefined()
   })
 
   it('英文界面逐字段回退到中文，其他语言原样', () => {
@@ -85,21 +149,26 @@ describe('关于页纯逻辑', () => {
   })
 
   it('只有网页主页带 rel="me" 与新标签打开', () => {
-    expect(externalLinkAttrs('https://github.com/x')).toEqual({ target: '_blank', rel: 'me noopener' })
+    expect(externalLinkAttrs('https://github.com/x')).toEqual({
+      target: '_blank',
+      rel: 'me noopener',
+    })
     expect(externalLinkAttrs('mailto:a@example.org')).toEqual({})
   })
 
   it('三方合并保留英文资料、本站信息开关与支持方式，并报告冲突', () => {
     const base = about()
-    const local = { ...about(), showSiteInfo: false, en: { introduction: 'Local' } }
-    const server = { ...about(), en: { introduction: 'Server' }, support: { ...base.support!, message: '服务器' } }
-    const conflicts: string[] = []
-    const equal = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right)
-    const choose = <T>(before: T, input: T, latest: T, path: string): T => {
-      if (equal(input, before)) return latest
-      if (!equal(latest, before) && !equal(latest, input)) conflicts.push(path)
-      return input
+    const local = {
+      ...about(),
+      showSiteInfo: false,
+      en: { introduction: 'Local' },
     }
+    const server = {
+      ...about(),
+      en: { introduction: 'Server' },
+      support: { ...base.support!, message: '服务器' },
+    }
+    const { conflicts, choose, equal } = mergeTools()
     const merged = mergeAbout({ base, local, server }, { choose, equal, conflicts })
     expect(merged.showSiteInfo).toBe(false)
     expect(merged.support?.message).toBe('服务器')
@@ -114,9 +183,194 @@ describe('关于页纯逻辑', () => {
     expect(
       isAboutSettings({
         ...about(),
-        support: { ...about().support!, methods: Array(7).fill(about().support!.methods[0]) },
+        support: {
+          ...about().support!,
+          methods: Array(7).fill(about().support!.methods[0]),
+        },
       }),
     ).toBe(false)
+  })
+
+  it('自定义栏目按显隐和条目过滤，英文界面回退栏目名与条目字段', () => {
+    const value = {
+      ...about(),
+      customSections: [custom('list'), { ...custom('tag'), id: 'hidden', visible: false }],
+    }
+    const publicValue = publicAbout(value)
+    expect(publicValue.customSections?.map((section) => section.id)).toEqual(['podcast'])
+    expect(publicValue.customSections?.[0]?.items).toHaveLength(1)
+    const localized = localizeAbout(publicValue, 'en')
+    expect(localized.customSections?.[0]?.title).toBe('Podcast')
+    expect(localized.customSections?.[0]?.items[0]?.title).toBe('Episode one')
+    expect(localized.customSections?.[0]?.items[0]?.detail).toBe('聊博客')
+    const noItems = publicAbout({
+      ...value,
+      customSections: [{ ...custom('tag'), items: [] }],
+    })
+    expect(noItems.customSections).toBeUndefined()
+  })
+
+  it('自定义栏目按稳定 id 三方合并，新增栏目保留并排在后面', () => {
+    const base = { ...about(), customSections: [custom('card')] }
+    const local = {
+      ...about(),
+      customSections: [
+        {
+          ...custom('card'),
+          title: '播客与视频',
+          items: [{ ...custom('card').items[0]!, detail: '本地修改' }],
+        },
+        { ...custom('tag'), id: 'travel', title: '旅行' },
+      ],
+    }
+    const server = { ...about(), customSections: [custom('card')] }
+    const { conflicts, choose, equal } = mergeTools()
+    const merged = mergeAbout({ base, local, server }, { choose, equal, conflicts })
+    expect(merged.customSections?.map((section) => section.id)).toEqual(['podcast', 'travel'])
+    expect(merged.customSections?.[0]?.title).toBe('播客与视频')
+    expect(merged.customSections?.[0]?.items[0]?.detail).toBe('本地修改')
+    expect(conflicts).toEqual([])
+  })
+
+  it('恢复副本校验自定义栏目数量、id 唯一、布局与日期范围', () => {
+    const section = custom('list')
+    expect(isAboutSettings({ ...about(), customSections: [section] })).toBe(true)
+    expect(
+      isAboutSettings({
+        ...about(),
+        customSections: [section, { ...section, title: '重复 id' }],
+      }),
+    ).toBe(false)
+    expect(
+      isAboutSettings({
+        ...about(),
+        customSections: Array(7)
+          .fill(section)
+          .map((item, index) => ({
+            ...item,
+            id: `custom-${index}`,
+            title: `栏目 ${index}`,
+          })),
+      }),
+    ).toBe(false)
+    expect(
+      isAboutSettings({
+        ...about(),
+        customSections: [{ ...section, layout: 'masonry' as never }],
+      }),
+    ).toBe(false)
+    expect(
+      isAboutSettings({
+        ...about(),
+        customSections: [
+          {
+            ...section,
+            items: [
+              {
+                ...section.items[0]!,
+                startDate: '2024-02-01',
+                endDate: '2024-01-01',
+              },
+            ],
+          },
+        ],
+      }),
+    ).toBe(false)
+  })
+
+  it('未公开且无条目的栏目不进标签栏，可从收起的空栏目临时展开', () => {
+    const value = ref<AboutSettings>({
+      visible: true,
+      introduction: '',
+      sections: [
+        { kind: 'now', visible: true, items: [] },
+        { kind: 'experience', visible: false, items: [] },
+        { kind: 'skill', visible: true, items: [] },
+        { kind: 'reading', visible: false, items: [custom().items[0]!] },
+      ],
+      customSections: [
+        {
+          ...custom('card'),
+          id: 'empty-custom',
+          title: '空栏目',
+          visible: false,
+          items: [],
+        },
+        {
+          ...custom('tag'),
+          id: 'kept',
+          title: '保留栏目',
+          visible: true,
+          items: [],
+        },
+        {
+          ...custom('list'),
+          id: 'hidden-with-item',
+          title: '未公开但有条目',
+          visible: false,
+        },
+      ],
+    })
+    const scope = effectScope()
+    const state = scope.run(() => useAboutSectionTabs(value, translate))!
+    expect(state.tabItems.value.map((item) => item.value)).toEqual([
+      'now',
+      'skill',
+      'reading',
+      'custom:kept',
+      'custom:hidden-with-item',
+    ])
+    expect(state.activeTab.value).toBe('now')
+    expect(state.hiddenEmptyItems.value.map((item) => item.value)).toEqual(['experience', 'custom:empty-custom'])
+    state.revealHiddenTab('experience')
+    expect(state.activeTab.value).toBe('experience')
+    expect(state.tabItems.value.map((item) => item.value)).toContain('experience')
+    expect(state.hiddenEmptyItems.value.map((item) => item.value)).toEqual(['custom:empty-custom'])
+    scope.stop()
+  })
+
+  it('新建栏目默认公开，保存后立即进入标签栏并保持选中', () => {
+    const value = ref<AboutSettings>({
+      visible: true,
+      introduction: '',
+      sections: [{ kind: 'now', visible: true, items: [] }],
+    })
+    const scope = effectScope()
+    const state = scope.run(() => useAboutSectionTabs(value, translate))!
+    const section = emptyCustomSection('card', 'fresh')
+    expect(section.visible).toBe(true)
+    section.title = '新栏目'
+    state.saveCustom(section)
+    expect(state.activeTab.value).toBe('custom:fresh')
+    expect(state.tabItems.value.map((item) => item.value)).toContain('custom:fresh')
+    expect(state.hiddenEmptyItems.value.map((item) => item.value)).not.toContain('custom:fresh')
+    // 即使随后关掉公开开关，本次会话仍保留标签，避免选中项指向不存在的标签
+    section.visible = false
+    state.saveCustom(section)
+    expect(state.activeTab.value).toBe('custom:fresh')
+    expect(state.tabItems.value.map((item) => item.value)).toContain('custom:fresh')
+    scope.stop()
+  })
+
+  it('弹窗里的响应式栏目保存后能冻结成请求正文', () => {
+    const value = ref<AboutSettings>({
+      visible: true,
+      introduction: '',
+      sections: [{ kind: 'now', visible: true, items: [] }],
+    })
+    const scope = effectScope()
+    const state = scope.run(() => useAboutSectionTabs(value, translate))!
+    const section = reactive({
+      id: 'proxy-test',
+      title: '标签栏目测试',
+      layout: 'tag' as const,
+      visible: true,
+      items: [{ title: '标签测试1', detail: '123', period: '', visible: true }],
+    })
+    state.saveCustom(section)
+    expect(() => structuredClone(toRaw(value.value))).not.toThrow()
+    expect(state.activeCustom.value?.items[0]?.detail).toBe('123')
+    scope.stop()
   })
 })
 
@@ -137,6 +391,70 @@ describe('关于页组件', () => {
     wrapper.unmount()
   })
 
+  it('自定义栏目按卡片、列表与标签渲染，列表缺结束日期显示至今', async () => {
+    const list = {
+      ...custom('list'),
+      title: '旅行',
+      items: [{ ...custom('list').items[0]!, endDate: undefined }],
+    }
+    const listWrapper = await mountSuspended(AboutCustomSection, {
+      props: { section: list },
+    })
+    expect(listWrapper.find('.profile-timeline').exists()).toBe(true)
+    expect(listWrapper.text()).toContain('至今')
+    listWrapper.unmount()
+
+    const cardWrapper = await mountSuspended(AboutCustomSection, {
+      props: { section: custom('card') },
+    })
+    expect(cardWrapper.find('.profile-grid').exists()).toBe(true)
+    expect(cardWrapper.text()).toContain('聊博客')
+    cardWrapper.unmount()
+
+    const tagWrapper = await mountSuspended(AboutCustomSection, {
+      props: {
+        section: {
+          ...custom('tag'),
+          items: [{ ...custom('tag').items[0]!, url: 'https://example.org' }],
+        },
+      },
+    })
+    expect(tagWrapper.find('.profile-chips').exists()).toBe(true)
+    expect(tagWrapper.find('a.profile-chips__item').attributes('href')).toBe('https://example.org')
+    tagWrapper.unmount()
+  })
+
+  it('自定义栏目按保存的字段顺序渲染，卡片与列表各自保持默认版式', async () => {
+    const listWrapper = await mountSuspended(AboutCustomSection, {
+      props: {
+        section: {
+          ...custom('list'),
+          fieldOrder: ['title', 'period', 'detail'],
+        },
+      },
+    })
+    const listFields = listWrapper
+      .find('.profile-timeline__item')
+      .element.children
+    expect(listFields[1]?.classList.contains('profile-timeline__title')).toBe(true)
+    expect(listFields[2]?.classList.contains('profile-timeline__period')).toBe(true)
+    listWrapper.unmount()
+
+    const cardWrapper = await mountSuspended(AboutCustomSection, {
+      props: {
+        section: {
+          ...custom('card'),
+          fieldOrder: ['detail', 'title', 'period'],
+        },
+      },
+    })
+    const stack = cardWrapper.find('.profile-grid__stack')
+    expect(stack.exists()).toBe(true)
+    expect(stack.element.children[0]?.classList.contains('custom-section__detail')).toBe(true)
+    expect(stack.element.children[1]?.classList.contains('profile-grid__title')).toBe(true)
+    cardWrapper.unmount()
+  })
+
   it('Hero 不渲染空头衔，网页主页声明 rel="me" 并可换行', async () => {
     const wrapper = await mountSuspended(AboutHero, {
       props: {
@@ -145,7 +463,13 @@ describe('关于页组件', () => {
           avatar: '/avatar.svg',
           avatarAlt: '林间的头像',
           bio: '',
-          socials: [{ icon: 'lucide:github', label: 'GitHub', href: 'https://github.com/x' }],
+          socials: [
+            {
+              icon: 'lucide:github',
+              label: 'GitHub',
+              href: 'https://github.com/x',
+            },
+          ],
         },
       },
     })
@@ -158,7 +482,14 @@ describe('关于页组件', () => {
   it('联系卡片标题为 h2，邮箱不在新标签打开，可显示留言板入口', async () => {
     const wrapper = await mountSuspended(ContactCards, {
       props: {
-        contacts: [{ icon: 'lucide:mail', type: '邮箱', value: 'a@example.org', href: 'mailto:a@example.org' }],
+        contacts: [
+          {
+            icon: 'lucide:mail',
+            type: '邮箱',
+            value: 'a@example.org',
+            href: 'mailto:a@example.org',
+          },
+        ],
         guestbook: true,
       },
     })
@@ -188,9 +519,18 @@ describe('关于页组件', () => {
   })
 
   it('后台条目表单：清空英文与链接时删除字段，书单的补充字段标为作者', async () => {
-    const item: AboutItem = { title: '设计心理学', detail: '', period: '', visible: true }
+    const item: AboutItem = {
+      title: '设计心理学',
+      detail: '',
+      period: '',
+      visible: true,
+    }
     const wrapper = await mountSuspended(AboutItemFields, {
-      props: { modelValue: item, kind: 'reading', 'onUpdate:modelValue': () => {} },
+      props: {
+        modelValue: item,
+        kind: 'reading',
+        'onUpdate:modelValue': () => {},
+      },
     })
     expect(wrapper.text()).toContain('作者')
     const inputs = wrapper.findAll('input')
@@ -199,7 +539,11 @@ describe('关于页组件', () => {
     await inputs[2]!.setValue('')
     expect('url' in item).toBe(false)
     await inputs[3]!.setValue('The Design of Everyday Things')
-    expect(item.en).toEqual({ title: 'The Design of Everyday Things', detail: '', period: '' })
+    expect(item.en).toEqual({
+      title: 'The Design of Everyday Things',
+      detail: '',
+      period: '',
+    })
     await inputs[3]!.setValue('')
     expect('en' in item).toBe(false)
     wrapper.unmount()
@@ -230,6 +574,25 @@ describe('关于页组件', () => {
     expect(wrapper.find('img.about-support__thumb').attributes('src')).toBe(support.methods[1]!.image)
     await wrapper.find('button[aria-label="移除Ko-fi的收款码图片"]').trigger('click')
     expect(support.methods[1]!.image).toBe('')
+    wrapper.unmount()
+  })
+
+  it('栏目标签选中时文案只渲染一次，图标与文字共用同一胶囊', async () => {
+    const wrapper = await mountSuspended(AdminClipPathTabs, {
+      props: {
+        items: [
+          { value: 'now', label: '基础', icon: 'lucide:clock' },
+          { value: 'custom:cert', label: '证书', icon: 'lucide:tags' },
+        ],
+        modelValue: 'now',
+        ariaLabel: '关于页栏目',
+      },
+      global: { stubs: { Icon: true } },
+    })
+    const triggers = wrapper.findAll('.clip-tabs__trigger')
+    expect(triggers[0]!.text()).toBe('基础')
+    expect(triggers[0]!.classes()).toContain('clip-tabs__trigger--current')
+    expect(wrapper.find('.clip-tabs__selected').exists()).toBe(false)
     wrapper.unmount()
   })
 })

@@ -272,6 +272,34 @@ it('初始化向导经同源网关转发：状态查询与提交放行，跨站�
   expect(received).toHaveLength(2)
 })
 
+it('动态访问接口经同源网关转发，相近路径拒绝', async () => {
+  const received: string[] = []
+  const backend = await listen(
+    createServer((request, response) => {
+      received.push(request.url ?? '')
+      response.setHeader('content-type', 'application/json')
+      response.end(JSON.stringify({ code: 0, message: 'ok', data: { configured: false, unlocked: true } }))
+    }),
+  )
+  for (const [key, value] of Object.entries(h3)) vi.stubGlobal(key, value)
+  runtimeConfig.apiBaseUrl = `${backend}/api/v1`
+  runtimeConfig.trustedProxyCidrs = ''
+  const handler = (await import('../../server/api/v1/[...path]')).default
+  const app = h3.createApp().use(
+    h3.eventHandler((event: Parameters<typeof handler>[0]) => {
+      event.context.params = { path: event.path.slice('/api/v1/'.length) }
+      return handler(event)
+    }),
+  )
+  const gateway = await listen(createServer(h3.toNodeListener(app)))
+  const status = await fetch(`${gateway}/api/v1/dynamic-access`)
+  expect(status.status).toBe(200)
+  expect((await status.json()).data).toEqual({ configured: false, unlocked: true })
+  expect(received).toEqual(['/api/v1/dynamic-access'])
+  expect((await fetch(`${gateway}/api/v1/dynamic-access-other`)).status).toBe(404)
+  expect(received).toHaveLength(1)
+})
+
 it('分享卡片经同源网关转发，保留版本参数与后端缓存头，相近路径拒绝', async () => {
   const received: string[] = []
   const backend = await listen(

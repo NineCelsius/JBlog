@@ -4,6 +4,7 @@ import type { EntityManager } from '@mikro-orm/postgresql'
 import { synchronizeMediaReferences } from '../media/media-references'
 import { AdminFlashService } from './admin-flash.service'
 import type { FlashService } from './flash.service'
+import type { FlashTypeService } from './flash-type.service'
 
 // 只隔离媒体锁和引用写入；URL 校验运行真实 save 方法，不建立数据库连接。
 jest.mock('../media/media-references', () => ({
@@ -21,10 +22,15 @@ function setup() {
   }
   em.transactional.mockImplementation((run: (manager: unknown) => unknown) => run(em))
   const publicFlashes = { serialize: jest.fn().mockResolvedValue([note]) }
+  const types = { assertValue: jest.fn().mockResolvedValue(undefined) }
   return {
     em,
     note,
-    service: new AdminFlashService(em as unknown as EntityManager, publicFlashes as unknown as FlashService),
+    service: new AdminFlashService(
+      em as unknown as EntityManager,
+      publicFlashes as unknown as FlashService,
+      types as unknown as FlashTypeService,
+    ),
   }
 }
 

@@ -137,10 +137,19 @@ function onColorThemeClick(option: ThemeOption, e: MouseEvent) {
 }
 
 .appearance-option-grid--anim {
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+
+  .appearance-option {
+    flex: 0 1 calc((100% - 1.5rem) / 4);
+  }
 
   @media (max-width: $breakpoint-xs) {
-    grid-template-columns: repeat(2, 1fr);
+    .appearance-option {
+      flex-basis: calc((100% - 0.5rem) / 2);
+    }
   }
 }
 

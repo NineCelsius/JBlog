@@ -47,6 +47,12 @@ export interface PackageFlash {
   comments: { author: string; avatar: string; content: string; status: FlashCommentStatus; createdAt: string }[]
 }
 
+/** 自定义闪念类型；内置灵感/待办/随记由系统保底，不写入内容包 */
+export interface PackageFlashType {
+  value: string
+  label: string
+}
+
 export interface PackageMedia {
   description: string
   id: string
@@ -174,12 +180,14 @@ export interface PackageLink {
 
 export interface ContentPackage {
   format: 'tixxin-content'
-  version: 22
+  version: 24
   omittedRelations: number
   exportedAt: string
   mediaIncluded: boolean
   posts: PackagePost[]
   flashes: PackageFlash[]
+  /** v24 起携带自定义闪念类型 */
+  flashTypes: PackageFlashType[]
   moments: PackageMoment[]
   guestbook: PackageGuestbook[]
   gallery: PackageGalleryPhoto[]

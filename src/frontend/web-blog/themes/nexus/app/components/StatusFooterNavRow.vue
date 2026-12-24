@@ -63,6 +63,8 @@
 </template>
 
 <script setup lang="ts">
+import { isNavItemActive } from '~/features/nav/routes'
+
 defineEmits<{
   (e: 'focusin'): void
 }>()
@@ -79,9 +81,7 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * 16
 const progressRingOffset = computed(() => RING_CIRCUMFERENCE * (1 - scrollProgress.value / 100))
 
 function isActive(to: string) {
-  const path = route.path.replace(/\/$/, '') || '/'
-  const target = to.replace(/\/$/, '') || '/'
-  return path === target || (target !== '/' && path.startsWith(target + '/'))
+  return isNavItemActive(route.path, to)
 }
 
 function onProgressClick() {

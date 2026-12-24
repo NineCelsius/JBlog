@@ -8,13 +8,14 @@
  * (flash-seed-xx,保证 RSS 与详情页链接不因重灌种子而漂移)。
  */
 
-import { Collection, Entity, Enum, Index, OneToMany, PrimaryKey, Property } from '@mikro-orm/core'
+import { Collection, Entity, Index, OneToMany, PrimaryKey, Property } from '@mikro-orm/core'
 import { randomUUID } from 'node:crypto'
 // 与 FlashComment 互相引用属预期:MikroORM 双向关系经 () => 惰性解析,无初始化顺序问题
 import { FlashComment } from './flash-comment.entity'
 
+/** 内置类型；后台可继续新增自定义类型，类型值持久化为普通文本。 */
 export const FLASH_TYPES = ['idea', 'todo', 'memo'] as const
-export type FlashType = (typeof FLASH_TYPES)[number]
+export type FlashType = string
 
 @Entity({ tableName: 'flash_note' })
 export class FlashNote {
@@ -36,7 +37,7 @@ export class FlashNote {
   @Property({ type: 'json' })
   images: string[] = []
 
-  @Enum({ items: () => FLASH_TYPES, nativeEnumName: 'flash_type' })
+  @Property({ type: 'text', default: 'memo' })
   type: FlashType = 'memo'
 
   @Property({ type: 'integer', default: 0 })

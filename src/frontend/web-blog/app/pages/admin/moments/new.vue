@@ -1,4 +1,4 @@
-<!-- @file new.vue @description 朋友圈动态编辑入口，页面持有业务状态 -->
+<!-- @file new.vue @description 朋友圈动态新建入口，页面持有业务状态 -->
 <template>
   <section>
     <ClientOnly>
@@ -31,7 +31,7 @@
   </section>
 </template>
 <script setup lang="ts">
-definePageMeta({ layout: 'admin', alias: ['/admin/dreams/new'] })
+definePageMeta({ layout: 'admin' })
 const editor = useAdminMomentEditor(null)
 const { t } = useI18n()
 useSeoMeta({

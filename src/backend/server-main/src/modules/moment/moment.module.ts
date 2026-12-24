@@ -10,9 +10,10 @@ import { MomentReadService } from './moment-read.service'
 import { MomentWriteService } from './moment-write.service'
 import { MomentInteractionService } from './moment-interaction.service'
 import { MomentFieldSuggestionsService } from './moment-field-suggestions.service'
+import { DynamicAccessModule } from '../dynamic-access/dynamic-access.module'
 
 @Module({
-  imports: [MikroOrmModule.forFeature([Moment, MomentComment, MomentLike])],
+  imports: [MikroOrmModule.forFeature([Moment, MomentComment, MomentLike]), DynamicAccessModule],
   controllers: [MomentController, AdminMomentController],
   providers: [MomentReadService, MomentWriteService, MomentInteractionService, MomentFieldSuggestionsService],
   exports: [MomentReadService, MomentWriteService, MomentInteractionService, MomentFieldSuggestionsService],

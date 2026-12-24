@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { MOBILE_PRIMARY_PATHS } from '~/features/nav/routes'
+import { isNavItemActive, MOBILE_PRIMARY_PATHS } from '~/features/nav/routes'
 const route = useRoute()
 const { navItems } = useNavItems()
 const { activeTheme, currentThemeId } = useLayoutTheme()
@@ -76,10 +76,7 @@ function loginFromMenu(close: () => void) {
 const primaryItems = computed(() => navItems.value.filter((item) => MOBILE_PRIMARY_PATHS.includes(item.to)))
 
 function isActive(to: string) {
-  const path = route.path.replace(/\/$/, '') || '/'
-  if (path === to) return true
-  if (to === '/' && (path === '/moments' || path === '/dreams')) return true
-  return false
+  return isNavItemActive(route.path, to)
 }
 </script>
 <style lang="scss" scoped>

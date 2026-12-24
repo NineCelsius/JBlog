@@ -356,7 +356,8 @@ onBeforeUnmount(() => {
 }
 .date-picker__popover {
   position: fixed;
-  z-index: 60;
+  // 高于后台动画弹窗（240），否则挂在 body 的面板会被遮罩盖住
+  z-index: 260;
   width: 18.5rem;
   padding: 0.75rem;
   border: 1px solid var(--border);

@@ -6,9 +6,14 @@
   <section class="admin-flashes">
     <AdminPageHeader :title="$t('admin-content.flashes.title')" :intro="$t('admin-content.flashes.intro')">
       <template #actions>
-        <button type="button" class="admin-btn--primary" :disabled="working || !editorReady" @click="openEditor()">
-          <Icon name="lucide:plus" />{{ $t('admin-content.flashes.create') }}
-        </button>
+        <div class="admin-flashes__header-actions">
+          <button type="button" class="admin-btn" :disabled="working || !editorReady" @click="openTypeDialog">
+            <Icon name="lucide:tags" />{{ $t('admin-content.flashes.createType') }}
+          </button>
+          <button type="button" class="admin-btn--primary" :disabled="working || !editorReady" @click="openEditor()">
+            <Icon name="lucide:plus" />{{ $t('admin-content.flashes.create') }}
+          </button>
+        </div>
       </template>
     </AdminPageHeader>
     <ClientOnly>
@@ -60,6 +65,55 @@
         <template #footer>
           <button type="button" class="admin-btn" :disabled="working" @click="closeEditor">
             {{ $t('admin-content.flashes.cancelEdit') }}
+          </button>
+        </template>
+      </AdminAnimatedModal>
+      <AdminAnimatedModal
+        :open="typeDialogOpen"
+        :title="$t('admin-content.flashes.typeDialogTitle')"
+        :description="$t('admin-content.flashes.typeDialogIntro')"
+        :close-label="$t('admin-content.flashes.typeCancel')"
+        :close-disabled="typePending"
+        size="sm"
+        initial-focus=".admin-flashes__type-input"
+        @close="closeTypeDialog"
+      >
+        <form class="admin-flashes__type-form" @submit.prevent="createType">
+          <label for="flash-type-name">{{ $t('admin-content.flashes.typeNameLabel') }}</label>
+          <input
+            id="flash-type-name"
+            v-model="typeName"
+            class="admin-flashes__type-input"
+            type="text"
+            maxlength="20"
+            autocomplete="off"
+            :placeholder="$t('admin-content.flashes.typeNamePlaceholder')"
+            :disabled="typePending"
+          />
+          <p class="admin-flashes__type-hint">{{ $t('admin-content.flashes.typeNameHint') }}</p>
+          <p v-if="typeError" role="alert">{{ typeError }}</p>
+          <div v-if="typeOptions.length" class="admin-flashes__type-existing">
+            <span
+              v-for="option in typeOptions"
+              :key="option.value"
+              class="admin-flashes__type-chip"
+              :class="{ 'admin-flashes__type-chip--custom': !option.builtin }"
+            >
+              <Icon :name="flashTypes.icon(option.value)" size="12" />{{ flashTypes.label(option.value) }}
+            </span>
+          </div>
+        </form>
+        <template #footer>
+          <button type="button" class="admin-btn" :disabled="typePending" @click="closeTypeDialog">
+            {{ $t('admin-content.flashes.typeCancel') }}
+          </button>
+          <button
+            type="button"
+            class="admin-btn--primary"
+            :disabled="typePending || !typeName.trim()"
+            @click="createType"
+          >
+            {{ typePending ? $t('admin-content.flashes.typeSaving') : $t('admin-content.flashes.typeSave') }}
           </button>
         </template>
       </AdminAnimatedModal>
@@ -161,7 +215,8 @@
   </section>
 </template>
 <script setup lang="ts">
-import type { FlashNote } from '~/features/flash/types'
+import type { FlashNote, FlashTypeOption } from '~/features/flash/types'
+import { useFlashTypes } from '~/features/flash/useFlashTypes'
 
 definePageMeta({ layout: 'admin' })
 // 归档优先于草稿，与筛选项一致
@@ -197,6 +252,48 @@ const {
   showComments,
   removeComment,
 } = useAdminFlashes()
+const api = useAdminApi()
+const { success } = useToast()
+const flashTypes = useFlashTypes()
+const typeOptions = flashTypes.items
+const typeDialogOpen = ref(false)
+const typeName = ref('')
+const typeError = ref('')
+const typePending = ref(false)
+
+function openTypeDialog() {
+  typeError.value = ''
+  typeName.value = ''
+  typeDialogOpen.value = true
+}
+
+function closeTypeDialog() {
+  if (typePending.value) return
+  typeDialogOpen.value = false
+  typeError.value = ''
+}
+
+async function createType() {
+  const name = typeName.value.trim()
+  if (!name) {
+    typeError.value = t('admin-content.flashes.typeNameRequired')
+    return
+  }
+  typePending.value = true
+  typeError.value = ''
+  try {
+    const created = await api<FlashTypeOption>('/admin/flashes/types', { method: 'POST', body: { name } })
+    flashTypes.add(created)
+    typeDialogOpen.value = false
+    typeName.value = ''
+    success(t('admin-content.flashes.typeSaved', { name: created.label }))
+  } catch (cause) {
+    typeError.value = apiErrorMessage(cause, 'admin-content.flashes.typeSaveFailed')
+  } finally {
+    typePending.value = false
+  }
+}
+
 const displayedEditing = shallowRef<FlashNote | null>(null)
 const commentsPanel = ref<HTMLElement | null>(null)
 watch([editorOpen, editing], ([open, note]) => {
@@ -281,6 +378,60 @@ time {
 .admin-flashes__list .admin-flashes__content {
   max-height: 14rem;
   overflow: auto;
+}
+.admin-flashes__header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.admin-flashes__type-form {
+  display: grid;
+  gap: 0.5rem;
+}
+.admin-flashes__type-form label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.admin-flashes__type-input {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--surface-1);
+  color: var(--text);
+  font-size: 0.875rem;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+.admin-flashes__type-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.admin-flashes__type-existing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+.admin-flashes__type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-soft);
+  font-size: 0.75rem;
+
+  &--custom {
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
 }
 .admin-flashes__actions {
   margin-top: 1rem;

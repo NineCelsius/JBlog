@@ -8,6 +8,7 @@ import type { Post } from '../../entities/post.entity'
 import type { Comment } from '../../entities/comment.entity'
 import type { FlashNote } from '../../entities/flash-note.entity'
 import type { FlashComment } from '../../entities/flash-comment.entity'
+import type { FlashTypeDefinition } from '../../entities/flash-type-definition.entity'
 import type { Moment } from '../../entities/moment.entity'
 import type { MomentComment } from '../../entities/moment-comment.entity'
 import type { GuestbookMessage } from '../../entities/guestbook-message.entity'
@@ -37,6 +38,7 @@ export interface ExportEntities {
   comments: Comment[]
   flashes: FlashNote[]
   flashComments: FlashComment[]
+  flashTypes: FlashTypeDefinition[]
   assets: MediaAsset[]
   moments: Moment[]
   guestbook: GuestbookMessage[]
@@ -60,6 +62,7 @@ export function buildExportPackage(data: ExportEntities, mediaIncluded: boolean)
     comments,
     flashes,
     flashComments,
+    flashTypes,
     assets,
     moments,
     guestbook,
@@ -119,7 +122,7 @@ export function buildExportPackage(data: ExportEntities, mediaIncluded: boolean)
 
   const result: ContentPackage = {
     format: 'tixxin-content',
-    version: 22,
+    version: 24,
     omittedRelations: 0,
     exportedAt: new Date().toISOString(),
     mediaIncluded,
@@ -149,6 +152,8 @@ export function buildExportPackage(data: ExportEntities, mediaIncluded: boolean)
       },
       comments: byFlash.get(note.id) ?? [],
     })),
+    // 内置类型由迁移与启动保底，不写入包；自定义类型保留编号和名称，迁入后重映射到新编号。
+    flashTypes: flashTypes.filter((item) => !item.builtin).map((item) => ({ value: item.value, label: item.label })),
     moments: moments.map((note) => ({
       sourceId: note.id,
       createdAt: note.createdAt.toISOString(),

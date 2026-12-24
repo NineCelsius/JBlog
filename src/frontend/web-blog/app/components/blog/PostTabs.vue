@@ -1,6 +1,6 @@
 <!--
   @file PostTabs.vue
-  @description 文章与朋友圈共用的内容导航，统一图标、标签间距和选中状态
+  @description 文章内容导航，统一图标、标签间距和选中状态
   @author TixXin
   @since 2025-03-17
 -->
@@ -10,6 +10,7 @@
     <div class="page-title__icon-wrap" aria-hidden="true">
       <Icon :name="tabIcon" size="18" />
     </div>
+    <span v-if="heading" class="post-tabs__heading">{{ heading }}</span>
     <nav class="post-tabs__links no-scrollbar" :aria-label="$t('article.tabs.label')">
       <NuxtLink
         v-for="tab in tabs"
@@ -19,7 +20,6 @@
         :data-focus-key="`content-tab-${tab.value}`"
         :class="{ 'tab-active': modelValue === tab.value }"
         :aria-current="modelValue === tab.value ? 'page' : undefined"
-        @click="onTabClick($event, tabPath(tab.value))"
       >
         {{ tabLabel(tab) }}
       </NuxtLink>
@@ -33,17 +33,16 @@ import type { PostTab } from '~/features/post/types'
 const props = defineProps<{
   modelValue: string
   tabs: PostTab[]
+  heading?: string
 }>()
 
 const { t } = useI18n()
-// 固定入口（全部文章、朋友圈、忆梦）按界面语言显示；其他标签沿用传入的名称
+// 固定入口（全部文章）按界面语言显示；其他标签沿用传入的名称
 const tabLabelKeys: Record<string, string> = {
   all: 'article.tabs.all',
-  moments: 'article.tabs.moments',
-  dreams: 'article.tabs.dreams',
 }
-const tabPaths: Record<string, string> = { moments: '/moments', dreams: '/dreams' }
-const tabIcons: Record<string, string> = { moments: 'lucide:messages-square', dreams: 'lucide:moon-star' }
+const tabPaths: Record<string, string> = { all: '/' }
+const tabIcons: Record<string, string> = { all: 'lucide:newspaper' }
 function tabLabel(tab: PostTab) {
   const key = tabLabelKeys[tab.value]
   return key ? t(key) : tab.label
@@ -52,8 +51,6 @@ function tabPath(value: string) {
   return tabPaths[value] ?? '/'
 }
 const tabIcon = computed(() => tabIcons[props.modelValue] ?? 'lucide:newspaper')
-// 朋友圈与忆梦是同一个页面路由的别名，直接点 NuxtLink 会被当成原地跳转，统一走别名导航。
-const { onClick: onTabClick } = useAliasNavigation()
 </script>
 
 <style lang="scss" scoped>
@@ -71,6 +68,14 @@ const { onClick: onTabClick } = useAliasNavigation()
   gap: 1.5rem;
   min-width: 0;
   overflow-x: auto;
+}
+
+.post-tabs__heading {
+  flex-shrink: 0;
+  color: var(--text-main);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .post-tabs__link {

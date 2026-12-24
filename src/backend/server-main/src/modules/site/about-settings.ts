@@ -7,6 +7,7 @@
 import { Type } from 'class-transformer'
 import {
   ArrayMaxSize,
+  ArrayUnique,
   IsArray,
   IsBoolean,
   IsIn,
@@ -15,15 +16,25 @@ import {
   IsString,
   Matches,
   MaxLength,
+  MinLength,
   ValidateNested,
 } from 'class-validator'
 
 export const ABOUT_SECTION_KINDS = ['experience', 'work', 'skill', 'interest', 'reading', 'now', 'uses'] as const
 export type AboutSectionKind = (typeof ABOUT_SECTION_KINDS)[number]
+/** v23 新增的自定义栏目展示方式：卡片、列表、标签 */
+export const ABOUT_CUSTOM_LAYOUTS = ['card', 'list', 'tag'] as const
+export type AboutCustomLayout = (typeof ABOUT_CUSTOM_LAYOUTS)[number]
+/** 卡片与列表里可调整先后顺序的字段；标签式固定为标题胶囊加说明提示 */
+export const ABOUT_CUSTOM_FIELDS = ['title', 'period', 'detail'] as const
+export type AboutCustomField = (typeof ABOUT_CUSTOM_FIELDS)[number]
 /** v17 新增的栏目，旧版内容包出现即拒绝 */
 export const ABOUT_V17_SECTION_KINDS: readonly AboutSectionKind[] = ['now', 'uses']
 /** v21 新增的“工作履历”栏目，结构与“经历”相同；v1–v20 内容包出现即拒绝 */
 export const ABOUT_V21_SECTION_KINDS: readonly AboutSectionKind[] = ['work']
+/** 自定义栏目 id 只使用小写字母、数字与连字符，保证前后端与内容包稳定引用 */
+const CUSTOM_SECTION_ID = /^[a-z0-9][a-z0-9-]{0,47}$/
+const ISO_DAY = /^(?:$|\d{4}-\d{2}-\d{2})$/
 
 /** 条目链接只接受不带账号信息的 http(s) 地址；空串表示没有链接 */
 const HTTP_URL = /^(?:$|https?:\/\/[^\s/@]+(?:\/[^\s]*)?$)/
@@ -55,6 +66,31 @@ export class AboutSectionDto {
   @Type(() => AboutItemDto)
   items!: AboutItemDto[]
 }
+/** 自定义栏目条目在通用条目上增加可选的起止日期，列表式用它生成时间段 */
+export class AboutCustomItemDto extends AboutItemDto {
+  @IsOptional() @IsString() @Matches(ISO_DAY) startDate?: string
+  @IsOptional() @IsString() @Matches(ISO_DAY) endDate?: string
+}
+export class AboutCustomSectionDto {
+  @IsString() @Matches(CUSTOM_SECTION_ID) id!: string
+  @IsString() @MinLength(1) @MaxLength(40) title!: string
+  @IsOptional() @IsString() @MaxLength(40) titleEn?: string
+  @IsIn(ABOUT_CUSTOM_LAYOUTS) layout!: AboutCustomLayout
+  @IsBoolean() visible!: boolean
+  /** 卡片与列表里的字段顺序；旧数据缺省时按版式默认顺序渲染 */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(3)
+  @ArrayUnique()
+  @IsIn(ABOUT_CUSTOM_FIELDS, { each: true })
+  fieldOrder?: AboutCustomField[]
+  @IsArray()
+  @ArrayMaxSize(30)
+  @IsObject({ each: true })
+  @ValidateNested({ each: true })
+  @Type(() => AboutCustomItemDto)
+  items!: AboutCustomItemDto[]
+}
 export class AboutTranslationDto {
   @IsString() @MaxLength(5000) introduction!: string
 }
@@ -83,6 +119,14 @@ export class AboutSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => AboutSectionDto)
   sections!: AboutSectionDto[]
+  /** v23 自定义栏目：固定栏目之外由博主命名的栏目，展示方式独立保存 */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(6)
+  @IsObject({ each: true })
+  @ValidateNested({ each: true })
+  @Type(() => AboutCustomSectionDto)
+  customSections?: AboutCustomSectionDto[]
   @IsOptional() @IsObject() @ValidateNested() @Type(() => AboutTranslationDto) en?: AboutTranslationDto
   /** 是否在关于页展示本站信息（运行天数与内容统计），统计从实际记录计算 */
   @IsOptional() @IsBoolean() showSiteInfo?: boolean
@@ -104,6 +148,13 @@ function publicSupport(support: AboutSupportDto | undefined): AboutSupportDto | 
 export function publicAbout(value: AboutSettingsDto | undefined): AboutSettingsDto {
   const support = publicSupport(value?.support)
   if (!value?.visible) return { ...emptyAbout(), ...(support ? { support } : {}) }
+  const customSections = (value.customSections ?? [])
+    .filter((section) => section.visible && section.title.trim())
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => item.visible && item.title.trim()),
+    }))
+    .filter((section) => section.items.length)
   return {
     visible: true,
     introduction: value.introduction,
@@ -111,6 +162,7 @@ export function publicAbout(value: AboutSettingsDto | undefined): AboutSettingsD
       .filter((section) => section.visible)
       .map((section) => ({ ...section, items: section.items.filter((item) => item.visible && item.title.trim()) }))
       .filter((section) => section.items.length),
+    ...(customSections.length ? { customSections } : {}),
     ...(value.en ? { en: value.en } : {}),
     ...(value.showSiteInfo ? { showSiteInfo: true } : {}),
     ...(support ? { support } : {}),
@@ -123,6 +175,10 @@ export function siteImageValues(values: { avatar: string; tabIcon?: string; abou
     ...(values.tabIcon ? [values.tabIcon] : []),
     ...(values.about?.support?.methods.map((method) => method.image) ?? []),
   ]
+}
+/** v23 才有的自定义栏目；v1–v22 内容包出现即视为未知字段 */
+export function aboutUsesV23Fields(raw: unknown): boolean {
+  return !!raw && typeof raw === 'object' && Object.hasOwn(raw as Record<string, unknown>, 'customSections')
 }
 /** v21 才有的栏目（工作履历）；v1–v20 内容包出现即视为未知字段 */
 export function aboutUsesV21Fields(raw: unknown): boolean {

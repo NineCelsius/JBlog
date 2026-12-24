@@ -22,6 +22,9 @@
       "now": {
         "updated": "更新于 {date}"
       },
+      "custom": {
+        "present": "至今"
+      },
       "hero": {
         "profiles": "社交主页"
       },
